@@ -3,8 +3,9 @@
 [简体中文](README.md) | [English](README.en.md) | [日本語](README.ja.md)
 
 > [!NOTE]
-> **AI-Generated & AI-Translated Notice**
-> This repository (including architecture, hardware bridge wrappers, troubleshooting fixes, and UI) was primarily **generated and written with AI assistance**. Furthermore, both this **English** documentation and the **English / Japanese UI localizations were translated with AI assistance**. While compiled and hardware-verified on a real laptop, firmware/driver differences vary across models—please read the usage notes and disclaimer below carefully.
+> **AI-Generated & Compatibility Notice**
+> * This repository (including architecture, hardware bridge wrappers, troubleshooting fixes, and UI) was primarily **generated and written with AI assistance**. Both this **English** documentation and the **English / Japanese UI localizations were translated with AI assistance**.
+> * **Hardware Verification Scope**: This tool has **only been physically tested and verified on the `COLORFUL P16 23` laptop**. Other COLORFUL series and Clevo DCHU platforms have not been individually tested on real hardware—please test at your own discretion and review the disclaimer below carefully before use.
 
 A lightweight, native-DPI, open-source laptop control utility inspired by [Lenovo Legion Toolkit](https://github.com/BartoszCichecki/LenovoLegionToolkit), built for **COLORFUL gaming/creator laptops and Clevo DCHU platforms** as a clean replacement for OEM Control Center and `Fn hotkeys and OSD`.
 
@@ -58,5 +59,6 @@ A lightweight, native-DPI, open-source laptop control utility inspired by [Lenov
 Licensed under the [MIT License](LICENSE).
 
 1. **AI Generation & AI Translation Notice**: Both source code and documentation in this repository were primarily authored with AI assistance; English and Japanese translations are AI-translated and may contain minor wording inaccuracies.
-2. **Hardware Risk ("AS IS")**: Provided as-is without warranty of any kind. Directly modifies OEM EC/DCHU interfaces, PawnIO MSR registers, NVML/NVAPI settings, device nodes, and Windows power/boot settings. Always verify thermal conditions and back up important data before making changes.
-3. **No Affiliation**: Independent community open-source tool, not affiliated with or endorsed by COLORFUL, Clevo, NVIDIA, Intel, AMD, Microsoft, or the Lenovo Legion Toolkit authors.
+2. **Verification Scope & Self-Testing Notice**: This utility has **only been verified on the `COLORFUL P16 23`**. While SMBIOS detection and generic Clevo DCHU / WMI support are included for other COLORFUL (`X15 / X17 / P15 / G15 / G16 / EVOL / MEOW`) and Clevo ODM laptops, other models have **not** been tested on physical hardware by the author—because EC commands, fan curves, and VBIOS behavior vary across models, **please test carefully at your own risk on other machines**.
+3. **Hardware Risk ("AS IS")**: Provided as-is without warranty of any kind. Directly modifies OEM EC/DCHU interfaces, PawnIO MSR registers, NVML/NVAPI settings, device nodes, and Windows power/boot settings. Always verify thermal conditions and back up important data before making changes.
+4. **No Affiliation**: Independent community open-source tool, not affiliated with or endorsed by COLORFUL, Clevo, NVIDIA, Intel, AMD, Microsoft, or the Lenovo Legion Toolkit authors.
