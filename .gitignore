@@ -1,0 +1,30 @@
+## Build & Output directories
+bin/
+obj/
+dist/
+dist_stage/
+out/
+publish/
+artifacts/
+
+## Visual Studio / Rider / VS Code
+.vs/
+.idea/
+*.user
+*.suo
+*.sln.docstates
+*.DotSettings.user
+
+## Logs & Runtime configs
+*.log
+*.pdb
+*.tmp
+config.json
+
+## Native proprietary OEM / third-party DLLs (auto-collected by build.ps1)
+src/P16Toolkit.App/Native/*.dll
+*.zip
+
+## OS thumbnails
+Thumbs.db
+Desktop.ini

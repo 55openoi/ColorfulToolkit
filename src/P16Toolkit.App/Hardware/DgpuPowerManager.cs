@@ -1,0 +1,219 @@
+using System;
+using System.Management;
+using System.Runtime.InteropServices;
+using System.Threading;
+
+namespace P16Toolkit.Hardware;
+
+public enum DgpuSleepState
+{
+    Unknown,
+    DiscreteDirect, // 独显直连（内屏直连独立显卡，不可休眠/禁用）
+    Active,         // 混合模式，且处于 D0 唤醒活动态
+    PoweredOff,     // 混合模式，处于 D3 深度休眠（0 W）
+    Disabled        // 混合模式，已被用户禁用（彻底断电休眠）
+}
+
+public sealed class DgpuStatusSnapshot
+{
+    public DgpuSleepState State { get; set; }
+    public string DeviceInstanceId { get; set; } = "";
+    public bool IntegratedGpuActive { get; set; }
+    public string StatusLabel { get; set; } = "";
+}
+
+/// <summary>
+/// Queries NVIDIA dGPU D0/D3 power state via CfgMgr32 WITHOUT waking the dGPU,
+/// and supports safe Hybrid-mode sleep/deactivate &amp; disable/enable across Intel + AMD Colorful laptops.
+/// </summary>
+public static class DgpuPowerManager
+{
+    [StructLayout(LayoutKind.Sequential)]
+    private struct DEVPROPKEY
+    {
+        public Guid fmtid;
+        public uint pid;
+    }
+
+    [DllImport("cfgmgr32.dll", CharSet = CharSet.Unicode)]
+    private static extern int CM_Locate_DevNode(out uint pdnDevInst, string pDeviceID, int ulFlags);
+
+    [DllImport("cfgmgr32.dll")]
+    private static extern int CM_Get_DevNode_Status(out uint pulStatus, out uint pulProblemNumber, uint dnDevInst, int ulFlags);
+
+    [DllImport("cfgmgr32.dll", CharSet = CharSet.Unicode)]
+    private static extern int CM_Get_DevNode_Property(uint dnDevInst, ref DEVPROPKEY PropertyKey, out uint PropertyType, byte[]? PropertyBuffer, ref uint PropertyBufferSize, int ulFlags);
+
+    [DllImport("cfgmgr32.dll")]
+    private static extern int CM_Disable_DevNode(uint dnDevInst, int ulFlags);
+
+    [DllImport("cfgmgr32.dll")]
+    private static extern int CM_Enable_DevNode(uint dnDevInst, int ulFlags);
+
+    private static DEVPROPKEY DevPkeyDevicePowerData = new()
+    {
+        fmtid = new Guid("A45C254E-DF1C-4EFD-8020-67D146A850E0"),
+        pid = 32
+    };
+
+    private const uint DnStarted = 0x00000008;
+    private const uint CmProbDisabled = 22;
+    private const int CmDisablePersist = 0x00000002;
+
+    private static string? _cachedNvidiaId;
+    private static string? _cachedIgpuId;
+
+    private static void DiscoverDisplayIds()
+    {
+        if (_cachedNvidiaId != null && _cachedIgpuId != null) return;
+        try
+        {
+            using var s = new ManagementObjectSearcher("SELECT PNPDeviceID FROM Win32_VideoController");
+            foreach (ManagementObject o in s.Get())
+            {
+                var id = o["PNPDeviceID"]?.ToString();
+                if (string.IsNullOrEmpty(id)) continue;
+                if (id.Contains("VEN_10DE", StringComparison.OrdinalIgnoreCase)) _cachedNvidiaId ??= id;
+                else if (id.Contains("VEN_8086", StringComparison.OrdinalIgnoreCase) || id.Contains("VEN_1002", StringComparison.OrdinalIgnoreCase))
+                    _cachedIgpuId ??= id;
+            }
+        }
+        catch { }
+
+        if (_cachedNvidiaId == null || _cachedIgpuId == null)
+        {
+            try
+            {
+                using var s = new ManagementObjectSearcher("SELECT DeviceID FROM Win32_PnPEntity WHERE PNPClass='Display'");
+                foreach (ManagementObject o in s.Get())
+                {
+                    var id = o["DeviceID"]?.ToString();
+                    if (string.IsNullOrEmpty(id)) continue;
+                    if (id.Contains("VEN_10DE", StringComparison.OrdinalIgnoreCase)) _cachedNvidiaId ??= id;
+                    else if (id.Contains("VEN_8086", StringComparison.OrdinalIgnoreCase) || id.Contains("VEN_1002", StringComparison.OrdinalIgnoreCase))
+                        _cachedIgpuId ??= id;
+                }
+            }
+            catch { }
+        }
+    }
+
+    public static DgpuStatusSnapshot GetStatus(GpuMode muxMode)
+    {
+        DiscoverDisplayIds();
+        var snap = new DgpuStatusSnapshot { DeviceInstanceId = _cachedNvidiaId ?? "" };
+
+        if (!string.IsNullOrEmpty(_cachedIgpuId) && CM_Locate_DevNode(out uint igpuNode, _cachedIgpuId, 0) == 0)
+        {
+            if (CM_Get_DevNode_Status(out uint st, out uint prob, igpuNode, 0) == 0)
+                snap.IntegratedGpuActive = (st & DnStarted) != 0 && prob == 0;
+        }
+
+        if (muxMode == GpuMode.DiscreteOnly)
+        {
+            snap.State = DgpuSleepState.DiscreteDirect;
+            snap.StatusLabel = "独显直连运行中（不可休眠）";
+            return snap;
+        }
+
+        if (string.IsNullOrEmpty(_cachedNvidiaId) || CM_Locate_DevNode(out uint nvNode, _cachedNvidiaId, 0) != 0)
+        {
+            snap.State = muxMode == GpuMode.IntegratedOnly ? DgpuSleepState.PoweredOff : DgpuSleepState.Unknown;
+            snap.StatusLabel = muxMode == GpuMode.IntegratedOnly ? "纯核显（独显已关闭）" : "未检测到独立显卡";
+            return snap;
+        }
+
+        if (CM_Get_DevNode_Status(out uint nvSt, out uint nvProb, nvNode, 0) == 0)
+        {
+            if (nvProb == CmProbDisabled || (nvSt & DnStarted) == 0)
+            {
+                snap.State = DgpuSleepState.Disabled;
+                snap.StatusLabel = "已停用休眠（0 W 省电）";
+                return snap;
+            }
+        }
+
+        var key = DevPkeyDevicePowerData;
+        uint sz = 64;
+        var buf = new byte[sz];
+        if (CM_Get_DevNode_Property(nvNode, ref key, out _, buf, ref sz, 0) == 0 && sz >= 8)
+        {
+            int curPowerState = BitConverter.ToInt32(buf, 4);
+            if (curPowerState == 4)
+            {
+                snap.State = DgpuSleepState.PoweredOff;
+                snap.StatusLabel = "休眠中 (D3 · 0 W)";
+                return snap;
+            }
+        }
+
+        snap.State = DgpuSleepState.Active;
+        snap.StatusLabel = "工作中 (D0)";
+        return snap;
+    }
+
+    public static bool ForceSleepCycle(GpuMode muxMode, NvidiaNvmlBridge nvml, out string message)
+    {
+        var st = GetStatus(muxMode);
+        if (muxMode == GpuMode.DiscreteOnly || !st.IntegratedGpuActive)
+        {
+            message = "当前为独显直连（或核显未启用），内屏直接由独立显卡输出，不能休眠独显；请先切到「混合模式」并重启。";
+            return false;
+        }
+
+        if (string.IsNullOrEmpty(st.DeviceInstanceId) || CM_Locate_DevNode(out uint node, st.DeviceInstanceId, 0) != 0)
+        {
+            message = "未定位到独立显卡设备节点";
+            return false;
+        }
+
+        nvml.ReleaseNvmlHandle();
+        int rcDis = CM_Disable_DevNode(node, 0);
+        if (rcDis != 0)
+        {
+            message = $"重置独显失败 (CM_Disable={rcDis})，请确保已以管理员权限运行";
+            return false;
+        }
+
+        Thread.Sleep(700);
+        int rcEn = CM_Enable_DevNode(node, 0);
+        if (rcEn != 0)
+        {
+            message = $"重新启用独显失败 (CM_Enable={rcEn})，请在设备管理器中手动启用 NVIDIA 显卡";
+            return false;
+        }
+
+        message = "已强制断开所有程序的独显占用，独立显卡即将进入 D3 休眠。";
+        return true;
+    }
+
+    public static bool SetDgpuDisabled(bool disable, GpuMode muxMode, NvidiaNvmlBridge nvml, out string message)
+    {
+        var st = GetStatus(muxMode);
+        if (disable && (muxMode == GpuMode.DiscreteOnly || !st.IntegratedGpuActive))
+        {
+            message = "安全保护：当前为独显直连（或核显未激活），禁止停用独立显卡以免黑屏！";
+            return false;
+        }
+
+        if (string.IsNullOrEmpty(st.DeviceInstanceId) || CM_Locate_DevNode(out uint node, st.DeviceInstanceId, 0) != 0)
+        {
+            message = "未定位到独立显卡设备节点";
+            return false;
+        }
+
+        if (disable)
+        {
+            nvml.ReleaseNvmlHandle();
+            int rc = CM_Disable_DevNode(node, CmDisablePersist);
+            message = rc == 0 ? "已彻底停用独立显卡（纯核显超长续航，随时可免重启恢复）" : $"停用独显失败 (CM={rc})";
+            return rc == 0;
+        }
+        else
+        {
+            int rc = CM_Enable_DevNode(node, 0);
+            message = rc == 0 ? "已重新启用独立显卡（无需重启）" : $"启用独显失败 (CM={rc})";
+            return rc == 0;
+        }
+    }
+}

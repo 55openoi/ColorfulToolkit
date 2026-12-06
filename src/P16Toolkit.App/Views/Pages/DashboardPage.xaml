@@ -1,0 +1,401 @@
+<Page x:Class="P16Toolkit.Views.Pages.DashboardPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+      Foreground="#F1F5F9">
+    <Page.Resources>
+        <Style x:Key="SensorBarStyle" TargetType="ProgressBar">
+            <Setter Property="Height" Value="7" />
+            <Setter Property="Minimum" Value="0" />
+            <Setter Property="Maximum" Value="100" />
+            <Setter Property="Foreground" Value="#38BDF8" />
+            <Setter Property="Background" Value="#24FFFFFF" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ProgressBar">
+                        <Grid>
+                            <Border x:Name="PART_Track" CornerRadius="3.5" Background="{TemplateBinding Background}" />
+                            <Border x:Name="PART_Indicator" HorizontalAlignment="Left" CornerRadius="3.5" Background="{TemplateBinding Foreground}" />
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="CardRowStyle" TargetType="Border">
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Background" Value="#14FFFFFF" />
+            <Setter Property="BorderBrush" Value="#1FFFFFFF" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Padding" Value="15,12" />
+            <Setter Property="Margin" Value="0,0,0,8" />
+            <Setter Property="MinHeight" Value="68" />
+        </Style>
+
+        <Style x:Key="GroupHeaderStyle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="18" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="#F8FAFC" />
+            <Setter Property="Margin" Value="2,4,0,10" />
+        </Style>
+    </Page.Resources>
+
+    <StackPanel Margin="22,12,22,26">
+        <!-- Top Unified CPU | GPU Sensor Telemetry Card (LLT Style) -->
+        <Border CornerRadius="8" Background="#14FFFFFF" BorderBrush="#1FFFFFFF" BorderThickness="1" Padding="20,16" Margin="0,0,0,18">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="28" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Left: CPU Telemetry -->
+                <StackPanel Grid.Column="0">
+                    <TextBlock Text="CPU" FontSize="17" FontWeight="SemiBold" Margin="0,0,0,12" />
+
+                    <Grid Margin="0,0,0,9">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="82" /><ColumnDefinition Width="*" /><ColumnDefinition Width="82" /></Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="利用率" FontSize="12.5" Foreground="#CBD5E1" VerticalAlignment="Center" />
+                        <ProgressBar x:Name="BarCpuLoad" Grid.Column="1" Style="{StaticResource SensorBarStyle}" />
+                        <TextBlock x:Name="ValCpuLoad" Grid.Column="2" Text="--%" FontSize="12.5" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                    </Grid>
+                    <Grid Margin="0,0,0,9">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="82" /><ColumnDefinition Width="*" /><ColumnDefinition Width="82" /></Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="核心频率" FontSize="12.5" Foreground="#CBD5E1" VerticalAlignment="Center" />
+                        <ProgressBar x:Name="BarCpuClock" Grid.Column="1" Style="{StaticResource SensorBarStyle}" />
+                        <TextBlock x:Name="ValCpuClock" Grid.Column="2" Text="-" FontSize="12.5" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                    </Grid>
+                    <Grid Margin="0,0,0,9">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="82" /><ColumnDefinition Width="*" /><ColumnDefinition Width="82" /></Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="温度" FontSize="12.5" Foreground="#CBD5E1" VerticalAlignment="Center" />
+                        <ProgressBar x:Name="BarCpuTemp" Grid.Column="1" Style="{StaticResource SensorBarStyle}" />
+                        <TextBlock x:Name="ValCpuTemp" Grid.Column="2" Text="-- °C" FontSize="12.5" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                    </Grid>
+                    <Grid Margin="0,0,0,9">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="82" /><ColumnDefinition Width="*" /><ColumnDefinition Width="82" /></Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="封装功耗" FontSize="12.5" Foreground="#CBD5E1" VerticalAlignment="Center" />
+                        <ProgressBar x:Name="BarCpuPower" Grid.Column="1" Style="{StaticResource SensorBarStyle}" />
+                        <TextBlock x:Name="ValCpuPower" Grid.Column="2" Text="-" FontSize="12.5" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                    </Grid>
+                    <Grid>
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="82" /><ColumnDefinition Width="*" /><ColumnDefinition Width="82" /></Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="风扇" FontSize="12.5" Foreground="#CBD5E1" VerticalAlignment="Center" />
+                        <ProgressBar x:Name="BarCpuFan" Grid.Column="1" Style="{StaticResource SensorBarStyle}" />
+                        <TextBlock x:Name="ValCpuFan" Grid.Column="2" Text="-- RPM" FontSize="12.5" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                    </Grid>
+                </StackPanel>
+
+                <!-- Right: GPU Telemetry -->
+                <StackPanel Grid.Column="2">
+                    <TextBlock Text="GPU" FontSize="17" FontWeight="SemiBold" Margin="0,0,0,12" />
+
+                    <Grid Margin="0,0,0,9">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="82" /><ColumnDefinition Width="*" /><ColumnDefinition Width="82" /></Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="利用率" FontSize="12.5" Foreground="#CBD5E1" VerticalAlignment="Center" />
+                        <ProgressBar x:Name="BarGpuLoad" Grid.Column="1" Style="{StaticResource SensorBarStyle}" />
+                        <TextBlock x:Name="ValGpuLoad" Grid.Column="2" Text="-" FontSize="12.5" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                    </Grid>
+                    <Grid Margin="0,0,0,9">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="82" /><ColumnDefinition Width="*" /><ColumnDefinition Width="82" /></Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="核心频率" FontSize="12.5" Foreground="#CBD5E1" VerticalAlignment="Center" />
+                        <ProgressBar x:Name="BarGpuClock" Grid.Column="1" Style="{StaticResource SensorBarStyle}" />
+                        <TextBlock x:Name="ValGpuClock" Grid.Column="2" Text="-" FontSize="12.5" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                    </Grid>
+                    <Grid Margin="0,0,0,9">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="82" /><ColumnDefinition Width="*" /><ColumnDefinition Width="82" /></Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="显存频率" FontSize="12.5" Foreground="#CBD5E1" VerticalAlignment="Center" />
+                        <ProgressBar x:Name="BarGpuMem" Grid.Column="1" Style="{StaticResource SensorBarStyle}" />
+                        <TextBlock x:Name="ValGpuMem" Grid.Column="2" Text="-" FontSize="12.5" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                    </Grid>
+                    <Grid Margin="0,0,0,9">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="82" /><ColumnDefinition Width="*" /><ColumnDefinition Width="82" /></Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="温度 / 功耗" FontSize="12.5" Foreground="#CBD5E1" VerticalAlignment="Center" />
+                        <ProgressBar x:Name="BarGpuTemp" Grid.Column="1" Style="{StaticResource SensorBarStyle}" />
+                        <TextBlock x:Name="ValGpuTemp" Grid.Column="2" Text="-" FontSize="12.5" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                    </Grid>
+                    <Grid>
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="82" /><ColumnDefinition Width="*" /><ColumnDefinition Width="82" /></Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="风扇" FontSize="12.5" Foreground="#CBD5E1" VerticalAlignment="Center" />
+                        <ProgressBar x:Name="BarGpuFan" Grid.Column="1" Style="{StaticResource SensorBarStyle}" />
+                        <TextBlock x:Name="ValGpuFan" Grid.Column="2" Text="-- RPM" FontSize="12.5" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                    </Grid>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Row 1: Power (Left) | Graphics (Right) -->
+        <Grid Margin="0,0,0,14">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="18" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Power Column -->
+            <StackPanel Grid.Column="0">
+                <TextBlock Text="电源" Style="{StaticResource GroupHeaderStyle}" />
+
+                <!-- 性能模式 -->
+                <Border Style="{StaticResource CardRowStyle}">
+                    <Grid>
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="34" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                        <ui:SymbolIcon Grid.Column="0" Symbol="Gauge24" FontSize="20" Foreground="#CBD5E1" VerticalAlignment="Center" HorizontalAlignment="Left" />
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,8,0">
+                            <TextBlock Text="性能模式" FontSize="13.5" FontWeight="SemiBold" />
+                            <TextBlock Text="可用快捷键 Ctrl+Alt+F1 快速切换" FontSize="11.5" Foreground="#94A3B8" Margin="0,2,0,0" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                            <ui:Button Margin="0,0,6,0" Padding="8" ToolTip="进入功耗与频率限制设置" Click="OnGoPowerPage">
+                                <ui:SymbolIcon Symbol="Settings24" FontSize="16" />
+                            </ui:Button>
+                            <ComboBox x:Name="CmbPowerMode" Width="118" SelectionChanged="OnPowerModeChanged">
+                                <ComboBoxItem Content="安静模式" Tag="0" />
+                                <ComboBoxItem Content="省电模式" Tag="1" />
+                                <ComboBoxItem Content="性能模式" Tag="2" />
+                                <ComboBoxItem Content="娱乐模式" Tag="3" />
+                            </ComboBox>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- 风扇模式 -->
+                <Border Style="{StaticResource CardRowStyle}">
+                    <Grid>
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="34" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                        <ui:SymbolIcon Grid.Column="0" Symbol="Temperature24" FontSize="20" Foreground="#CBD5E1" VerticalAlignment="Center" HorizontalAlignment="Left" />
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,8,0">
+                            <TextBlock Text="风扇模式" FontSize="13.5" FontWeight="SemiBold" />
+                            <TextBlock Text="支持全速散热或自定义温度曲线" FontSize="11.5" Foreground="#94A3B8" Margin="0,2,0,0" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                            <ui:Button Margin="0,0,6,0" Padding="8" ToolTip="编辑风扇曲线" Click="OnGoFanPage">
+                                <ui:SymbolIcon Symbol="Settings24" FontSize="16" />
+                            </ui:Button>
+                            <ComboBox x:Name="CmbFanMode" Width="118" SelectionChanged="OnFanModeChanged">
+                                <ComboBoxItem Content="自动温控" Tag="0" />
+                                <ComboBoxItem Content="全速强冷" Tag="1" />
+                                <ComboBoxItem Content="自定义曲线" Tag="6" />
+                            </ComboBox>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- 充电模式 -->
+                <Border Style="{StaticResource CardRowStyle}">
+                    <Grid>
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="34" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                        <ui:SymbolIcon Grid.Column="0" Symbol="BatteryCheckmark24" FontSize="20" Foreground="#CBD5E1" VerticalAlignment="Center" HorizontalAlignment="Left" />
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,8,0">
+                            <TextBlock Text="充电模式" FontSize="13.5" FontWeight="SemiBold" />
+                            <TextBlock x:Name="BatteryHintText" Text="养护保护可限制上限以延长电池寿命" FontSize="11.5" Foreground="#94A3B8" Margin="0,2,0,0" />
+                        </StackPanel>
+                        <ComboBox x:Name="CmbChargeMode" Grid.Column="2" Width="154" VerticalAlignment="Center" SelectionChanged="OnChargeModeChanged">
+                            <ComboBoxItem Content="常规（充满 100%）" Tag="0" />
+                            <ComboBoxItem Content="养护保护" Tag="1" />
+                        </ComboBox>
+                    </Grid>
+                </Border>
+            </StackPanel>
+
+            <!-- Graphics Column -->
+            <StackPanel Grid.Column="2">
+                <TextBlock Text="图形" Style="{StaticResource GroupHeaderStyle}" />
+
+                <!-- 显卡工作模式 -->
+                <Border Style="{StaticResource CardRowStyle}">
+                    <Grid>
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="34" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                        <ui:SymbolIcon Grid.Column="0" Symbol="DeveloperBoard24" FontSize="20" Foreground="#CBD5E1" VerticalAlignment="Center" HorizontalAlignment="Left" />
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,8,0">
+                            <TextBlock Text="显卡工作模式" FontSize="13.5" FontWeight="SemiBold" />
+                            <TextBlock Text="混合输出与独显直连切换需重启生效" FontSize="11.5" Foreground="#94A3B8" Margin="0,2,0,0" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                            <ComboBox x:Name="CmbMuxMode" Width="118" Margin="0,0,6,0" SelectionChanged="OnMuxModeChanged">
+                                <ComboBoxItem Content="混合模式" Tag="3" />
+                                <ComboBoxItem Content="独显直连" Tag="2" />
+                                <ComboBoxItem Content="纯核显" Tag="1" />
+                                <ComboBoxItem Content="Dynamic" Tag="4" />
+                            </ComboBox>
+                            <ui:Button Padding="8" ToolTip="查看显卡工作模式说明" Click="OnMuxInfoClick">
+                                <ui:SymbolIcon Symbol="Info24" FontSize="16" />
+                            </ui:Button>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- 独立显卡 (休眠 / 禁用 / 活动进程) -->
+                <Border Style="{StaticResource CardRowStyle}">
+                    <Grid>
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="34" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                        <ui:SymbolIcon Grid.Column="0" Symbol="Desktop24" FontSize="20" Foreground="#CBD5E1" VerticalAlignment="Center" HorizontalAlignment="Left" />
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,8,0">
+                            <TextBlock Text="独立显卡" FontSize="13.5" FontWeight="SemiBold" />
+                            <TextBlock x:Name="DgpuHintText" Text="不需要时可休眠独显或查看占用进程" FontSize="11.5" Foreground="#94A3B8" Margin="0,2,0,0" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,0,5">
+                                <Ellipse x:Name="DgpuDot" Width="8" Height="8" Fill="#4ADE80" VerticalAlignment="Center" Margin="0,0,6,0" />
+                                <TextBlock x:Name="DgpuStateText" Text="工作中" FontSize="12" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                <ui:Button Padding="5" ToolTip="查看占用独显的进程并支持强制结束" Click="OnShowGpuProcsClick">
+                                    <ui:SymbolIcon Symbol="Info24" FontSize="14" />
+                                </ui:Button>
+                            </StackPanel>
+                            <ui:Button x:Name="BtnDgpuAction" Content="强制休眠显卡" Padding="10,4" FontSize="12" HorizontalAlignment="Right" Click="OnDgpuSleepMenuClick">
+                                <ui:Button.ContextMenu>
+                                    <ContextMenu>
+                                        <MenuItem Header="重置节点强制休眠 (进入 D3 省电)" Click="OnForceSleepCycleClick" />
+                                        <MenuItem x:Name="MenuDisableDgpu" Header="彻底停用独显 (纯核显免重启切换)" Click="OnToggleDisableDgpuClick" />
+                                    </ContextMenu>
+                                </ui:Button.ContextMenu>
+                            </ui:Button>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- 驱动帧率封顶 (限功耗核心替代) -->
+                <Border Style="{StaticResource CardRowStyle}">
+                    <Grid>
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="34" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                        <ui:SymbolIcon Grid.Column="0" Symbol="Flash24" FontSize="20" Foreground="#CBD5E1" VerticalAlignment="Center" HorizontalAlignment="Left" />
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,8,0">
+                            <TextBlock Text="显卡帧率封顶" FontSize="13.5" FontWeight="SemiBold" />
+                            <TextBlock Text="通过 NVIDIA 全局帧率上限限制显卡功耗" FontSize="11.5" Foreground="#94A3B8" Margin="0,2,0,0" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                            <ui:Button Margin="0,0,6,0" Padding="8" ToolTip="进入详细功耗与 CPU/GPU 限制" Click="OnGoPowerPage">
+                                <ui:SymbolIcon Symbol="Settings24" FontSize="16" />
+                            </ui:Button>
+                            <ComboBox x:Name="CmbDrsFps" Width="118" SelectionChanged="OnDrsFpsChanged">
+                                <ComboBoxItem Content="不限制" Tag="0" />
+                                <ComboBoxItem Content="60 FPS" Tag="60" />
+                                <ComboBoxItem Content="90 FPS" Tag="90" />
+                                <ComboBoxItem Content="120 FPS" Tag="120" />
+                            </ComboBox>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+            </StackPanel>
+        </Grid>
+
+        <!-- Row 2: Display (Left) | Other (Right) -->
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="18" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Display Column -->
+            <StackPanel Grid.Column="0">
+                <TextBlock Text="显示" Style="{StaticResource GroupHeaderStyle}" />
+
+                <Border Style="{StaticResource CardRowStyle}">
+                    <Grid>
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="34" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                        <ui:SymbolIcon Grid.Column="0" Symbol="Desktop24" FontSize="20" Foreground="#CBD5E1" VerticalAlignment="Center" HorizontalAlignment="Left" />
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                            <TextBlock Text="分辨率" FontSize="13.5" FontWeight="SemiBold" />
+                            <TextBlock Text="内置显示器当前分辨率" FontSize="11.5" Foreground="#94A3B8" Margin="0,2,0,0" />
+                        </StackPanel>
+                        <Border Grid.Column="2" Padding="12,5" CornerRadius="6" Background="#1FFFFFFF" VerticalAlignment="Center">
+                            <TextBlock x:Name="ResolutionText" Text="2560 × 1600" FontSize="12.5" />
+                        </Border>
+                    </Grid>
+                </Border>
+
+                <Border Style="{StaticResource CardRowStyle}">
+                    <Grid>
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="34" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                        <ui:SymbolIcon Grid.Column="0" Symbol="Timer24" FontSize="20" Foreground="#CBD5E1" VerticalAlignment="Center" HorizontalAlignment="Left" />
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,8,0">
+                            <TextBlock Text="刷新率" FontSize="13.5" FontWeight="SemiBold" />
+                            <TextBlock Text="切换屏幕刷新率，可用 Ctrl+Alt+F2 切换" FontSize="11.5" Foreground="#94A3B8" Margin="0,2,0,0" />
+                        </StackPanel>
+                        <ComboBox x:Name="CmbRefreshRate" Grid.Column="2" Width="118" VerticalAlignment="Center" SelectionChanged="OnRefreshRateChanged" />
+                    </Grid>
+                </Border>
+
+                <Border Style="{StaticResource CardRowStyle}">
+                    <Grid>
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="34" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                        <ui:SymbolIcon Grid.Column="0" Symbol="Shield24" FontSize="20" Foreground="#CBD5E1" VerticalAlignment="Center" HorizontalAlignment="Left" />
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,8,0">
+                            <TextBlock Text="护眼蓝光滤镜" FontSize="13.5" FontWeight="SemiBold" />
+                            <TextBlock Text="减弱高能蓝光刺激，夜间护眼" FontSize="11.5" Foreground="#94A3B8" Margin="0,2,0,0" />
+                        </StackPanel>
+                        <ComboBox x:Name="CmbBlueLight" Grid.Column="2" Width="118" VerticalAlignment="Center" SelectionChanged="OnBlueLightChanged">
+                            <ComboBoxItem Content="关闭" Tag="0" />
+                            <ComboBoxItem Content="轻度 (3)" Tag="3" />
+                            <ComboBoxItem Content="中度 (6)" Tag="6" />
+                            <ComboBoxItem Content="强效 (9)" Tag="9" />
+                        </ComboBox>
+                    </Grid>
+                </Border>
+            </StackPanel>
+
+            <!-- Other Column -->
+            <StackPanel Grid.Column="2">
+                <TextBlock Text="其他" Style="{StaticResource GroupHeaderStyle}" />
+
+                <Border Style="{StaticResource CardRowStyle}">
+                    <Grid>
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="34" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                        <ui:SymbolIcon Grid.Column="0" Symbol="Keyboard24" FontSize="20" Foreground="#CBD5E1" VerticalAlignment="Center" HorizontalAlignment="Left" />
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,8,0">
+                            <TextBlock Text="键盘背光" FontSize="13.5" FontWeight="SemiBold" />
+                            <TextBlock Text="快速开关与调节亮度，灯效设置点齿轮" FontSize="11.5" Foreground="#94A3B8" Margin="0,2,0,0" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                            <ui:Button Margin="0,0,6,0" Padding="8" ToolTip="更多键盘灯效" Click="OnGoKeyboardPage">
+                                <ui:SymbolIcon Symbol="Settings24" FontSize="16" />
+                            </ui:Button>
+                            <ComboBox x:Name="CmbKbBacklight" Width="118" SelectionChanged="OnKbBacklightChanged">
+                                <ComboBoxItem Content="关闭" Tag="0" />
+                                <ComboBoxItem Content="1 档" Tag="1" />
+                                <ComboBoxItem Content="2 档" Tag="2" />
+                                <ComboBoxItem Content="3 档" Tag="3" />
+                                <ComboBoxItem Content="4 档" Tag="4" />
+                            </ComboBox>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <Border Style="{StaticResource CardRowStyle}">
+                    <Grid>
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="34" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                        <ui:SymbolIcon Grid.Column="0" Symbol="Window24" FontSize="20" Foreground="#CBD5E1" VerticalAlignment="Center" HorizontalAlignment="Left" />
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,8,0">
+                            <TextBlock Text="独立屏幕 OSD" FontSize="13.5" FontWeight="SemiBold" />
+                            <TextBlock Text="Win11 风格悬浮条提示，支持全局快捷键" FontSize="11.5" Foreground="#94A3B8" Margin="0,2,0,0" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                            <ui:Button Content="测试" Margin="0,0,6,0" Padding="10,4" Click="OnTestOsdClick" />
+                            <ui:ToggleSwitch x:Name="SwOsdEnabled" Checked="OnOsdToggle" Unchecked="OnOsdToggle" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <Border Style="{StaticResource CardRowStyle}">
+                    <Grid>
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="34" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                        <ui:SymbolIcon Grid.Column="0" Symbol="Shield24" FontSize="20" Foreground="#CBD5E1" VerticalAlignment="Center" HorizontalAlignment="Left" />
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,8,0">
+                            <TextBlock Text="摄像头与触控板" FontSize="13.5" FontWeight="SemiBold" />
+                            <TextBlock Text="快速停用内置摄像头或触控板防误触" FontSize="11.5" Foreground="#94A3B8" Margin="0,2,0,0" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock Text="摄像头" FontSize="12" VerticalAlignment="Center" Margin="0,0,6,0" Foreground="#CBD5E1" />
+                            <ui:ToggleSwitch x:Name="SwCamera" Margin="0,0,12,0" Checked="OnCamToggle" Unchecked="OnCamToggle" />
+                            <TextBlock Text="触控板" FontSize="12" VerticalAlignment="Center" Margin="0,0,6,0" Foreground="#CBD5E1" />
+                            <ui:ToggleSwitch x:Name="SwTouchpad" Checked="OnTouchpadToggle" Unchecked="OnTouchpadToggle" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+            </StackPanel>
+        </Grid>
+    </StackPanel>
+</Page>

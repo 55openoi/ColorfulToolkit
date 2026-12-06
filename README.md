@@ -1,0 +1,145 @@
+# 七彩虹工具箱（ColorfulToolkit）
+
+> [!NOTE]
+> **AI 生成项目声明 / AI-Generated Project Notice**
+> 本项目（含架构设计、硬件接口封装、故障排查修复与界面布局重构）主要由 **AI 辅助生成与代码编写**。尽管作者在实机环境下进行了编译与基础功能验证，但受限于不同厂商 BIOS / EC 固件与驱动版本差异，仍可能存在未覆盖的边界问题，使用前请务必阅读下方注意事项与免责声明。
+
+轻量、高颜值、原生高 DPI 的开源笔记本硬件控制工具箱，灵感源自 [Lenovo Legion Toolkit](https://github.com/BartoszCichecki/LenovoLegionToolkit)，专为 **七彩虹（COLORFUL）游戏本及蓝天（Clevo）DCHU 硬件接口机型** 打造，可用于完整替代原厂 Control Center / `Fn hotkeys and OSD`。
+
+---
+
+## ✨ 核心功能总览
+
+* **自动机型识别 & 多平台兼容**
+  * 通过 SMBIOS / WMI 自动识别品牌、机型（如 `COLORFUL P16 23`、将星 `P15 / X15 / X17`、隐星 `G15 / G16 / EVOL`、橘宝 `MEOW` 及蓝天公模机）、主板、BIOS 与处理器平台（自适应 Intel / AMD 核显与 CPU）。
+  * 动态枚举当前分辨率下支持的全部屏幕刷新率（支持 `60 / 120 / 144 / 165 / 240 Hz` 等面板）。
+* **电源模式与风扇曲线**
+  * 蓝天 EC 四档硬件性能模式（安静 / 省电 / 性能 / 娱乐）。
+  * 风扇自动 / 全速强冷 / 交互拖拽式 CPU & GPU 双风扇 3 点温控曲线。
+  * 充电阈值保护（起充 / 停充百分比，或一键充满 100%）。
+* **显卡控制与独立显卡休眠**
+  * 显卡工作模式切换（混合输出 / 独显直连 / 纯核显 / Dynamic），切换后自动弹窗询问是否立即重启。
+  * 混合模式下支持 **无唤醒读取独显 `D0 / D3` 状态**（通过 `CfgMgr32` 查询 `DEVPKEY_Device_PowerData`，独显休眠时不轮询 NVML），并支持 **重置设备节点强制休眠**、**停用/免重启恢复独显** 及 **查看/终止占用独显的进程**。
+  * 支持 NVIDIA 驱动级 **NVAPI DRS 全局最大帧率封顶**（WhisperMode 原理，绕过笔记本 vBIOS 瓦数锁直接降低功耗与发热）及驱动电源管理模式。
+* **处理器功耗与系统调优**
+  * 兼容 Win11 内存完整性（HVCI）的 `PawnIO` + 签名版 `IntelMSR.bin`（`0x610` PL1 / PL2 / Tau 读写与 Lock 位检测）。
+  * Windows 原生 `powrprof` 睿频模式（关闭/分级睿频）、最大处理器状态 %、最高频率封顶 MHz、EPP 能效偏好、核心休眠唤醒、HAGS 与 Hypervisor 开关。
+* **Win11 风格独立屏幕 OSD & 全局热键**
+  * 仿 Win11 音量条风格的无焦点鼠标穿透悬浮窗（`WS_EX_TRANSPARENT | WS_EX_NOACTIVATE`），支持高 DPI，不打断或最小化全屏游戏。
+  * 支持 CapsLock / NumLock、性能模式、刷新率、功耗限值、插拔电提示，以及 `Ctrl + Alt + F1 ~ F5` 全局快捷键。
+* **自动化联动 & CLI**
+  * 插电 / 离电自动切换完整硬件与功耗方案；游戏/软件进程触发与退出自动还原。
+  * 命令行参数：`--tray`、`--mode quiet|powersaving|performance|entertainment`、`--gpu-pl <W>`、`--cpu-pl <PL1> <PL2>`、`--refresh <Hz>`。
+
+---
+
+## 📖 各页面功能说明与注意事项
+
+为保持软件界面简洁直观，各子页面仅保留核心操作控件，以下为详细功能说明与重要注意事项：
+
+### 1. 仪表盘（首页）
+* **实时监控栏**：展示 CPU / GPU 利用率、频率、温度、功耗与风扇转速。混合模式下若检测到独显处于 `D3` 休眠状态，程序会自动暂停 NVML 轮询以避免频繁唤醒独显耗电。
+* **电源与图形控制**：
+  * **显卡工作模式切换**：混合模式与独显直连互切后必须重启电脑生效，确认后程序会弹出“立即重启 / 稍后重启”提示框。
+  * **独立显卡休眠与停用**：**仅在混合模式（MSHybrid）下生效**。当独显直连（Discrete Only）开启时切勿停用独显节点，否则会导致内置屏幕黑屏。点击“强制休眠”或“停用独显”前，建议先关闭仍在调用独显的视频播放器、设计软件或游戏，避免正在使用 GPU 的进程崩溃。
+
+### 2. 功耗与频率
+* **CPU PL1 / PL2（PawnIO `MSR 0x610`）**：
+  * 依赖已安装的签名版 `PawnIO` 驱动，可在开启 Windows 11 内存完整性（HVCI）的情况下安全读写功耗墙。
+  * 部分主板 BIOS 会置位 `MSR 0x610` 的 **Lock 位**（开机即锁定），或者主机搭载的是 **AMD Ryzen 平台**，此时无法通过 Intel MSR 修改功耗墙，请使用左侧的 **Windows 处理器调度**。
+* **Windows 处理器调度（通用方案）**：
+  * 基于系统原生 `powrprof` 接口，支持全部 Intel / AMD 机型：可通过关闭或切换“睿频模式”、限制“最大处理器状态 %”、“最高频率封顶 (MHz)”及提高“EPP 能效偏好”有效控制笔记本发热与噪音。
+* **NVIDIA 驱动限功耗（NVAPI DRS）与底层 NVML**：
+  * 多数 RTX 40 系列等移动版笔记本显卡在 vBIOS / 驱动层锁死了 `NVML` 功率墙接口（调用时会返回 `error=3` Not Supported）。此时推荐使用 **驱动级全局最大帧率封顶**（WhisperMode 原理，例如限 60/90/120 FPS，设为 `0` 表示不限制），可立竿见影地降低高负载功耗与风扇噪音。
+  * 若当前处于纯核显或独显已休眠/停用状态，底层 NVML 与 NVAPI 调节将无法直接生效。
+
+### 3. 风扇与曲线
+* 提供 **自动温控**、**全速强冷** 与 **自定义曲线** 三种蓝天 EC 控制模式，支持分别拖动 CPU / GPU 的 3 个温度控制点。
+* **注意事项**：蓝天 EC 固件通常存在低温保护或高温强制接管机制，当核心温度超过安全阈值时，EC 会无视自定义低转速曲线强制拉高风扇转速以保障硬件安全；若想还原默认策略，切换回“自动温控”即可。
+
+### 4. 键盘与电池
+* **键盘背光**：支持亮度档位、灯效模式（常亮单色 / 呼吸渐变 / 七彩循环 / 波浪流光）、RGB 色彩预设与滑块微调，以及定时熄灯控制（实际生效效果取决于机型所搭载的单色或 RGB EC 接口）。
+* **电池与充电保护**：若主板 EC 支持 `InsydeDCHU` 充电阈值接口，可设定自定义起充 / 停充阈值以延缓电池老化，或一键设置充满 100%。
+* **快捷硬件开关**：提供摄像头、Fn 功能锁、允许 Win 键、Win 与 Fn 互换开关（按实际机型 EC 支持情况生效；触控板总开关位于首页“摄像头与触控板”卡片）。
+
+### 5. 自动化联动
+* **插电 / 离电方案**：当电源适配器接入或拔出时，自动切换设定的性能模式、CPU PL1/PL2、GPU 瓦数及屏幕刷新率方案。
+* **游戏 / 进程触发规则**：按逗号分隔填写进程名并设定开启后的 CPU PL1/PL2、GPU 瓦数与刷新率；勾选“退出还原”后，相关进程结束时自动恢复。
+
+### 6. 设置与 OSD
+* **独立屏幕 OSD 与热键**：取代原厂 `Fn hotkeys and OSD`，在全屏游戏中按 `Ctrl + Alt + F1 ~ F5` 可在不切屏、不抢焦点的情况下完成性能模式、刷新率、功耗限值与风扇模式切换并弹出提示条。
+* **系统调度高级开关（HAGS / Hypervisor）**：更改“硬件加速 GPU 计划 (HAGS)”或“Hypervisor 启动类型”会写入系统图形注册表或 BCD 启动配置，**重启电脑后方可生效**。
+* **程序运行环境注意事项**：
+  1. **禁止与原厂 Control Center 并存运行**：请务必卸载或彻底关闭原厂 Control Center 3.0 与 `Fn hotkeys and OSD` 前台进程，防止两个工具同时竞争读写 EC 导致风速跳变或模式错乱。
+  2. **管理员权限与开机自启**：因涉及底层内核/驱动与设备节点操作，软件默认请求 UAC 管理员权限；开启“开机自启”会在 Windows 任务计划程序中创建高权限静默启动项，启动后直接驻留系统托盘（`--tray`）。
+  3. **单实例唤醒**：若后台已在托盘运行，再次双击桌面图标会通过当前用户的本地命名管道直接唤醒已有主窗口，无需手动结束进程。
+
+---
+
+## 💻 运行要求与编译
+
+1. **操作系统**：Windows 10 / Windows 11 (x64)，需管理员权限运行；
+2. **蓝天底层服务**：设备需保留原厂底层驱动 `AcpiBridge`（`ACPI\CLV0001` / `CLV0002`）及 `CCDCHUService`（卸载原厂控制中心前台界面时若一并卸载了驱动，需补装对应驱动包）；
+3. **可选内核驱动（CPU `MSR 0x610` 功耗调节）**：安装带数字签名的 [PawnIO](https://pawnio.eu/)（兼容 Win11 内存完整性 / HVCI）；
+4. **开发编译工具**：[.NET 10 SDK (Windows x64)](https://dotnet.microsoft.com/download/dotnet/10.0)。
+
+```powershell
+# 在仓库根目录执行 Release 发布（输出到 .\dist\）
+.\build.ps1
+```
+
+如果本地 `src/P16Toolkit.App/Native/` 下尚未放置厂商原生 DLL，`build.ps1` 会自动尝试从本机 `ControlCenter` / `WindowsApps\Colorful*` 及 `C:\Program Files\PawnIO\PawnIOLib.dll` 位置收集所需文件。
+
+---
+
+## 📂 目录结构
+
+```text
+P16Toolkit/
+├── P16Toolkit.sln
+├── build.ps1
+└── src/
+    └── P16Toolkit.App/
+        ├── App.xaml(.cs)                 # 命名管道单实例唤醒、异常兜底、CLI 入口
+        ├── Hardware/
+        │   ├── DeviceModelService.cs     # SMBIOS / CPU / GPU 机型识别与兼容探测
+        │   ├── InsydeDchuBridge.cs       # 蓝天 InsydeDCHU 接口封装
+        │   ├── DgpuPowerManager.cs       # 独显 D0/D3 无唤醒检测与休眠/停用管理
+        │   ├── NvidiaNvmlBridge.cs       # NVML 遥测 + NVAPI DRS 帧率/电源策略控制
+        │   ├── PawnIoMsrBridge.cs        # PawnIO IntelMSR 0x610 功耗墙桥接
+        │   ├── WindowsPowerBridge.cs     # powrprof / HAGS / Hypervisor 调度
+        │   ├── DisplayAndSystemBridge.cs # 刷新率枚举切换 / WMI 亮度与电池 / 触控板
+        │   └── LibreMonitorService.cs    # LibreHardwareMonitorLib 补充传感器
+        ├── Services/
+        │   ├── ToolkitRuntime.cs
+        │   ├── OsdService.cs
+        │   ├── HotkeyService.cs
+        │   ├── AutomationService.cs
+        │   ├── TrayService.cs
+        │   ├── ConfigService.cs
+        │   └── CliHandler.cs
+        └── Views/
+            ├── MainWindow.xaml(.cs)
+            ├── OsdWindow.xaml(.cs)
+            └── Pages/                    # 仪表盘 / 功耗 / 风扇 / 键盘设备 / 自动化 / 设置
+```
+
+---
+
+## 📄 开源协议与致谢
+
+本项目采用 [MIT License](LICENSE) 开源协议。
+
+* UI 框架：[WPF-UI](https://github.com/lepoco/wpfui)
+* 硬件监控：[LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor)
+* 内核硬件安全访问：[PawnIO](https://pawnio.eu/) & [PawnIO.Modules](https://github.com/namazso/PawnIO.Modules)
+* Clevo DCHU 协议参考社区开源研究（如 [p15-control](https://github.com/yctfjsdjb/p15-control)）
+
+---
+
+## ⚠️ 免责声明（Disclaimer）
+
+1. **AI 辅助生成声明**：本仓库代码、文档与重构方案主要由 **AI（人工智能编程助手）生成与编写**。尽管作者尽可能进行了测试和校验，仍不能保证所有硬件型号、BIOS 版本或操作系统更新下的绝对兼容性与零缺陷。
+2. **硬件操作风险自担**：本软件按 **“原样”（AS IS）** 提供，不附带任何明示或暗示的担保（包括但不限于适销性、特定用途适用性及无故障运行）。软件会直接调用厂商硬件抽象层（InsydeDCHU）、底层驱动接口（PawnIO `MSR` / `NVML` / `NVAPI` / `CfgMgr32`）、Windows 电源配置与系统注册表/启动项。
+3. **发热、黑屏与损坏风险**：不恰当的参数设置（例如过高的功耗墙解锁、强制压低高负载下的风扇转速、在非混合模式下强行停用独立显卡、或与原厂控制中心混用）可能导致设备过热降频、系统蓝屏（BSOD）、画面黑屏无输出、正在运行的游戏/设计软件崩溃、未保存数据丢失，甚至在极端情况下造成电池或硬件寿命受损。**请在调节前确认自身散热与供电条件，并随时备份重要数据。**
+4. **无关联与责任豁免**：本项目为独立开源工具，与 **七彩虹（COLORFUL）**、**蓝天（Clevo）**、**NVIDIA**、**Intel**、**AMD**、**Microsoft** 或 **Lenovo Legion Toolkit** 原作者无任何官方隶属、合作、授权或背书关系。在任何情况下，项目作者及贡献者均不对因使用或无法使用本软件而导致的任何直接、间接、偶然、特殊或后果性损害承担任何法律或赔偿责任。

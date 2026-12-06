@@ -1,0 +1,189 @@
+using System;
+using System.Collections.Generic;
+using System.Runtime.InteropServices;
+using System.Windows.Forms;
+using System.Windows.Interop;
+using System.Windows.Threading;
+using P16Toolkit.Hardware;
+
+namespace P16Toolkit.Services;
+
+public sealed class HotkeyService : IDisposable
+{
+    private const int WmHotkey = 0x0312;
+
+    [DllImport("user32.dll")] private static extern bool RegisterHotKey(IntPtr hWnd, int id, uint fsModifiers, uint vk);
+    [DllImport("user32.dll")] private static extern bool UnregisterHotKey(IntPtr hWnd, int id);
+    [DllImport("user32.dll")] private static extern short GetKeyState(int nVirtKey);
+
+    private HwndSource? _source;
+    private readonly List<int> _registeredIds = new();
+    private readonly DispatcherTimer _lockTimer;
+    private bool _lastCaps;
+    private bool _lastNum;
+
+    private int _gpuPresetIdx;
+    private int _cpuPresetIdx;
+    private static readonly int[] GpuPresets = { 45, 85, 115 };
+    private static readonly (int Pl1, int Pl2)[] CpuPresets = { (25, 35), (45, 65), (65, 95) };
+
+    public HotkeyService()
+    {
+        _lastCaps = (GetKeyState(0x14) & 1) != 0;
+        _lastNum = (GetKeyState(0x90) & 1) != 0;
+        _lockTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(160) };
+        _lockTimer.Tick += CheckLockKeys;
+    }
+
+    public void Start()
+    {
+        if (_source == null)
+        {
+            var p = new HwndSourceParameters("P16ToolkitHotkeySink") { Width = 0, Height = 0, WindowStyle = 0 };
+            _source = new HwndSource(p);
+            _source.AddHook(WndProc);
+        }
+        ReloadHotkeys();
+        _lockTimer.Start();
+    }
+
+    public void ReloadHotkeys()
+    {
+        if (_source == null) return;
+        IntPtr hwnd = _source.Handle;
+        foreach (int id in _registeredIds) UnregisterHotKey(hwnd, id);
+        _registeredIds.Clear();
+
+        int nextId = 100;
+        foreach (var hk in ConfigService.Current.Hotkeys)
+        {
+            if (!hk.Enabled || hk.VirtualKey == 0) continue;
+            if (RegisterHotKey(hwnd, nextId, hk.Modifiers, hk.VirtualKey))
+            {
+                _registeredIds.Add(nextId);
+            }
+            nextId++;
+        }
+    }
+
+    private IntPtr WndProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
+    {
+        if (msg == WmHotkey)
+        {
+            int id = wParam.ToInt32();
+            int idx = id - 100;
+            var enabledBindings = ConfigService.Current.Hotkeys.FindAll(h => h.Enabled && h.VirtualKey != 0);
+            if (idx >= 0 && idx < enabledBindings.Count)
+            {
+                ExecuteAction(enabledBindings[idx].ActionId);
+                handled = true;
+            }
+        }
+        return IntPtr.Zero;
+    }
+
+    private void ExecuteAction(string actionId)
+    {
+        var rt = ToolkitRuntime.Instance;
+        switch (actionId)
+        {
+            case "CyclePowerMode":
+                {
+                    var cur = InsydeDchuBridge.GetPowerMode();
+                    var next = cur switch
+                    {
+                        PowerMode.Quiet => PowerMode.PowerSaving,
+                        PowerMode.PowerSaving => PowerMode.Performance,
+                        PowerMode.Performance => PowerMode.Entertainment,
+                        _ => PowerMode.Quiet
+                    };
+                    rt.SetClevoPowerMode(next, showOsd: true);
+                    break;
+                }
+            case "ToggleRefreshRate":
+                {
+                    var rates = DisplayAndSystemBridge.GetSupportedRefreshRatesForCurrentResolution();
+                    if (rates.Count >= 2)
+                    {
+                        int cur = DisplayAndSystemBridge.GetCurrentDisplayMode().RefreshHz;
+                        int minHz = rates[0];
+                        int maxHz = rates[^1];
+                        int target = cur >= maxHz ? minHz : maxHz;
+                        rt.SetRefreshRate(target, showOsd: true, out _);
+                    }
+                    break;
+                }
+            case "CycleGpuCap":
+                {
+                    _gpuPresetIdx = (_gpuPresetIdx + 1) % GpuPresets.Length;
+                    rt.SetGpuPowerLimit(GpuPresets[_gpuPresetIdx], showOsd: true, out _);
+                    break;
+                }
+            case "CycleCpuCap":
+                {
+                    _cpuPresetIdx = (_cpuPresetIdx + 1) % CpuPresets.Length;
+                    var (pl1, pl2) = CpuPresets[_cpuPresetIdx];
+                    if (!rt.SetCpuMsrLimits(pl1, pl2, null, showOsd: true, out var msg))
+                    {
+                        // Fallback to Windows boost/state preset if MSR locked
+                        int pct = pl1 <= 25 ? 85 : 100;
+                        int boost = pl1 <= 25 ? 0 : 2;
+                        WindowsPowerBridge.SetBoostMode(boost);
+                        WindowsPowerBridge.SetMaxCpuStatePct(pct);
+                        rt.Osd.Show(OsdCategory.PowerLimit, $"处理器功耗档 · {(pl1 <= 25 ? "静音限频" : pl1 <= 45 ? "均衡" : "性能全开")}",
+                            $"BIOS 已锁定 MSR，已切换系统睿频={boost} / 上限={pct}%");
+                        ConfigService.Log("CycleCpuCap MSR fallback: " + msg);
+                    }
+                    break;
+                }
+            case "ToggleMaxFan":
+                {
+                    int cur = InsydeDchuBridge.GetFanMode();
+                    int next = cur == InsydeDchuBridge.FanMax ? InsydeDchuBridge.FanAuto : InsydeDchuBridge.FanMax;
+                    rt.SetFanMode(next, showOsd: true);
+                    break;
+                }
+        }
+    }
+
+    private void CheckLockKeys(object? sender, EventArgs e)
+    {
+        bool caps = (GetKeyState(0x14) & 1) != 0;
+        bool num = (GetKeyState(0x90) & 1) != 0;
+
+        if (caps != _lastCaps)
+        {
+            _lastCaps = caps;
+            ToolkitRuntime.Instance.Osd.Show(OsdCategory.LockKey, "大写锁定 (CapsLock)", caps ? "已开启" : "已关闭", "\uE765");
+        }
+        if (num != _lastNum)
+        {
+            _lastNum = num;
+            ToolkitRuntime.Instance.Osd.Show(OsdCategory.LockKey, "数字键盘 (NumLock)", num ? "已开启" : "已关闭", "\uE765");
+        }
+    }
+
+    public static string FormatBinding(uint modifiers, uint vk)
+    {
+        var parts = new List<string>();
+        if ((modifiers & 2) != 0) parts.Add("Ctrl");
+        if ((modifiers & 1) != 0) parts.Add("Alt");
+        if ((modifiers & 4) != 0) parts.Add("Shift");
+        if ((modifiers & 8) != 0) parts.Add("Win");
+        parts.Add(((Keys)vk).ToString());
+        return string.Join(" + ", parts);
+    }
+
+    public void Dispose()
+    {
+        _lockTimer.Stop();
+        if (_source != null)
+        {
+            foreach (int id in _registeredIds) UnregisterHotKey(_source.Handle, id);
+            _registeredIds.Clear();
+            _source.RemoveHook(WndProc);
+            _source.Dispose();
+            _source = null;
+        }
+    }
+}

@@ -1,0 +1,141 @@
+<Page x:Class="P16Toolkit.Views.Pages.OsdHotkeyPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+      Foreground="#F1F5F9">
+    <Page.Resources>
+        <Style x:Key="SetCardStyle" TargetType="Border">
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Background" Value="#14FFFFFF" />
+            <Setter Property="BorderBrush" Value="#1FFFFFFF" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Padding" Value="16,13" />
+            <Setter Property="Margin" Value="0,0,0,10" />
+        </Style>
+    </Page.Resources>
+
+    <StackPanel Margin="22,12,22,26">
+        <TextBlock Text="设置与 OSD" FontSize="20" FontWeight="SemiBold" Margin="0,0,0,12" />
+
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="18" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Left Column: OSD & Hotkeys -->
+            <StackPanel Grid.Column="0">
+                <Border Style="{StaticResource SetCardStyle}">
+                    <StackPanel>
+                        <DockPanel Margin="0,0,0,12">
+                            <TextBlock Text="独立屏幕 OSD 提示" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" />
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" HorizontalAlignment="Right">
+                                <ui:Button Content="预览" Margin="0,0,10,0" Padding="10,4" Click="OnPreviewOsdClick" />
+                                <ui:ToggleSwitch x:Name="SwOsdEnabled" Checked="OnOsdSettingChanged" Unchecked="OnOsdSettingChanged" />
+                            </StackPanel>
+                        </DockPanel>
+
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="82" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="显示位置" FontSize="12.5" VerticalAlignment="Center" />
+                            <ComboBox x:Name="OsdCornerBox" Grid.Column="1" SelectionChanged="OnOsdCornerChanged">
+                                <ComboBoxItem Content="底部居中" Tag="BottomCenter" />
+                                <ComboBoxItem Content="顶部居中" Tag="TopCenter" />
+                                <ComboBoxItem Content="右上角" Tag="TopRight" />
+                                <ComboBoxItem Content="右下角" Tag="BottomRight" />
+                                <ComboBoxItem Content="左上角" Tag="TopLeft" />
+                                <ComboBoxItem Content="左下角" Tag="BottomLeft" />
+                            </ComboBox>
+                        </Grid>
+
+                        <Grid Margin="0,0,0,12">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="82" /><ColumnDefinition Width="*" /><ColumnDefinition Width="64" /></Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="停留时长" FontSize="12.5" VerticalAlignment="Center" />
+                            <Slider x:Name="OsdDurationSlider" Grid.Column="1" Minimum="800" Maximum="4500" TickFrequency="200" IsSnapToTickEnabled="True" ValueChanged="OnOsdDurationChanged" />
+                            <TextBlock x:Name="OsdDurationText" Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Center" Text="1800 ms" />
+                        </Grid>
+
+                        <UniformGrid Columns="2">
+                            <CheckBox x:Name="ChkOsdMode" Content="性能模式" Margin="0,0,0,4" Checked="OnOsdCheckChanged" Unchecked="OnOsdCheckChanged" />
+                            <CheckBox x:Name="ChkOsdPowerLimit" Content="功耗限值" Margin="0,0,0,4" Checked="OnOsdCheckChanged" Unchecked="OnOsdCheckChanged" />
+                            <CheckBox x:Name="ChkOsdFan" Content="风扇模式" Margin="0,0,0,4" Checked="OnOsdCheckChanged" Unchecked="OnOsdCheckChanged" />
+                            <CheckBox x:Name="ChkOsdRefresh" Content="屏幕刷新率" Margin="0,0,0,4" Checked="OnOsdCheckChanged" Unchecked="OnOsdCheckChanged" />
+                            <CheckBox x:Name="ChkOsdAcDc" Content="电源插拔" Checked="OnOsdCheckChanged" Unchecked="OnOsdCheckChanged" />
+                            <CheckBox x:Name="ChkOsdLockKey" Content="大小写/数字锁" Checked="OnOsdCheckChanged" Unchecked="OnOsdCheckChanged" />
+                        </UniformGrid>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource SetCardStyle}">
+                    <StackPanel>
+                        <DockPanel Margin="0,0,0,8">
+                            <TextBlock Text="全局快捷键" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" />
+                            <ui:Button DockPanel.Dock="Right" HorizontalAlignment="Right" Content="应用" Appearance="Primary" Padding="12,4" Click="OnSaveHotkeysClick" />
+                        </DockPanel>
+                        <ItemsControl x:Name="HotkeyList">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <DockPanel Margin="0,4">
+                                        <CheckBox IsChecked="{Binding Enabled}" Content="{Binding DisplayName}" FontSize="12.5" VerticalAlignment="Center" />
+                                        <TextBlock DockPanel.Dock="Right" HorizontalAlignment="Right" VerticalAlignment="Center" Foreground="#7CC4FF" FontSize="12" FontWeight="SemiBold" Text="{Binding ShortcutText}" />
+                                    </DockPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+
+            <!-- Right Column: App Behavior & System Tweaks & Device Info -->
+            <StackPanel Grid.Column="2">
+                <Border Style="{StaticResource SetCardStyle}">
+                    <StackPanel>
+                        <TextBlock Text="应用行为" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,10" />
+                        <DockPanel Margin="0,0,0,10">
+                            <TextBlock Text="开机自动静默启动到托盘" VerticalAlignment="Center" />
+                            <ui:ToggleSwitch x:Name="SwAutoStart" DockPanel.Dock="Right" HorizontalAlignment="Right" Checked="OnAutoStartToggle" Unchecked="OnAutoStartToggle" />
+                        </DockPanel>
+                        <DockPanel Margin="0,0,0,10">
+                            <TextBlock Text="关闭主窗口时隐藏到托盘" VerticalAlignment="Center" />
+                            <ui:ToggleSwitch x:Name="SwCloseToTray" DockPanel.Dock="Right" HorizontalAlignment="Right" Checked="OnBehaviorChanged" Unchecked="OnBehaviorChanged" />
+                        </DockPanel>
+                        <DockPanel>
+                            <TextBlock Text="开机/唤醒恢复保存的功耗限制" VerticalAlignment="Center" />
+                            <ui:ToggleSwitch x:Name="SwApplyStartup" DockPanel.Dock="Right" HorizontalAlignment="Right" Checked="OnBehaviorChanged" Unchecked="OnBehaviorChanged" />
+                        </DockPanel>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource SetCardStyle}">
+                    <StackPanel>
+                        <TextBlock Text="系统调度开关" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,10" />
+                        <DockPanel Margin="0,0,0,10">
+                            <TextBlock Text="唤醒全部核心（禁用核心休眠）" VerticalAlignment="Center" />
+                            <ui:ToggleSwitch x:Name="SwCoresAwake" DockPanel.Dock="Right" HorizontalAlignment="Right" Checked="OnCoresToggle" Unchecked="OnCoresToggle" />
+                        </DockPanel>
+                        <DockPanel Margin="0,0,0,10">
+                            <TextBlock Text="硬件加速 GPU 计划 (HAGS)" VerticalAlignment="Center" />
+                            <ui:ToggleSwitch x:Name="SwHags" DockPanel.Dock="Right" HorizontalAlignment="Right" Checked="OnHagsToggle" Unchecked="OnHagsToggle" />
+                        </DockPanel>
+                        <DockPanel>
+                            <TextBlock Text="Windows Hypervisor 虚拟化" VerticalAlignment="Center" />
+                            <ui:ToggleSwitch x:Name="SwHypervisor" DockPanel.Dock="Right" HorizontalAlignment="Right" Checked="OnHypervisorToggle" Unchecked="OnHypervisorToggle" />
+                        </DockPanel>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource SetCardStyle}">
+                    <StackPanel>
+                        <DockPanel Margin="0,0,0,8">
+                            <TextBlock Text="本机机型与接口状态" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" />
+                            <ui:Button DockPanel.Dock="Right" HorizontalAlignment="Right" Content="配置目录" Padding="10,4" Click="OnOpenDataDirClick" />
+                        </DockPanel>
+                        <TextBlock x:Name="DeviceDetectText" FontSize="12" Foreground="#94A3B8" TextWrapping="Wrap" Text="读取中..." />
+                        <TextBlock x:Name="PathInfoText" Visibility="Collapsed" />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </Grid>
+    </StackPanel>
+</Page>
