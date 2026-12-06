@@ -1,0 +1,62 @@
+# Colorful ツールボックス（ColorfulToolkit / P16 Toolkit）
+
+[简体中文](README.md) | [English](README.en.md) | [日本語](README.ja.md)
+
+> [!NOTE]
+> **AI 生成・AI 翻訳に関するお知らせ / AI-Generated & AI-Translated Notice**
+> 本リポジトリのコード、ハードウェア制御ラッパー、UI 設計は主に **AI アシスタントの支援により生成** されています。また、**本日本語ドキュメントおよび英語・日本語 UI ローカライズは AI による翻訳** です。実機でのビルド・動作確認を行っていますが、機種や BIOS / ドライバのバージョン差により挙動が異なる場合があります。ご使用前に必ず下記の注意事項と免責事項をご確認ください。
+
+[Lenovo Legion Toolkit](https://github.com/BartoszCichecki/LenovoLegionToolkit) に着想を得た、軽量・高 DPI 対応のオープンソースハードウェア制御ツールです。**COLORFUL（七彩虹）製ノートPC および Clevo DCHU 対応機種** 向けに設計されており、純正 Control Center / `Fn hotkeys and OSD` の代替として動作します。
+
+---
+
+## ✨ 主な機能
+
+* **自動機種判別 & 3言語リアルタイム切替**
+  * SMBIOS / WMI からメーカー・機種・マザーボード・BIOS・CPU（Intel / AMD）・GPU を自動検出（`COLORFUL P16`、将星 `P15 / X15 / X17`、隠星 `G15 / G16 / EVOL`、`MEOW`、Clevo 互換プラットフォーム）。
+  * **简体中文 / English / 日本語** および **システム言語に合わせる (Auto)** を再起動なしで切り替え可能（英語・日本語は AI 翻訳）。
+* **ホーム画面ライブモニタリング（更新間隔設定可）＆ 解像度 / リフレッシュレート切替**
+  * 上部 `CPU | GPU` パネルの **更新間隔**（`500 ms` / `1000 ms` / `1500 ms` / `3000 ms` / `5000 ms`）を選択可能。
+  * ディスプレイがサポートする全32ビット **画面解像度** と **リフレッシュレート**（`60 / 120 / 144 / 165 / 240 Hz` 等）を動的に列挙し、解像度変更時に選択可能な Hz リストも自動更新します。
+* **電源モード & デュアルファンカーブ**
+  * Clevo EC 4段階パフォーマンスモード（静音 / 省電力 / パフォーマンス / エンタメ）。
+  * 自動制御 / 最大風速 / CPU・GPU 独立 3点ドラッグ式カスタムファンカーブ。
+  * バッテリー充電保護しきい値（開始 / 停止 %、100% 満充電ボタン）。
+* **GPU MUX 切替 & dGPU ゼロウェイク休止管理**
+  * ハイブリッド / dGPU 直結 / iGPU 専用 / Dynamic の切替（再起動確認ダイアログ付き）。
+  * `CfgMgr32`（`DEVPKEY_Device_PowerData`）を用いたウェイクアップなしでの `D0 / D3` 監視、デバイスノードリセット休止、再起動不要の dGPU 無効化・復帰、占有プロセスの確認・終了に対応。
+  * NVIDIA ドライバレベル **NVAPI DRS 最大 FPS 上限** により、vBIOS で電力制限がロックされているノートでも確実に発熱・消費電力を抑制。
+* **CPU 電力制御 & Windows 最適化**
+  * Windows 11 HVCI 対応の署名済み `PawnIO` + `IntelMSR.bin` による `0x610` PL1 / PL2 / Tau 設定と BIOS ロック検出。
+  * Windows ネイティブ `powrprof` によるブースト設定、最大CPU状態 %、最大周波数 MHz、EPP、コアパーキング解除、HAGS / Hypervisor 切替。
+* **カスタムグローバルホットキー & 項目別 OSD フィルタ**
+  * フルスクリーンゲームを邪魔しない非アクティブ・クリック透過の Win11 風 OSD オーバーレイ（`WS_EX_TRANSPARENT | WS_EX_NOACTIVATE`）。
+  * **項目別 OSD 設定**：14種類の操作ごとに OSD 表示の ON / OFF を個別に選択可能（全選択 / 全解除ボタン付き）。
+  * **ホットキー録音機能**：設定画面のショートカットボタンをクリックして任意の修飾キー（Ctrl / Alt / Shift / Win）＋キーを録音可能。重複検出、クリア（`×` / `Backspace`）、`Esc` キャンセル、既定値リセットに対応。
+* **自動連携 & CLI**
+  * AC / バッテリー切替時の自動プロファイル適用、ゲーム/アプリ起動中の自動適用＆終了時復元。
+  * CLI オプション：`--tray`、`--mode quiet|powersaving|performance|entertainment`、`--gpu-pl <W>`、`--cpu-pl <PL1> <PL2>`、`--refresh <Hz>`。
+
+---
+
+## 💻 動作要件とビルド方法
+
+1. **OS**：Windows 10 / Windows 11 (x64)、管理者権限が必要。
+2. **純正ドライバ**：Clevo `AcpiBridge`（`ACPI\CLV0001` / `CLV0002`）および `CCDCHUService` が必要です。純正 Control Center / `Fn hotkeys and OSD` との同時起動は競合を防ぐためお控えください。
+3. **任意ドライバ**：Intel `MSR 0x610` 操作には署名済み [PawnIO](https://pawnio.eu/)（HVCI 対応）が必要です。
+4. **SDK**：[.NET 10 SDK (Windows x64)](https://dotnet.microsoft.com/download/dotnet/10.0)。
+
+```powershell
+# リポジトリルートで Release ビルドを .\dist\ へ出力
+.\build.ps1
+```
+
+---
+
+## 📄 ライセンスと免責事項
+
+本プロジェクトは [MIT License](LICENSE) で公開されています。
+
+1. **AI 生成・AI 翻訳の明記**：コード・ドキュメントは主に AI 支援で生成され、英語および日本語 UI・ドキュメントは AI により翻訳されています。
+2. **無保証（AS IS）**：本ソフトウェアは「現状のまま」提供され、明示・黙示を問わず一切の保証を行いません。EC / DCHU・MSR・NVML / NVAPI・デバイスノード・レジストリを直接操作するため、温度管理やデータバックアップはご自身の責任で実施してください。
+3. **非提携声明**：独立したオープンソースツールであり、COLORFUL・Clevo・NVIDIA・Intel・AMD・Microsoft・Lenovo Legion Toolkit 開発元とは公式な関連・承認関係にありません。

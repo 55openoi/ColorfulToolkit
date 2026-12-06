@@ -15,7 +15,7 @@
     </Page.Resources>
 
     <StackPanel Margin="22,12,22,26">
-        <TextBlock Text="键盘与电池" FontSize="20" FontWeight="SemiBold" Margin="0,0,0,12" />
+        <TextBlock Text="{DynamicResource Kb_Title}" FontSize="20" FontWeight="SemiBold" Margin="0,0,0,12" />
 
         <Grid>
             <Grid.ColumnDefinitions>
@@ -29,29 +29,29 @@
                 <Border Style="{StaticResource SubCardStyle}">
                     <StackPanel>
                         <DockPanel Margin="0,0,0,12">
-                            <TextBlock Text="键盘背光" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" />
+                            <TextBlock Text="{DynamicResource Kb_Backlight}" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" />
                             <ui:ToggleSwitch x:Name="SwKbOn" DockPanel.Dock="Right" HorizontalAlignment="Right" Checked="OnKbChanged" Unchecked="OnKbChanged" />
                         </DockPanel>
 
                         <Grid Margin="0,0,0,10">
-                            <Grid.ColumnDefinitions><ColumnDefinition Width="84" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-                            <TextBlock Grid.Column="0" Text="亮度" FontSize="12.5" VerticalAlignment="Center" />
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="92" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="{DynamicResource Kb_Brightness}" FontSize="12.5" VerticalAlignment="Center" />
                             <ComboBox x:Name="KbLevelBox" Grid.Column="1" SelectionChanged="OnKbChanged">
-                                <ComboBoxItem Content="1 档（微亮）" Tag="1" />
-                                <ComboBoxItem Content="2 档（适中）" Tag="2" />
-                                <ComboBoxItem Content="3 档（较亮）" Tag="3" />
-                                <ComboBoxItem Content="4 档（最亮）" Tag="4" />
+                                <ComboBoxItem Content="{DynamicResource Kb_L1}" Tag="1" />
+                                <ComboBoxItem Content="{DynamicResource Kb_L2}" Tag="2" />
+                                <ComboBoxItem Content="{DynamicResource Kb_L3}" Tag="3" />
+                                <ComboBoxItem Content="{DynamicResource Kb_L4}" Tag="4" />
                             </ComboBox>
                         </Grid>
 
                         <Grid Margin="0,0,0,12">
-                            <Grid.ColumnDefinitions><ColumnDefinition Width="84" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-                            <TextBlock Grid.Column="0" Text="灯效模式" FontSize="12.5" VerticalAlignment="Center" />
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="92" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="{DynamicResource Kb_Effect}" FontSize="12.5" VerticalAlignment="Center" />
                             <ComboBox x:Name="KbModeBox" Grid.Column="1" SelectionChanged="OnKbChanged">
-                                <ComboBoxItem Content="常亮单色" Tag="8" />
-                                <ComboBoxItem Content="呼吸渐变" Tag="2" />
-                                <ComboBoxItem Content="七彩循环" Tag="3" />
-                                <ComboBoxItem Content="波浪流光" Tag="4" />
+                                <ComboBoxItem Content="{DynamicResource Kb_ModeStatic}" Tag="8" />
+                                <ComboBoxItem Content="{DynamicResource Kb_ModeBreathe}" Tag="2" />
+                                <ComboBoxItem Content="{DynamicResource Kb_ModeCycle}" Tag="3" />
+                                <ComboBoxItem Content="{DynamicResource Kb_ModeWave}" Tag="4" />
                             </ComboBox>
                         </Grid>
 
@@ -83,16 +83,16 @@
 
                         <DockPanel>
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                <ui:ToggleSwitch x:Name="SwKbSleep" Content="定时熄灯" Margin="0,0,10,0" Checked="OnKbChanged" Unchecked="OnKbChanged" />
-                                <ComboBox x:Name="KbSleepBox" Width="100" SelectionChanged="OnKbChanged">
-                                    <ComboBoxItem Content="30 秒" Tag="30" />
-                                    <ComboBoxItem Content="1 分钟" Tag="60" />
-                                    <ComboBoxItem Content="3 分钟" Tag="180" />
-                                    <ComboBoxItem Content="5 分钟" Tag="300" />
-                                    <ComboBoxItem Content="15 分钟" Tag="900" />
+                                <ui:ToggleSwitch x:Name="SwKbSleep" Content="{DynamicResource Kb_Sleep}" Margin="0,0,10,0" Checked="OnKbChanged" Unchecked="OnKbChanged" />
+                                <ComboBox x:Name="KbSleepBox" Width="108" SelectionChanged="OnKbChanged">
+                                    <ComboBoxItem Content="{DynamicResource Kb_Sec30}" Tag="30" />
+                                    <ComboBoxItem Content="{DynamicResource Kb_Min1}" Tag="60" />
+                                    <ComboBoxItem Content="{DynamicResource Kb_Min3}" Tag="180" />
+                                    <ComboBoxItem Content="{DynamicResource Kb_Min5}" Tag="300" />
+                                    <ComboBoxItem Content="{DynamicResource Kb_Min15}" Tag="900" />
                                 </ComboBox>
                             </StackPanel>
-                            <ui:Button DockPanel.Dock="Right" HorizontalAlignment="Right" Content="应用灯效" Appearance="Primary" Click="OnApplyKbClick" />
+                            <ui:Button DockPanel.Dock="Right" HorizontalAlignment="Right" Content="{DynamicResource Kb_Apply}" Appearance="Primary" Click="OnApplyKbClick" />
                         </DockPanel>
                     </StackPanel>
                 </Border>
@@ -103,43 +103,43 @@
                 <Border Style="{StaticResource SubCardStyle}">
                     <StackPanel>
                         <DockPanel Margin="0,0,0,10">
-                            <TextBlock Text="电池与充电保护" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" />
+                            <TextBlock Text="{DynamicResource Kb_BatteryTitle}" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" />
                             <ui:ToggleSwitch x:Name="SwChargerLimit" DockPanel.Dock="Right" HorizontalAlignment="Right" />
                         </DockPanel>
-                        <TextBlock x:Name="BatteryDetailText" FontSize="12" Foreground="#94A3B8" Margin="0,0,0,12" Text="读取中..." TextWrapping="Wrap" />
+                        <TextBlock x:Name="BatteryDetailText" FontSize="12" Foreground="#94A3B8" Margin="0,0,0,12" Text="{DynamicResource Kb_Reading}" TextWrapping="Wrap" />
 
                         <Grid Margin="0,0,0,12">
-                            <Grid.ColumnDefinitions><ColumnDefinition Width="72" /><ColumnDefinition Width="*" /><ColumnDefinition Width="72" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-                            <TextBlock Grid.Column="0" Text="起充阈值" FontSize="12.5" VerticalAlignment="Center" />
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="96" /><ColumnDefinition Width="*" /><ColumnDefinition Width="96" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="{DynamicResource Kb_ChgStart}" FontSize="12.5" VerticalAlignment="Center" />
                             <ComboBox x:Name="ChgStartBox" Grid.Column="1" Margin="0,0,12,0" />
-                            <TextBlock Grid.Column="2" Text="停充阈值" FontSize="12.5" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="2" Text="{DynamicResource Kb_ChgStop}" FontSize="12.5" VerticalAlignment="Center" />
                             <ComboBox x:Name="ChgStopBox" Grid.Column="3" />
                         </Grid>
 
                         <StackPanel Orientation="Horizontal">
-                            <ui:Button Content="保存阈值" Appearance="Primary" Margin="0,0,8,0" Click="OnSaveChargerClick" />
-                            <ui:Button Content="充满 100%" Click="OnMaxChargerClick" />
+                            <ui:Button Content="{DynamicResource Kb_SaveThresh}" Appearance="Primary" Margin="0,0,8,0" Click="OnSaveChargerClick" />
+                            <ui:Button Content="{DynamicResource Kb_Max100}" Click="OnMaxChargerClick" />
                         </StackPanel>
                     </StackPanel>
                 </Border>
 
                 <Border Style="{StaticResource SubCardStyle}">
                     <StackPanel>
-                        <TextBlock Text="快捷硬件开关" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,10" />
+                        <TextBlock Text="{DynamicResource Kb_QuickSwitches}" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,10" />
                         <DockPanel Margin="0,0,0,10">
-                            <TextBlock Text="摄像头" VerticalAlignment="Center" />
+                            <TextBlock Text="{DynamicResource Dash_Camera}" VerticalAlignment="Center" />
                             <ui:ToggleSwitch x:Name="SwCamera" DockPanel.Dock="Right" HorizontalAlignment="Right" Checked="OnDeviceToggle" Unchecked="OnDeviceToggle" />
                         </DockPanel>
                         <DockPanel Margin="0,0,0,10">
-                            <TextBlock Text="Fn 功能锁" VerticalAlignment="Center" />
+                            <TextBlock Text="{DynamicResource Kb_FnLock}" VerticalAlignment="Center" />
                             <ui:ToggleSwitch x:Name="SwFnLock" DockPanel.Dock="Right" HorizontalAlignment="Right" Checked="OnKbdSettingChanged" Unchecked="OnKbdSettingChanged" />
                         </DockPanel>
                         <DockPanel Margin="0,0,0,10">
-                            <TextBlock Text="允许 Win 键" VerticalAlignment="Center" />
+                            <TextBlock Text="{DynamicResource Kb_WinKey}" VerticalAlignment="Center" />
                             <ui:ToggleSwitch x:Name="SwWinKey" DockPanel.Dock="Right" HorizontalAlignment="Right" Checked="OnKbdSettingChanged" Unchecked="OnKbdSettingChanged" />
                         </DockPanel>
                         <DockPanel>
-                            <TextBlock Text="Win 与 Fn 互换" VerticalAlignment="Center" />
+                            <TextBlock Text="{DynamicResource Kb_WinFnSwap}" VerticalAlignment="Center" />
                             <ui:ToggleSwitch x:Name="SwWinFnSwap" DockPanel.Dock="Right" HorizontalAlignment="Right" Checked="OnKbdSettingChanged" Unchecked="OnKbdSettingChanged" />
                         </DockPanel>
                     </StackPanel>

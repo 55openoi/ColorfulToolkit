@@ -112,14 +112,14 @@ public static class DgpuPowerManager
         if (muxMode == GpuMode.DiscreteOnly)
         {
             snap.State = DgpuSleepState.DiscreteDirect;
-            snap.StatusLabel = "独显直连运行中（不可休眠）";
+            snap.StatusLabel = L.T("Dgpu_StateDirect");
             return snap;
         }
 
         if (string.IsNullOrEmpty(_cachedNvidiaId) || CM_Locate_DevNode(out uint nvNode, _cachedNvidiaId, 0) != 0)
         {
             snap.State = muxMode == GpuMode.IntegratedOnly ? DgpuSleepState.PoweredOff : DgpuSleepState.Unknown;
-            snap.StatusLabel = muxMode == GpuMode.IntegratedOnly ? "纯核显（独显已关闭）" : "未检测到独立显卡";
+            snap.StatusLabel = muxMode == GpuMode.IntegratedOnly ? L.T("Dgpu_StateIgpuOnly") : L.T("Dgpu_StateMissing");
             return snap;
         }
 
@@ -128,7 +128,7 @@ public static class DgpuPowerManager
             if (nvProb == CmProbDisabled || (nvSt & DnStarted) == 0)
             {
                 snap.State = DgpuSleepState.Disabled;
-                snap.StatusLabel = "已停用休眠（0 W 省电）";
+                snap.StatusLabel = L.T("Dgpu_StateDisabled");
                 return snap;
             }
         }
@@ -142,13 +142,13 @@ public static class DgpuPowerManager
             if (curPowerState == 4)
             {
                 snap.State = DgpuSleepState.PoweredOff;
-                snap.StatusLabel = "休眠中 (D3 · 0 W)";
+                snap.StatusLabel = L.T("Dgpu_StateD3");
                 return snap;
             }
         }
 
         snap.State = DgpuSleepState.Active;
-        snap.StatusLabel = "工作中 (D0)";
+        snap.StatusLabel = L.T("Dgpu_StateD0");
         return snap;
     }
 
@@ -157,13 +157,13 @@ public static class DgpuPowerManager
         var st = GetStatus(muxMode);
         if (muxMode == GpuMode.DiscreteOnly || !st.IntegratedGpuActive)
         {
-            message = "当前为独显直连（或核显未启用），内屏直接由独立显卡输出，不能休眠独显；请先切到「混合模式」并重启。";
+            message = L.T("Dgpu_ErrDirectSleep");
             return false;
         }
 
         if (string.IsNullOrEmpty(st.DeviceInstanceId) || CM_Locate_DevNode(out uint node, st.DeviceInstanceId, 0) != 0)
         {
-            message = "未定位到独立显卡设备节点";
+            message = L.T("Dgpu_ErrNotFound");
             return false;
         }
 
@@ -171,7 +171,7 @@ public static class DgpuPowerManager
         int rcDis = CM_Disable_DevNode(node, 0);
         if (rcDis != 0)
         {
-            message = $"重置独显失败 (CM_Disable={rcDis})，请确保已以管理员权限运行";
+            message = L.F("Dgpu_ErrDisable", rcDis);
             return false;
         }
 
@@ -179,11 +179,11 @@ public static class DgpuPowerManager
         int rcEn = CM_Enable_DevNode(node, 0);
         if (rcEn != 0)
         {
-            message = $"重新启用独显失败 (CM_Enable={rcEn})，请在设备管理器中手动启用 NVIDIA 显卡";
+            message = L.F("Dgpu_ErrReenable", rcEn);
             return false;
         }
 
-        message = "已强制断开所有程序的独显占用，独立显卡即将进入 D3 休眠。";
+        message = L.T("Dgpu_SleepDone");
         return true;
     }
 
@@ -192,13 +192,13 @@ public static class DgpuPowerManager
         var st = GetStatus(muxMode);
         if (disable && (muxMode == GpuMode.DiscreteOnly || !st.IntegratedGpuActive))
         {
-            message = "安全保护：当前为独显直连（或核显未激活），禁止停用独立显卡以免黑屏！";
+            message = L.T("Dgpu_ErrDirectDisable");
             return false;
         }
 
         if (string.IsNullOrEmpty(st.DeviceInstanceId) || CM_Locate_DevNode(out uint node, st.DeviceInstanceId, 0) != 0)
         {
-            message = "未定位到独立显卡设备节点";
+            message = L.T("Dgpu_ErrNotFound");
             return false;
         }
 
@@ -206,13 +206,13 @@ public static class DgpuPowerManager
         {
             nvml.ReleaseNvmlHandle();
             int rc = CM_Disable_DevNode(node, CmDisablePersist);
-            message = rc == 0 ? "已彻底停用独立显卡（纯核显超长续航，随时可免重启恢复）" : $"停用独显失败 (CM={rc})";
+            message = rc == 0 ? L.T("Dgpu_DisabledOk") : L.F("Dgpu_DisableFail", rc);
             return rc == 0;
         }
         else
         {
             int rc = CM_Enable_DevNode(node, 0);
-            message = rc == 0 ? "已重新启用独立显卡（无需重启）" : $"启用独显失败 (CM={rc})";
+            message = rc == 0 ? L.T("Dgpu_EnabledOk") : L.F("Dgpu_EnableFail", rc);
             return rc == 0;
         }
     }

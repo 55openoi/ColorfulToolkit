@@ -52,11 +52,13 @@ public sealed class AutomationService : IDisposable
                 if (ConfigService.Current.EnableAcDcAutomation)
                 {
                     var profile = acNow ? ConfigService.Current.OnAcProfile : ConfigService.Current.OnBatteryProfile;
-                    Task.Run(() => ToolkitRuntime.Instance.ApplyProfile(profile, showOsd: true));
+                    Task.Run(() => ToolkitRuntime.Instance.ApplyProfile(profile, showOsd: true, OsdCategory.Automation));
                 }
                 else
                 {
-                    ToolkitRuntime.Instance.Osd.Show(OsdCategory.AcDc, acNow ? "已接通交流电源" : "已切换为电池供电", acNow ? "AC Adapter Online" : "On Battery");
+                    ToolkitRuntime.Instance.Osd.Show(OsdCategory.AcDc,
+                        acNow ? L.T("Auto_AcConnected") : L.T("Auto_DcSwitched"),
+                        acNow ? L.T("Auto_AcAdapterSub") : L.T("Auto_BatterySub"));
                 }
             }
         }
@@ -107,7 +109,7 @@ public sealed class AutomationService : IDisposable
             _activeRuleId = matched.Id;
             var p = new PowerCapProfile
             {
-                Name = $"自动化 · {matched.Name}",
+                Name = L.F("Auto_RulePrefix", matched.Name),
                 ClevoMode = matched.ClevoMode,
                 CpuPl1Watts = matched.CpuPl1Watts,
                 CpuPl2Watts = matched.CpuPl2Watts,
@@ -115,7 +117,7 @@ public sealed class AutomationService : IDisposable
                 GpuMaxClockMhz = matched.GpuMaxClockMhz,
                 RefreshRateHz = matched.RefreshRateHz
             };
-            await Task.Run(() => ToolkitRuntime.Instance.ApplyProfile(p, showOsd: true));
+            await Task.Run(() => ToolkitRuntime.Instance.ApplyProfile(p, showOsd: true, OsdCategory.Automation));
         }
         else if (matched == null && _activeRuleId != null)
         {
@@ -124,7 +126,7 @@ public sealed class AutomationService : IDisposable
             {
                 var restore = _snapshotBeforeRule;
                 _snapshotBeforeRule = null;
-                await Task.Run(() => ToolkitRuntime.Instance.ApplyProfile(restore, showOsd: true));
+                await Task.Run(() => ToolkitRuntime.Instance.ApplyProfile(restore, showOsd: true, OsdCategory.Automation));
             }
         }
     }
@@ -136,7 +138,7 @@ public sealed class AutomationService : IDisposable
         var disp = DisplayAndSystemBridge.GetCurrentDisplayMode();
         return new PowerCapProfile
         {
-            Name = "已恢复退出前状态",
+            Name = L.T("Auto_GameRestored"),
             ClevoMode = (int)InsydeDchuBridge.GetPowerMode(),
             CpuPl1Watts = msr.Available && msr.CanWrite ? (int)Math.Round(msr.Pl1Watts) : null,
             CpuPl2Watts = msr.Available && msr.CanWrite ? (int)Math.Round(msr.Pl2Watts) : null,

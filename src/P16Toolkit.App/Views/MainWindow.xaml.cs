@@ -48,12 +48,13 @@ public partial class MainWindow : FluentWindow
 
         Loaded += (_, _) =>
         {
-            var dev = P16Toolkit.Hardware.DeviceModelService.Current;
-            ModelBadgeText.Text = dev.BadgeText;
-            ModelBadgeText.ToolTip = dev.DetailSummary;
+            RefreshDeviceBadge();
+            P16Toolkit.Services.L.LanguageChanged += OnLanguageChanged;
             RootNav.Navigated += (_, _) => ScrollContentToTop();
             RootNav.Navigate(typeof(DashboardPage));
         };
+
+        Closed += (_, _) => P16Toolkit.Services.L.LanguageChanged -= OnLanguageChanged;
 
         StateChanged += (_, _) =>
         {
@@ -73,6 +74,15 @@ public partial class MainWindow : FluentWindow
         {
             if (IsVisible) _trayReleaseTimer.Stop();
         };
+    }
+
+    private void OnLanguageChanged(P16Toolkit.Models.AppLanguage _) => RefreshDeviceBadge();
+
+    private void RefreshDeviceBadge()
+    {
+        var dev = P16Toolkit.Hardware.DeviceModelService.Current;
+        ModelBadgeText.Text = dev.BadgeText;
+        ModelBadgeText.ToolTip = dev.DetailSummary;
     }
 
     public void ForceBringToForeground()

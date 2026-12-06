@@ -17,7 +17,7 @@ public sealed class GpuProcessItem
 public sealed class NvidiaTelemetry
 {
     public bool Available { get; set; }
-    public string Name { get; set; } = "未检测到独立显卡";
+    public string Name { get; set; } = L.T("Nvml_NoGpu");
     public int TemperatureC { get; set; }
     public double PowerDrawWatts { get; set; }
     public double CurrentPowerLimitWatts { get; set; }
@@ -125,21 +125,21 @@ public sealed class NvidiaNvmlBridge : IDisposable
                 }
                 if (!loaded && !NativeLibrary.TryLoad(NvmlDll, out _))
                 {
-                    LastError = "未找到 nvml.dll";
+                    LastError = L.T("Nvml_NoDll");
                     return false;
                 }
 
                 int rc = nvmlInit_v2();
                 if (rc != 0)
                 {
-                    LastError = $"nvmlInit 失败 ({rc})";
+                    LastError = L.F("Nvml_InitFail", rc);
                     return false;
                 }
 
                 _initialized = true;
                 if (nvmlDeviceGetCount_v2(out uint count) != 0 || count == 0 || nvmlDeviceGetHandleByIndex_v2(0, out _device) != 0)
                 {
-                    LastError = "独显未激活（处于纯核显、停用或深度休眠）";
+                    LastError = L.T("Nvml_Inactive");
                     _device = IntPtr.Zero;
                     return false;
                 }
@@ -214,7 +214,7 @@ public sealed class NvidiaNvmlBridge : IDisposable
 
                 t.ActiveProcesses = QueryProcessesLocked();
                 t.Available = true;
-                t.StatusText = $"NVML 就绪 · 默认 TGP {t.DefaultPowerLimitWatts:F0} W（NVPCF 动态上限 {t.MaxPowerLimitWatts:F0} W）";
+                t.StatusText = L.F("Nvml_StatusFmt", t.DefaultPowerLimitWatts, t.MaxPowerLimitWatts);
             }
             catch (Exception ex)
             {
@@ -262,14 +262,14 @@ public sealed class NvidiaNvmlBridge : IDisposable
                 {
                     Pid = pid,
                     Name = pname,
-                    TypeLabel = graphics ? "图形" : "计算",
+                    TypeLabel = graphics ? L.T("Nvml_TypeGfx") : L.T("Nvml_TypeComp"),
                     VramMb = arr[i].usedGpuMemory == ulong.MaxValue ? 0 : Math.Round(arr[i].usedGpuMemory / (1024.0 * 1024.0), 1)
                 };
                 map[pid] = item;
             }
-            else if (!graphics && !item.TypeLabel.Contains("计算"))
+            else if (!graphics && !item.TypeLabel.Contains(L.T("Nvml_TypeComp")))
             {
-                item.TypeLabel += "/计算";
+                item.TypeLabel += "/" + L.T("Nvml_TypeComp");
             }
         }
     }
@@ -290,17 +290,17 @@ public sealed class NvidiaNvmlBridge : IDisposable
                 int rc = nvmlDeviceSetPowerManagementLimit(_device, reqMw);
                 if (rc == 0)
                 {
-                    message = $"已将 RTX 4060 功耗封顶设为 {reqMw / 1000.0:F0} W";
+                    message = L.F("Nvml_SetPowerOk", reqMw / 1000.0);
                     return true;
                 }
 
                 message = rc == 3
-                    ? "RTX 4060 笔记本 vBIOS（NVPCF）屏蔽了直接改写瓦数上限（NVML error=3）；请使用「全局帧率封顶 / 驱动电源模式 / 蓝天性能模式」控制功耗。"
-                    : $"设置显卡功耗失败 (NVML error={rc})";
+                    ? L.T("Nvml_SetPowerLock")
+                    : L.F("Nvml_SetPowerFail", rc);
                 return false;
             }
 
-            message = "显卡未暴露功耗范围限制";
+            message = L.T("Nvml_NoPowerRange");
             return false;
         }
     }
@@ -321,12 +321,12 @@ public sealed class NvidiaNvmlBridge : IDisposable
                 if (rcReset != 0)
                 {
                     message = rcReset == 3
-                        ? "当前笔记本 vBIOS 不支持 NVML 锁频解锁 (error=3)"
-                        : $"恢复显卡自由睿频失败 (NVML error={rcReset})";
+                        ? L.T("Nvml_UnlockFail3")
+                        : L.F("Nvml_UnlockFail", rcReset);
                     return false;
                 }
                 _lockedClockCapMHz = 0;
-                message = "已解锁显卡核心频率上限";
+                message = L.T("Nvml_UnlockOk");
                 return true;
             }
 
@@ -335,12 +335,12 @@ public sealed class NvidiaNvmlBridge : IDisposable
             if (rc != 0)
             {
                 message = rc == 3
-                    ? "当前笔记本 RTX 4060 vBIOS 也锁定了 NVML 锁频接口 (error=3)；请使用「全局帧率封顶」降低显卡功耗与发热量。"
-                    : $"锁定显卡频率上限失败 (NVML error={rc})";
+                    ? L.T("Nvml_LockFail3")
+                    : L.F("Nvml_LockFail", rc);
                 return false;
             }
             _lockedClockCapMHz = clamped;
-            message = $"已将显卡最高核心频率限制在 {clamped} MHz";
+            message = L.F("Nvml_LockOk", clamped);
             return true;
         }
     }
@@ -424,7 +424,7 @@ public sealed class NvidiaNvmlBridge : IDisposable
         {
             if (!TryOpenDrs(out var sess, out var prof))
             {
-                message = "无法打开 NVIDIA 驱动配置接口 (nvapi64.dll)";
+                message = L.T("Nvapi_NoDll");
                 return false;
             }
 
@@ -435,7 +435,7 @@ public sealed class NvidiaNvmlBridge : IDisposable
                 var savePtr = nvapi_QueryInterface(0xFCBC7E14u);
                 if (setPtr == IntPtr.Zero || savePtr == IntPtr.Zero)
                 {
-                    message = "缺少 NVAPI DRS 写入接口";
+                    message = L.T("Nvapi_NoDrs");
                     return false;
                 }
                 var setSet = Marshal.GetDelegateForFunctionPointer<DDrsSetSetting>(setPtr);
@@ -447,11 +447,11 @@ public sealed class NvidiaNvmlBridge : IDisposable
                     uint fps = maxFps.Value <= 0 ? 0u : (uint)Math.Clamp(maxFps.Value, 30, 300);
                     if (WriteDrsDword(setSet, sess, prof, SettingFrlFps, buf, fps) != 0)
                     {
-                        message = "写入全局最大帧率失败";
+                        message = L.T("Nvapi_FpsFail");
                         return false;
                     }
                     _cachedDrsFps = (int)fps;
-                    notes.Add(fps == 0 ? "帧率不限" : $"最大帧率 {fps} FPS");
+                    notes.Add(fps == 0 ? L.T("Nvapi_FpsUnlim") : L.F("Nvapi_FpsVal", fps));
                 }
 
                 if (powerManagementMode.HasValue)
@@ -459,21 +459,21 @@ public sealed class NvidiaNvmlBridge : IDisposable
                     uint mode = (uint)powerManagementMode.Value;
                     if (WriteDrsDword(setSet, sess, prof, SettingPreferredPstate, buf, mode) != 0)
                     {
-                        message = "写入电源管理模式失败";
+                        message = L.T("Nvapi_ModeFail");
                         return false;
                     }
                     _cachedDrsPowerMode = (int)mode;
-                    string mName = mode switch { 5 => "正常省电", 0 => "自适应", 1 => "最高性能优先", _ => mode.ToString() };
-                    notes.Add($"驱动电源模式={mName}");
+                    string mName = mode switch { 5 => L.T("Nvapi_ModeNormal"), 0 => L.T("Nvapi_ModeAdaptive"), 1 => L.T("Nvapi_ModeMax"), _ => mode.ToString() };
+                    notes.Add(L.F("Nvapi_ModeNote", mName));
                 }
 
                 if (saveSet(sess) != 0)
                 {
-                    message = "保存 NVIDIA 全局配置失败";
+                    message = L.T("Nvapi_SaveFail");
                     return false;
                 }
                 _drsCached = true;
-                message = "已保存 NVIDIA 全局控制：" + string.Join(" · ", notes);
+                message = L.F("Nvapi_SaveOk", string.Join(" · ", notes));
                 return true;
             }
             finally

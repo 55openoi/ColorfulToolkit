@@ -3,7 +3,7 @@
                  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                  xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
                  xmlns:pages="clr-namespace:P16Toolkit.Views.Pages"
-                 Title="P16 Toolkit"
+                 Title="{DynamicResource App_WindowTitle}"
                  Width="1120"
                  Height="750"
                  MinWidth="920"
@@ -21,7 +21,7 @@
 
         <ui:TitleBar x:Name="RootTitleBar"
                      Grid.Row="0"
-                     Title="P16 Toolkit">
+                     Title="{DynamicResource App_WindowTitle}">
             <ui:TitleBar.Icon>
                 <ui:ImageIcon Source="pack://application:,,,/P16Toolkit;component/Assets/app.png" Width="18" Height="18" />
             </ui:TitleBar.Icon>
@@ -51,36 +51,36 @@
                                IsPaneOpen="False"
                                IsPaneToggleVisible="True">
                 <ui:NavigationView.MenuItems>
-                    <ui:NavigationViewItem Content="首页"
-                                           ToolTip="首页总览"
+                    <ui:NavigationViewItem Content="{DynamicResource Nav_Home}"
+                                           ToolTip="{DynamicResource Nav_HomeTip}"
                                            TargetPageType="{x:Type pages:DashboardPage}">
                         <ui:NavigationViewItem.Icon>
                             <ui:SymbolIcon Symbol="Home24" />
                         </ui:NavigationViewItem.Icon>
                     </ui:NavigationViewItem>
-                    <ui:NavigationViewItem Content="功耗"
-                                           ToolTip="CPU / GPU 功耗与频率限制"
+                    <ui:NavigationViewItem Content="{DynamicResource Nav_Power}"
+                                           ToolTip="{DynamicResource Nav_PowerTip}"
                                            TargetPageType="{x:Type pages:PowerControlPage}">
                         <ui:NavigationViewItem.Icon>
                             <ui:SymbolIcon Symbol="Flash24" />
                         </ui:NavigationViewItem.Icon>
                     </ui:NavigationViewItem>
-                    <ui:NavigationViewItem Content="风扇"
-                                           ToolTip="风扇模式与曲线"
+                    <ui:NavigationViewItem Content="{DynamicResource Nav_Fan}"
+                                           ToolTip="{DynamicResource Nav_FanTip}"
                                            TargetPageType="{x:Type pages:FanControlPage}">
                         <ui:NavigationViewItem.Icon>
                             <ui:SymbolIcon Symbol="Temperature24" />
                         </ui:NavigationViewItem.Icon>
                     </ui:NavigationViewItem>
-                    <ui:NavigationViewItem Content="键盘"
-                                           ToolTip="键盘背光、电池与硬件"
+                    <ui:NavigationViewItem Content="{DynamicResource Nav_Keyboard}"
+                                           ToolTip="{DynamicResource Nav_KeyboardTip}"
                                            TargetPageType="{x:Type pages:KeyboardDevicePage}">
                         <ui:NavigationViewItem.Icon>
                             <ui:SymbolIcon Symbol="Keyboard24" />
                         </ui:NavigationViewItem.Icon>
                     </ui:NavigationViewItem>
-                    <ui:NavigationViewItem Content="自动化"
-                                           ToolTip="插拔电与游戏联动"
+                    <ui:NavigationViewItem Content="{DynamicResource Nav_Automation}"
+                                           ToolTip="{DynamicResource Nav_AutomationTip}"
                                            TargetPageType="{x:Type pages:AutomationPage}">
                         <ui:NavigationViewItem.Icon>
                             <ui:SymbolIcon Symbol="Pulse24" />
@@ -88,8 +88,8 @@
                     </ui:NavigationViewItem>
                 </ui:NavigationView.MenuItems>
                 <ui:NavigationView.FooterMenuItems>
-                    <ui:NavigationViewItem Content="设置"
-                                           ToolTip="OSD、热键、开机自启与调优"
+                    <ui:NavigationViewItem Content="{DynamicResource Nav_Settings}"
+                                           ToolTip="{DynamicResource Nav_SettingsTip}"
                                            TargetPageType="{x:Type pages:OsdHotkeyPage}">
                         <ui:NavigationViewItem.Icon>
                             <ui:SymbolIcon Symbol="Settings24" />

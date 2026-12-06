@@ -16,8 +16,8 @@
 
     <StackPanel Margin="22,12,22,26">
         <DockPanel Margin="0,0,0,12">
-            <TextBlock Text="功耗与频率" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center" />
-            <ui:Button DockPanel.Dock="Right" HorizontalAlignment="Right" Content="存为开机自动应用" Appearance="Secondary" Click="OnSaveAsStartupProfile" />
+            <TextBlock Text="{DynamicResource Power_Title}" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center" />
+            <ui:Button DockPanel.Dock="Right" HorizontalAlignment="Right" Content="{DynamicResource Power_SaveStartup}" Appearance="Secondary" Click="OnSaveAsStartupProfile" />
         </DockPanel>
 
         <!-- 2-Column Core Control Grid -->
@@ -33,28 +33,28 @@
                 <Border Style="{StaticResource PowerCardStyle}">
                     <StackPanel>
                         <DockPanel Margin="0,0,0,10">
-                            <TextBlock x:Name="CpuModelTitleText" Text="处理器 PL1 / PL2 (MSR 0x610)" FontSize="15" FontWeight="SemiBold" />
+                            <TextBlock x:Name="CpuModelTitleText" Text="{DynamicResource Power_CpuDefault}" FontSize="15" FontWeight="SemiBold" />
                             <TextBlock x:Name="CpuLiveReadout" DockPanel.Dock="Right" HorizontalAlignment="Right" Foreground="#93C5FD" FontSize="12.5" FontWeight="SemiBold" Text="-- °C · -- W" />
                         </DockPanel>
-                        <TextBlock x:Name="CpuMsrStatusText" FontSize="11.5" Foreground="#94A3B8" Margin="0,0,0,10" Text="检测中..." TextTrimming="CharacterEllipsis" />
+                        <TextBlock x:Name="CpuMsrStatusText" FontSize="11.5" Foreground="#94A3B8" Margin="0,0,0,10" Text="{DynamicResource Power_Detecting}" TextTrimming="CharacterEllipsis" />
 
                         <Grid Margin="0,0,0,8">
                             <Grid.ColumnDefinitions><ColumnDefinition Width="90" /><ColumnDefinition Width="*" /><ColumnDefinition Width="58" /></Grid.ColumnDefinitions>
-                            <TextBlock Grid.Column="0" Text="PL1 长时" FontSize="12.5" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="0" Text="{DynamicResource Power_Pl1}" FontSize="12.5" VerticalAlignment="Center" />
                             <Slider x:Name="CpuPl1Slider" Grid.Column="1" Minimum="10" Maximum="115" Value="45" Margin="6,0" VerticalAlignment="Center" ValueChanged="OnCpuSliderChanged" />
                             <TextBlock x:Name="CpuPl1ValueText" Grid.Column="2" Text="45 W" FontWeight="SemiBold" HorizontalAlignment="Right" VerticalAlignment="Center" />
                         </Grid>
 
                         <Grid Margin="0,0,0,8">
                             <Grid.ColumnDefinitions><ColumnDefinition Width="90" /><ColumnDefinition Width="*" /><ColumnDefinition Width="58" /></Grid.ColumnDefinitions>
-                            <TextBlock Grid.Column="0" Text="PL2 短时" FontSize="12.5" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="0" Text="{DynamicResource Power_Pl2}" FontSize="12.5" VerticalAlignment="Center" />
                             <Slider x:Name="CpuPl2Slider" Grid.Column="1" Minimum="15" Maximum="135" Value="75" Margin="6,0" VerticalAlignment="Center" ValueChanged="OnCpuSliderChanged" />
                             <TextBlock x:Name="CpuPl2ValueText" Grid.Column="2" Text="75 W" FontWeight="SemiBold" HorizontalAlignment="Right" VerticalAlignment="Center" />
                         </Grid>
 
                         <Grid Margin="0,0,0,12">
                             <Grid.ColumnDefinitions><ColumnDefinition Width="90" /><ColumnDefinition Width="*" /><ColumnDefinition Width="58" /></Grid.ColumnDefinitions>
-                            <TextBlock Grid.Column="0" Text="Tau 窗口" FontSize="12.5" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="0" Text="{DynamicResource Power_Tau}" FontSize="12.5" VerticalAlignment="Center" />
                             <Slider x:Name="CpuTauSlider" Grid.Column="1" Minimum="1" Maximum="56" Value="28" Margin="6,0" VerticalAlignment="Center" ValueChanged="OnCpuSliderChanged" />
                             <TextBlock x:Name="CpuTauValueText" Grid.Column="2" Text="28 s" FontWeight="SemiBold" HorizontalAlignment="Right" VerticalAlignment="Center" />
                         </Grid>
@@ -64,59 +64,59 @@
                             <ui:Button Content="35/55W" Margin="0,0,6,4" Click="OnCpuPreset" Tag="35,55" />
                             <ui:Button Content="50/75W" Margin="0,0,6,4" Click="OnCpuPreset" Tag="50,75" />
                             <ui:Button Content="65/95W" Margin="0,0,10,4" Click="OnCpuPreset" Tag="65,95" />
-                            <ui:Button x:Name="ApplyCpuMsrBtn" Content="写入 PL1/PL2" Appearance="Primary" Margin="0,0,0,4" Click="OnApplyCpuMsr" />
+                            <ui:Button x:Name="ApplyCpuMsrBtn" Content="{DynamicResource Power_WritePl}" Appearance="Primary" Margin="0,0,0,4" Click="OnApplyCpuMsr" />
                         </WrapPanel>
                     </StackPanel>
                 </Border>
 
                 <Border Style="{StaticResource PowerCardStyle}">
                     <StackPanel>
-                        <TextBlock Text="Windows 处理器调度" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,10" />
+                        <TextBlock Text="{DynamicResource Power_WinTitle}" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,10" />
 
                         <Grid Margin="0,0,0,8">
                             <Grid.ColumnDefinitions><ColumnDefinition Width="110" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-                            <TextBlock Grid.Column="0" Text="电源计划" FontSize="12.5" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="0" Text="{DynamicResource Power_Plan}" FontSize="12.5" VerticalAlignment="Center" />
                             <ComboBox x:Name="PowerPlanBox" Grid.Column="1" SelectionChanged="OnPowerPlanChanged" />
                         </Grid>
 
                         <Grid Margin="0,0,0,10">
                             <Grid.ColumnDefinitions><ColumnDefinition Width="110" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-                            <TextBlock Grid.Column="0" Text="睿频模式" FontSize="12.5" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="0" Text="{DynamicResource Power_BoostMode}" FontSize="12.5" VerticalAlignment="Center" />
                             <ComboBox x:Name="BoostModeBox" Grid.Column="1">
-                                <ComboBoxItem Content="0 - 关闭睿频" Tag="0" />
-                                <ComboBoxItem Content="1 - 启用" Tag="1" />
-                                <ComboBoxItem Content="2 - 积极 (默认)" Tag="2" />
-                                <ComboBoxItem Content="3 - 高效启用" Tag="3" />
-                                <ComboBoxItem Content="4 - 高效积极" Tag="4" />
-                                <ComboBoxItem Content="5 - 积极保证" Tag="5" />
-                                <ComboBoxItem Content="6 - 高效积极保证" Tag="6" />
+                                <ComboBoxItem Content="{DynamicResource Power_Boost0}" Tag="0" />
+                                <ComboBoxItem Content="{DynamicResource Power_Boost1}" Tag="1" />
+                                <ComboBoxItem Content="{DynamicResource Power_Boost2}" Tag="2" />
+                                <ComboBoxItem Content="{DynamicResource Power_Boost3}" Tag="3" />
+                                <ComboBoxItem Content="{DynamicResource Power_Boost4}" Tag="4" />
+                                <ComboBoxItem Content="{DynamicResource Power_Boost5}" Tag="5" />
+                                <ComboBoxItem Content="{DynamicResource Power_Boost6}" Tag="6" />
                             </ComboBox>
                         </Grid>
 
                         <Grid Margin="0,0,0,8">
                             <Grid.ColumnDefinitions><ColumnDefinition Width="110" /><ColumnDefinition Width="*" /><ColumnDefinition Width="64" /></Grid.ColumnDefinitions>
-                            <TextBlock Grid.Column="0" Text="最大处理器状态" FontSize="12.5" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="0" Text="{DynamicResource Power_MaxState}" FontSize="12.5" VerticalAlignment="Center" />
                             <Slider x:Name="WinMaxPctSlider" Grid.Column="1" Minimum="30" Maximum="100" Value="100" Margin="6,0" VerticalAlignment="Center" ValueChanged="OnWinSlidersChanged" />
                             <TextBlock x:Name="WinMaxPctText" Grid.Column="2" Text="100%" FontWeight="SemiBold" HorizontalAlignment="Right" VerticalAlignment="Center" />
                         </Grid>
 
                         <Grid Margin="0,0,0,8">
                             <Grid.ColumnDefinitions><ColumnDefinition Width="110" /><ColumnDefinition Width="*" /><ColumnDefinition Width="64" /></Grid.ColumnDefinitions>
-                            <TextBlock Grid.Column="0" Text="最高频率封顶" FontSize="12.5" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="0" Text="{DynamicResource Power_MaxFreq}" FontSize="12.5" VerticalAlignment="Center" />
                             <Slider x:Name="WinMaxFreqSlider" Grid.Column="1" Minimum="0" Maximum="4500" Value="0" TickFrequency="100" IsSnapToTickEnabled="True" Margin="6,0" VerticalAlignment="Center" ValueChanged="OnWinSlidersChanged" />
-                            <TextBlock x:Name="WinMaxFreqText" Grid.Column="2" Text="不限制" FontWeight="SemiBold" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                            <TextBlock x:Name="WinMaxFreqText" Grid.Column="2" Text="{DynamicResource Power_UnlimitedShort}" FontWeight="SemiBold" HorizontalAlignment="Right" VerticalAlignment="Center" />
                         </Grid>
 
                         <Grid Margin="0,0,0,12">
                             <Grid.ColumnDefinitions><ColumnDefinition Width="110" /><ColumnDefinition Width="*" /><ColumnDefinition Width="64" /></Grid.ColumnDefinitions>
-                            <TextBlock Grid.Column="0" Text="能效偏好 (EPP)" FontSize="12.5" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="0" Text="{DynamicResource Power_Epp}" FontSize="12.5" VerticalAlignment="Center" />
                             <Slider x:Name="WinEppSlider" Grid.Column="1" Minimum="0" Maximum="100" Value="30" Margin="6,0" VerticalAlignment="Center" ValueChanged="OnWinSlidersChanged" />
                             <TextBlock x:Name="WinEppText" Grid.Column="2" Text="30" FontWeight="SemiBold" HorizontalAlignment="Right" VerticalAlignment="Center" />
                         </Grid>
 
                         <StackPanel Orientation="Horizontal">
-                            <ui:Button Content="应用调度" Appearance="Primary" Margin="0,0,8,0" Click="OnApplyWinPower" />
-                            <ui:Button Content="恢复默认" Appearance="Secondary" Click="OnResetWinPower" />
+                            <ui:Button Content="{DynamicResource Power_ApplyWin}" Appearance="Primary" Margin="0,0,8,0" Click="OnApplyWinPower" />
+                            <ui:Button Content="{DynamicResource Power_ResetDefault}" Appearance="Secondary" Click="OnResetWinPower" />
                         </StackPanel>
                     </StackPanel>
                 </Border>
@@ -127,25 +127,25 @@
                 <Border Style="{StaticResource PowerCardStyle}">
                     <StackPanel>
                         <DockPanel Margin="0,0,0,10">
-                            <TextBlock x:Name="GpuStatusTitle" Text="NVIDIA 独立显卡" FontSize="15" FontWeight="SemiBold" />
+                            <TextBlock x:Name="GpuStatusTitle" Text="{DynamicResource Power_GpuTitle}" FontSize="15" FontWeight="SemiBold" />
                             <TextBlock x:Name="GpuLiveReadout" DockPanel.Dock="Right" HorizontalAlignment="Right" Foreground="#86EFAC" FontSize="12.5" FontWeight="SemiBold" Text="-- °C · -- W" />
                         </DockPanel>
-                        <TextBlock x:Name="GpuDetailText" FontSize="11.5" Foreground="#94A3B8" Margin="0,0,0,10" Text="检测中..." TextTrimming="CharacterEllipsis" />
+                        <TextBlock x:Name="GpuDetailText" FontSize="11.5" Foreground="#94A3B8" Margin="0,0,0,10" Text="{DynamicResource Power_Detecting}" TextTrimming="CharacterEllipsis" />
 
                         <Grid Margin="0,0,0,10">
                             <Grid.ColumnDefinitions><ColumnDefinition Width="105" /><ColumnDefinition Width="*" /><ColumnDefinition Width="68" /></Grid.ColumnDefinitions>
-                            <TextBlock Grid.Column="0" Text="全局最大帧率" FontSize="12.5" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="0" Text="{DynamicResource Power_MaxFps}" FontSize="12.5" VerticalAlignment="Center" />
                             <Slider x:Name="GpuMaxFpsSlider" Grid.Column="1" Minimum="0" Maximum="240" Value="0" TickFrequency="5" IsSnapToTickEnabled="True" Margin="6,0" VerticalAlignment="Center" ValueChanged="OnGpuFpsSliderChanged" />
-                            <TextBlock x:Name="GpuMaxFpsText" Grid.Column="2" Text="不限制" FontWeight="SemiBold" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                            <TextBlock x:Name="GpuMaxFpsText" Grid.Column="2" Text="{DynamicResource Power_UnlimitedShort}" FontWeight="SemiBold" HorizontalAlignment="Right" VerticalAlignment="Center" />
                         </Grid>
 
                         <Grid Margin="0,0,0,12">
                             <Grid.ColumnDefinitions><ColumnDefinition Width="105" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-                            <TextBlock Grid.Column="0" Text="驱动电源模式" FontSize="12.5" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="0" Text="{DynamicResource Power_DrvMode}" FontSize="12.5" VerticalAlignment="Center" />
                             <ComboBox x:Name="GpuDrsPowerModeBox" Grid.Column="1">
-                                <ComboBoxItem Content="正常 / 节能优先" Tag="5" />
-                                <ComboBoxItem Content="自适应" Tag="0" />
-                                <ComboBoxItem Content="最高性能优先" Tag="1" />
+                                <ComboBoxItem Content="{DynamicResource Power_DrvNormal}" Tag="5" />
+                                <ComboBoxItem Content="{DynamicResource Power_DrvAdaptive}" Tag="0" />
+                                <ComboBoxItem Content="{DynamicResource Power_DrvMax}" Tag="1" />
                             </ComboBox>
                         </Grid>
 
@@ -153,33 +153,33 @@
                             <ui:Button Content="60 FPS" Margin="0,0,6,4" Click="OnGpuFpsPreset" Tag="60" />
                             <ui:Button Content="90 FPS" Margin="0,0,6,4" Click="OnGpuFpsPreset" Tag="90" />
                             <ui:Button Content="120 FPS" Margin="0,0,6,4" Click="OnGpuFpsPreset" Tag="120" />
-                            <ui:Button Content="不限" Margin="0,0,10,4" Appearance="Secondary" Click="OnGpuFpsPreset" Tag="0" />
-                            <ui:Button Content="应用驱动策略" Appearance="Primary" Margin="0,0,0,4" Click="OnApplyGpuDriver" />
+                            <ui:Button Content="{DynamicResource Power_NoCap}" Margin="0,0,10,4" Appearance="Secondary" Click="OnGpuFpsPreset" Tag="0" />
+                            <ui:Button Content="{DynamicResource Power_ApplyDrv}" Appearance="Primary" Margin="0,0,0,4" Click="OnApplyGpuDriver" />
                         </WrapPanel>
                     </StackPanel>
                 </Border>
 
                 <Border Style="{StaticResource PowerCardStyle}">
                     <StackPanel>
-                        <TextBlock Text="底层 vBIOS 瓦数 / 核心锁频" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,12" />
+                        <TextBlock Text="{DynamicResource Power_VbiosTitle}" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,12" />
 
                         <Grid Margin="0,0,0,12">
                             <Grid.ColumnDefinitions><ColumnDefinition Width="105" /><ColumnDefinition Width="*" /><ColumnDefinition Width="58" /><ColumnDefinition Width="74" /></Grid.ColumnDefinitions>
-                            <TextBlock Grid.Column="0" Text="NVML 瓦数" FontSize="12.5" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="0" Text="{DynamicResource Power_NvmlWatt}" FontSize="12.5" VerticalAlignment="Center" />
                             <Slider x:Name="GpuWattSlider" Grid.Column="1" Minimum="5" Maximum="140" Value="85" Margin="6,0" VerticalAlignment="Center" ValueChanged="OnGpuWattSliderChanged" />
                             <TextBlock x:Name="GpuWattValueText" Grid.Column="2" Text="85 W" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                            <ui:Button Grid.Column="3" Content="写入" Appearance="Secondary" HorizontalAlignment="Stretch" Click="OnApplyGpuWatt" />
+                            <ui:Button Grid.Column="3" Content="{DynamicResource Power_Write}" Appearance="Secondary" HorizontalAlignment="Stretch" Click="OnApplyGpuWatt" />
                         </Grid>
 
                         <Grid>
                             <Grid.ColumnDefinitions><ColumnDefinition Width="105" /><ColumnDefinition Width="*" /><ColumnDefinition Width="68" /></Grid.ColumnDefinitions>
-                            <TextBlock Grid.Column="0" Text="核心频率上限" FontSize="12.5" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="0" Text="{DynamicResource Power_CoreClockCap}" FontSize="12.5" VerticalAlignment="Center" />
                             <Slider x:Name="GpuClockSlider" Grid.Column="1" Minimum="750" Maximum="2610" Value="1800" TickFrequency="15" IsSnapToTickEnabled="True" Margin="6,0" VerticalAlignment="Center" ValueChanged="OnGpuClockSliderChanged" />
                             <TextBlock x:Name="GpuClockValueText" Grid.Column="2" Text="1800 MHz" FontWeight="SemiBold" HorizontalAlignment="Right" VerticalAlignment="Center" />
                         </Grid>
                         <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
-                            <ui:Button Content="尝试锁频" Appearance="Secondary" Margin="0,0,8,0" Click="OnApplyGpuClock" />
-                            <ui:Button Content="解锁频率" Appearance="Caution" Click="OnResetGpuClock" />
+                            <ui:Button Content="{DynamicResource Power_TryLock}" Appearance="Secondary" Margin="0,0,8,0" Click="OnApplyGpuClock" />
+                            <ui:Button Content="{DynamicResource Power_Unlock}" Appearance="Caution" Click="OnResetGpuClock" />
                         </StackPanel>
                     </StackPanel>
                 </Border>

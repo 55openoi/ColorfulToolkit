@@ -76,7 +76,7 @@ public static class WindowsPowerBridge
             var nb = new byte[Math.Max(n, 2)];
             PowerReadFriendlyName(IntPtr.Zero, ref g, IntPtr.Zero, IntPtr.Zero, nb, ref n);
             var name = Encoding.Unicode.GetString(nb).TrimEnd('\0');
-            if (name == "Ultimate Performance") name = "卓越性能";
+            if (name == "Ultimate Performance") name = L.T("Win_UltimatePlan");
             list.Add(new PowerPlanItem { Id = g, Name = name });
         }
         return list;

@@ -21,20 +21,27 @@ public partial class AutomationPage : Page
         public override string ToString() => Label;
     }
 
-    private static readonly List<ModeOption> ModeOptions = new()
+    private static List<ModeOption> BuildModeOptions() => new()
     {
-        new() { Value = -1, Label = "不改变" },
-        new() { Value = 0, Label = "安静模式" },
-        new() { Value = 1, Label = "省电模式" },
-        new() { Value = 2, Label = "性能模式" },
-        new() { Value = 3, Label = "娱乐模式" }
+        new() { Value = -1, Label = L.T("Auto_Unchanged") },
+        new() { Value = 0, Label = L.T("Mode_Quiet") },
+        new() { Value = 1, Label = L.T("Mode_PowerSaving") },
+        new() { Value = 2, Label = L.T("Mode_Performance") },
+        new() { Value = 3, Label = L.T("Mode_Entertainment") }
     };
 
     public AutomationPage()
     {
         InitializeComponent();
-        Loaded += (_, _) => LoadFromConfig();
+        Loaded += (_, _) =>
+        {
+            LoadFromConfig();
+            L.LanguageChanged += OnLanguageChanged;
+        };
+        Unloaded += (_, _) => L.LanguageChanged -= OnLanguageChanged;
     }
+
+    private void OnLanguageChanged(AppLanguage _) => Dispatcher.BeginInvoke(LoadFromConfig);
 
     private void LoadFromConfig()
     {
@@ -44,8 +51,9 @@ public partial class AutomationPage : Page
             var cfg = ConfigService.Current;
             SwAcDcEnabled.IsChecked = cfg.EnableAcDcAutomation;
 
-            AcModeBox.ItemsSource = ModeOptions;
-            DcModeBox.ItemsSource = ModeOptions;
+            var modeOptions = BuildModeOptions();
+            AcModeBox.ItemsSource = modeOptions;
+            DcModeBox.ItemsSource = modeOptions;
             AcModeBox.SelectedValuePath = nameof(ModeOption.Value);
             DcModeBox.SelectedValuePath = nameof(ModeOption.Value);
 
@@ -103,34 +111,34 @@ public partial class AutomationPage : Page
     {
         if (_loading) return;
         SaveAcDcToConfig();
-        MainWindow.CurrentWindow?.Notify("电源联动", SwAcDcEnabled.IsChecked == true ? "已开启插拔电自动切换" : "已暂停插拔电自动切换", ControlAppearance.Info);
+        MainWindow.CurrentWindow?.Notify(L.T("Auto_NotifyPowerLink"), SwAcDcEnabled.IsChecked == true ? L.T("Auto_AcDcOn") : L.T("Auto_AcDcOff"), ControlAppearance.Info);
     }
 
     private void OnSaveAcDcProfiles(object sender, RoutedEventArgs e)
     {
         SaveAcDcToConfig();
-        MainWindow.CurrentWindow?.Notify("已保存", "插电与离电自动切换预设已保存。", ControlAppearance.Success);
+        MainWindow.CurrentWindow?.Notify(L.T("Auto_SavedTitle"), L.T("Auto_AcDcSavedMsg"), ControlAppearance.Success);
     }
 
     private async void OnTestAcProfile(object sender, RoutedEventArgs e)
     {
         SaveAcDcToConfig();
-        string detail = await Task.Run(() => ToolkitRuntime.Instance.ApplyProfile(ConfigService.Current.OnAcProfile, showOsd: true));
-        MainWindow.CurrentWindow?.Notify("已应用插电预设", detail, ControlAppearance.Success);
+        string detail = await Task.Run(() => ToolkitRuntime.Instance.ApplyProfile(ConfigService.Current.OnAcProfile, showOsd: true, OsdCategory.Automation));
+        MainWindow.CurrentWindow?.Notify(L.T("Auto_TestedAcTitle"), detail, ControlAppearance.Success);
     }
 
     private async void OnTestDcProfile(object sender, RoutedEventArgs e)
     {
         SaveAcDcToConfig();
-        string detail = await Task.Run(() => ToolkitRuntime.Instance.ApplyProfile(ConfigService.Current.OnBatteryProfile, showOsd: true));
-        MainWindow.CurrentWindow?.Notify("已应用离电预设", detail, ControlAppearance.Success);
+        string detail = await Task.Run(() => ToolkitRuntime.Instance.ApplyProfile(ConfigService.Current.OnBatteryProfile, showOsd: true, OsdCategory.Automation));
+        MainWindow.CurrentWindow?.Notify(L.T("Auto_TestedDcTitle"), detail, ControlAppearance.Success);
     }
 
     private void OnAddRuleClick(object sender, RoutedEventArgs e)
     {
         ConfigService.Current.ProcessRules.Add(new ProcessAutomationRule
         {
-            Name = $"自定义规则 {ConfigService.Current.ProcessRules.Count + 1}",
+            Name = L.F("Auto_CustomRuleFmt", ConfigService.Current.ProcessRules.Count + 1),
             ProcessNames = "example_game",
             Enabled = true,
             ClevoMode = 2,
@@ -158,6 +166,6 @@ public partial class AutomationPage : Page
     private void OnSaveRulesClick(object sender, RoutedEventArgs e)
     {
         ConfigService.Save();
-        MainWindow.CurrentWindow?.Notify("已保存规则", "游戏/进程自动化联动规则已生效（每 3 秒扫描运行进程）。", ControlAppearance.Success);
+        MainWindow.CurrentWindow?.Notify(L.T("Auto_RulesSavedTitle"), L.T("Auto_RulesSavedMsg"), ControlAppearance.Success);
     }
 }

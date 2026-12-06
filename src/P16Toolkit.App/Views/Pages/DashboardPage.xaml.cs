@@ -37,14 +37,20 @@ public partial class DashboardPage : Page
     public DashboardPage()
     {
         InitializeComponent();
-        _timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(1500) };
+        int refreshMs = Math.Clamp(ConfigService.Current.DashboardRefreshMs, 300, 10000);
+        _timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(refreshMs) };
         _timer.Tick += async (_, _) => await RefreshAsync();
+        SyncIntervalCombo(refreshMs);
 
         Loaded += async (_, _) =>
         {
+            RefreshHotkeyHints();
+            SyncIntervalCombo(Math.Clamp(ConfigService.Current.DashboardRefreshMs, 300, 10000));
             await RefreshAsync();
             _timer.Start();
             ToolkitRuntime.Instance.StateChanged += OnExternalStateChanged;
+            HotkeyService.HotkeysChanged += OnHotkeysOrLanguageChanged;
+            L.LanguageChanged += OnLanguageChanged;
             if (Window.GetWindow(this) is { } w)
                 w.IsVisibleChanged += OnOwnerWindowVisibilityChanged;
         };
@@ -52,6 +58,8 @@ public partial class DashboardPage : Page
         {
             _timer.Stop();
             ToolkitRuntime.Instance.StateChanged -= OnExternalStateChanged;
+            HotkeyService.HotkeysChanged -= OnHotkeysOrLanguageChanged;
+            L.LanguageChanged -= OnLanguageChanged;
             if (Window.GetWindow(this) is { } w)
                 w.IsVisibleChanged -= OnOwnerWindowVisibilityChanged;
         };
@@ -99,7 +107,7 @@ public partial class DashboardPage : Page
             ValCpuPower.Text = cpuWatts > 0 ? $"{cpuWatts:F1} W" : "-";
 
             BarCpuFan.Value = Math.Clamp(snap.ClevoSensors.Fan1Pct, 0, 100);
-            ValCpuFan.Text = $"{snap.ClevoSensors.Fan1Rpm} 转";
+            ValCpuFan.Text = $"{snap.ClevoSensors.Fan1Rpm}{L.T("Dash_RpmUnit")}";
 
             // --- GPU Sensor Card ---
             if (snap.Nvidia.Available)
@@ -126,7 +134,7 @@ public partial class DashboardPage : Page
             }
 
             BarGpuFan.Value = Math.Clamp(snap.ClevoSensors.Fan2Pct, 0, 100);
-            ValGpuFan.Text = snap.ClevoSensors.Fan2Rpm > 0 ? $"{snap.ClevoSensors.Fan2Rpm} 转" : "-";
+            ValGpuFan.Text = snap.ClevoSensors.Fan2Rpm > 0 ? $"{snap.ClevoSensors.Fan2Rpm}{L.T("Dash_RpmUnit")}" : "-";
 
             // --- dGPU Sleep Card ---
             DgpuStateText.Text = snap.DgpuState.StatusLabel;
@@ -135,27 +143,27 @@ public partial class DashboardPage : Page
                 case DgpuSleepState.PoweredOff:
                     DgpuDot.Fill = BrushAmber;
                     BtnDgpuAction.IsEnabled = true;
-                    BtnDgpuAction.Content = "休眠状态 (可重置)";
-                    MenuDisableDgpu.Header = "彻底停用独显 (纯核显免重启切换)";
+                    BtnDgpuAction.Content = L.T("Dash_DgpuSleepingBtn");
+                    MenuDisableDgpu.Header = L.T("Dash_DgpuMenuDisable");
                     break;
                 case DgpuSleepState.Disabled:
                     DgpuDot.Fill = BrushRed;
                     BtnDgpuAction.IsEnabled = true;
-                    BtnDgpuAction.Content = "重新启用独显";
-                    MenuDisableDgpu.Header = "重新启用 RTX 4060 独显";
+                    BtnDgpuAction.Content = L.T("Dash_DgpuEnableBtn");
+                    MenuDisableDgpu.Header = L.T("Dash_DgpuMenuEnable");
                     break;
                 case DgpuSleepState.DiscreteDirect:
                     DgpuDot.Fill = BrushBlue;
                     BtnDgpuAction.IsEnabled = false;
-                    BtnDgpuAction.Content = "直连模式不可休眠";
+                    BtnDgpuAction.Content = L.T("Dash_DgpuDirectBtn");
                     break;
                 default:
                     int cnt = snap.Nvidia.ActiveProcesses.Count;
                     DgpuDot.Fill = BrushGreen;
-                    DgpuStateText.Text = cnt > 0 ? $"活动中 ({cnt} 进程)" : "工作中 (D0)";
+                    DgpuStateText.Text = cnt > 0 ? L.F("Dash_DgpuWorkingFmt", cnt) : L.T("Dash_DgpuWorkingPlain");
                     BtnDgpuAction.IsEnabled = snap.GpuMux?.Current != GpuMode.DiscreteOnly;
-                    BtnDgpuAction.Content = "v 休眠 / 停用显卡";
-                    MenuDisableDgpu.Header = "彻底停用独显 (纯核显免重启切换)";
+                    BtnDgpuAction.Content = L.T("Dash_DgpuSleepDisableBtn");
+                    MenuDisableDgpu.Header = L.T("Dash_DgpuMenuDisable");
                     break;
             }
 
@@ -167,8 +175,8 @@ public partial class DashboardPage : Page
                 SelectComboByTag(CmbFanMode, snap.FanMode.ToString());
                 SelectComboByTag(CmbChargeMode, chg.Enabled ? "1" : "0");
                 BatteryHintText.Text = snap.Battery.Present
-                    ? $"电量 {snap.Battery.ChargePercent}% · {(chg.Enabled ? $"阈值 {chg.Start}%~{chg.Stop}%" : "常规 100%")}"
-                    : "养护保护可延长电池寿命";
+                    ? L.F("Dash_ChargeSubFmt", snap.Battery.ChargePercent, chg.Enabled ? L.F("Dash_ChargeThreshFmt", chg.Start, chg.Stop) : L.T("Dash_ChargeNormalShort"))
+                    : L.T("Dash_ChargeModeSub");
 
                 if (snap.GpuMux != null && snap.GpuMux.SupportMask != 0)
                 {
@@ -188,7 +196,7 @@ public partial class DashboardPage : Page
                 CmbChargeMode.IsEnabled = chg.Supported;
 
                 SelectComboByTag(CmbDrsFps, snap.Nvidia.DriverMaxFps.ToString());
-                ResolutionText.Text = $"{snap.DisplayMode.Width} × {snap.DisplayMode.Height}";
+                SyncResolutionsCombo(snap.DisplayMode.Width, snap.DisplayMode.Height);
                 SyncRefreshRatesCombo(snap.DisplayMode.RefreshHz);
                 SelectComboByTag(CmbBlueLight, blue <= 1 ? "0" : blue <= 4 ? "3" : blue <= 7 ? "6" : "9");
 
@@ -278,7 +286,9 @@ public partial class DashboardPage : Page
             int st = chg.Stop > 0 ? chg.Stop : 80;
             if (st <= s) { s = 70; st = 80; }
             bool ok = await Task.Run(() => InsydeDchuBridge.SetCharger(enable, s, st));
-            MainWindow.CurrentWindow?.Notify("充电模式", ok ? (enable ? $"已设为养护保护 ({s}%~{st}%)" : "已设为常规充满 100%") : InsydeDchuBridge.LastError, ok ? ControlAppearance.Success : ControlAppearance.Danger);
+            if (ok)
+                ToolkitRuntime.Instance.Osd.Show(OsdCategory.ChargeMode, L.T("Dash_ChargeMode"), enable ? L.F("Dash_ChargeSavedConservFmt", s, st) : L.T("Dash_ChargeSavedNormal"), "\uEBA2");
+            MainWindow.CurrentWindow?.Notify(L.T("Dash_ChargeMode"), ok ? (enable ? L.F("Dash_ChargeSavedConservFmt", s, st) : L.T("Dash_ChargeSavedNormal")) : InsydeDchuBridge.LastError, ok ? ControlAppearance.Success : ControlAppearance.Danger);
             await RefreshAsync();
         }
     }
@@ -295,32 +305,32 @@ public partial class DashboardPage : Page
         bool ok = await Task.Run(() => InsydeDchuBridge.SetGpu(target));
         if (!ok)
         {
-            MainWindow.CurrentWindow?.Notify("显卡工作模式", InsydeDchuBridge.LastError, ControlAppearance.Danger);
+            MainWindow.CurrentWindow?.Notify(L.T("Dash_GpuMode"), InsydeDchuBridge.LastError, ControlAppearance.Danger);
             await RefreshAsync();
             return;
         }
 
         string modeName = target switch
         {
-            GpuMode.Hybrid => "混合模式",
-            GpuMode.DiscreteOnly => "独显直连模式",
-            GpuMode.IntegratedOnly => "纯核显模式",
-            GpuMode.Dynamic => "Dynamic 模式",
-            _ => "新模式"
+            GpuMode.Hybrid => L.T("Dash_MuxHybridLong"),
+            GpuMode.DiscreteOnly => L.T("Dash_MuxDiscreteLong"),
+            GpuMode.IntegratedOnly => L.T("Dash_MuxIgpuLong"),
+            GpuMode.Dynamic => L.T("Dash_MuxDynamicLong"),
+            _ => L.T("Dash_MuxNewLong")
         };
 
         var box = new MessageBox
         {
-            Title = "需要重启电脑",
-            Content = $"已将显卡工作模式切换为「{modeName}」。\n该设置需要重启电脑后才能生效，是否立刻重启？",
-            PrimaryButtonText = "立即重启",
-            CloseButtonText = "稍后重启"
+            Title = L.T("Dash_RebootTitle"),
+            Content = L.F("Dash_RebootMsgFmt", modeName),
+            PrimaryButtonText = L.T("Dash_RebootNow"),
+            CloseButtonText = L.T("Dash_RebootLater")
         };
         var res = await box.ShowDialogAsync();
         if (res == MessageBoxResult.Primary)
         {
             ConfigService.Save();
-            Process.Start(new ProcessStartInfo("shutdown.exe", "/r /t 2 /c \"P16 Toolkit：切换显卡工作模式\"")
+            Process.Start(new ProcessStartInfo("shutdown.exe", "/r /t 2 /c \"P16 Toolkit\"")
             {
                 UseShellExecute = false,
                 CreateNoWindow = true
@@ -328,7 +338,7 @@ public partial class DashboardPage : Page
         }
         else
         {
-            MainWindow.CurrentWindow?.Notify("显卡工作模式", $"已设为 {modeName}，将在下次重启后生效", ControlAppearance.Success);
+            MainWindow.CurrentWindow?.Notify(L.T("Dash_GpuMode"), L.F("Dash_MuxScheduledFmt", modeName), ControlAppearance.Success);
         }
     }
 
@@ -336,13 +346,9 @@ public partial class DashboardPage : Page
     {
         var box = new MessageBox
         {
-            Title = "关于显卡工作模式",
-            Content =
-                "混合模式 (Hybrid)：\n核显与独显都会启用，系统按负载自动切换，支持在不重启的情况下让独显休眠省电。\n\n" +
-                "独显直连模式 (Discrete Only)：\n仅使用独立显卡直接输出画面，能释放全部显卡与屏幕性能，但耗电增加且无法休眠独显。\n\n" +
-                "纯核显模式 (Integrated Only)：\n彻底关闭独立显卡以获得最长续航。\n\n" +
-                "所有模式切换后均需重启电脑生效。",
-            CloseButtonText = "关闭"
+            Title = L.T("Dash_MuxAboutTitle"),
+            Content = L.T("Dash_MuxAboutBody"),
+            CloseButtonText = L.T("Dash_Close")
         };
         await box.ShowDialogAsync();
     }
@@ -352,27 +358,27 @@ public partial class DashboardPage : Page
         var snap = _lastSnap ?? await Task.Run(() => ToolkitRuntime.Instance.CaptureSnapshot());
         if (snap.DgpuState.State == DgpuSleepState.Disabled)
         {
-            MainWindow.CurrentWindow?.Notify("独立显卡", "当前 RTX 4060 已被停用，无占用进程。", ControlAppearance.Info);
+            MainWindow.CurrentWindow?.Notify(L.T("Dash_DgpuTitle"), L.T("Dash_GpuProcDisabledMsg"), ControlAppearance.Info);
             return;
         }
 
         var procs = snap.Nvidia.ActiveProcesses;
         if (procs.Count == 0)
         {
-            MainWindow.CurrentWindow?.Notify("独立显卡", "当前没有检测到占用 RTX 4060 的应用进程。", ControlAppearance.Info);
+            MainWindow.CurrentWindow?.Notify(L.T("Dash_DgpuTitle"), L.T("Dash_GpuProcNoneMsg"), ControlAppearance.Info);
             return;
         }
 
         var lines = new System.Text.StringBuilder();
         foreach (var p in procs)
-            lines.AppendLine($"• {p.Name} (PID {p.Pid}, 显存 {p.VramMb:F0} MB)");
+            lines.AppendLine(L.F("Dash_GpuProcLineFmt", p.Name, p.Pid, p.VramMb));
 
         var box = new MessageBox
         {
-            Title = $"正在占用 RTX 4060 的进程 ({procs.Count})",
-            Content = lines.ToString() + "\n如需彻底断开占用以便显卡休眠，可点下方「一键结束这些进程」（请先保存工作）。",
-            PrimaryButtonText = "一键结束这些进程",
-            CloseButtonText = "关闭"
+            Title = L.F("Dash_GpuProcTitleFmt", procs.Count),
+            Content = lines.ToString() + L.T("Dash_GpuProcActionHint"),
+            PrimaryButtonText = L.T("Dash_GpuProcKillAll"),
+            CloseButtonText = L.T("Dash_Close")
         };
         if (await box.ShowDialogAsync() == MessageBoxResult.Primary)
         {
@@ -381,7 +387,7 @@ public partial class DashboardPage : Page
             {
                 try { Process.GetProcessById(p.Pid).Kill(); killed++; } catch { }
             }
-            MainWindow.CurrentWindow?.Notify("清理占用完成", $"已尝试终止 {killed} 个独显占用进程", ControlAppearance.Success);
+            MainWindow.CurrentWindow?.Notify(L.T("Dash_GpuProcKilledTitle"), L.F("Dash_GpuProcKilledFmt", killed), ControlAppearance.Success);
             await Task.Delay(500);
             await RefreshAsync();
         }
@@ -410,7 +416,8 @@ public partial class DashboardPage : Page
             bool s = DgpuPowerManager.ForceSleepCycle(mux, ToolkitRuntime.Instance.Nvml, out string m);
             return (s, m);
         });
-        MainWindow.CurrentWindow?.Notify("独立显卡休眠", msg, ok ? ControlAppearance.Success : ControlAppearance.Caution);
+        if (ok) ToolkitRuntime.Instance.Osd.Show(OsdCategory.GpuControl, L.T("Dash_DgpuTitle"), L.T("Dash_Osd_DgpuSleep"));
+        MainWindow.CurrentWindow?.Notify(L.T("Dash_GpuSleepTitle"), msg, ok ? ControlAppearance.Success : ControlAppearance.Caution);
         await RefreshAsync();
     }
 
@@ -423,10 +430,10 @@ public partial class DashboardPage : Page
         {
             var box = new MessageBox
             {
-                Title = "停用独立显卡确认",
-                Content = "确定要在混合模式下停用 RTX 4060 吗？\n停用后独显将完全断电休眠以获得最佳续航，游戏与外接独显口暂时不可用，随时可在本按钮点「重新启用独显」免重启恢复。",
-                PrimaryButtonText = "停用独显",
-                CloseButtonText = "取消"
+                Title = L.T("Dash_DisableDgpuTitle"),
+                Content = L.T("Dash_DisableDgpuBody"),
+                PrimaryButtonText = L.T("Dash_DisableDgpuPrimary"),
+                CloseButtonText = L.T("Dash_Cancel")
             };
             if (await box.ShowDialogAsync() != MessageBoxResult.Primary) return;
         }
@@ -438,9 +445,9 @@ public partial class DashboardPage : Page
         });
         if (ok)
         {
-            ToolkitRuntime.Instance.Osd.Show(OsdCategory.PowerLimit, "独立显卡", wantDisable ? "已停用休眠" : "已重新启用");
+            ToolkitRuntime.Instance.Osd.Show(OsdCategory.GpuControl, L.T("Dash_DgpuTitle"), wantDisable ? L.T("Dash_DgpuDisabledShort") : L.T("Dash_DgpuEnabledShort"));
         }
-        MainWindow.CurrentWindow?.Notify("独立显卡", msg, ok ? ControlAppearance.Success : ControlAppearance.Danger);
+        MainWindow.CurrentWindow?.Notify(L.T("Dash_DgpuTitle"), msg, ok ? ControlAppearance.Success : ControlAppearance.Danger);
         await RefreshAsync();
     }
 
@@ -455,9 +462,87 @@ public partial class DashboardPage : Page
                 return (s, m);
             });
             if (ok)
-                ToolkitRuntime.Instance.Osd.Show(OsdCategory.PowerLimit, "显卡帧率封顶", fps == 0 ? "不限制" : $"{fps} FPS", "\uEC4A", null, fps == 0 ? 1.0 : Math.Clamp(fps / 240.0, 0.1, 1.0));
-            MainWindow.CurrentWindow?.Notify("显卡帧率封顶", msg, ok ? ControlAppearance.Success : ControlAppearance.Danger);
+                ToolkitRuntime.Instance.Osd.Show(OsdCategory.GpuControl, L.T("Dash_GpuFpsCap"), fps == 0 ? L.T("Dash_Unlimited") : $"{fps} FPS", "\uEC4A", null, fps == 0 ? 1.0 : Math.Clamp(fps / 240.0, 0.1, 1.0));
+            MainWindow.CurrentWindow?.Notify(L.T("Dash_GpuFpsCap"), msg, ok ? ControlAppearance.Success : ControlAppearance.Danger);
         }
+    }
+
+    private async void OnResolutionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (!IsLoaded || _syncingUi) return;
+        if (CmbResolution.SelectedItem is ComboBoxItem item && item.Tag is string tag)
+        {
+            var parts = tag.Split('x');
+            if (parts.Length == 2 && int.TryParse(parts[0], out int w) && int.TryParse(parts[1], out int h))
+            {
+                var (ok, msg) = await Task.Run(() =>
+                {
+                    bool success = ToolkitRuntime.Instance.SetResolution(w, h, showOsd: true, out string m);
+                    return (success, m);
+                });
+                MainWindow.CurrentWindow?.Notify(L.T("Dash_Resolution"), msg, ok ? ControlAppearance.Info : ControlAppearance.Danger);
+                await RefreshAsync();
+            }
+        }
+    }
+
+    private void OnTelemetryIntervalChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (!IsLoaded || _syncingUi) return;
+        if (CmbTelemetryInterval.SelectedItem is ComboBoxItem item && int.TryParse(item.Tag?.ToString(), out int ms))
+        {
+            ms = Math.Clamp(ms, 300, 10000);
+            ConfigService.Current.DashboardRefreshMs = ms;
+            ConfigService.Save();
+            _timer.Interval = TimeSpan.FromMilliseconds(ms);
+        }
+    }
+
+    private void OnHotkeysOrLanguageChanged() => Dispatcher.BeginInvoke(RefreshHotkeyHints);
+    private void OnLanguageChanged(P16Toolkit.Models.AppLanguage _) => Dispatcher.BeginInvoke(RefreshHotkeyHints);
+
+    private void RefreshHotkeyHints()
+    {
+        PerfHotkeyHintText.Text = L.F("Dash_HotkeyHintFmt", HotkeyService.GetShortcutDisplay("CyclePowerMode"));
+        RefreshHotkeyHintText.Text = L.F("Dash_HotkeyHintFmt", HotkeyService.GetShortcutDisplay("ToggleRefreshRate"));
+    }
+
+    private void SyncIntervalCombo(int ms)
+    {
+        _syncingUi = true;
+        try { SelectComboByTag(CmbTelemetryInterval, ms.ToString()); }
+        finally { _syncingUi = false; }
+    }
+
+    private void SyncResolutionsCombo(int activeW, int activeH)
+    {
+        var modes = DisplayAndSystemBridge.GetSupportedResolutions();
+        if (modes.Count == 0 && activeW > 0 && activeH > 0) modes.Add((activeW, activeH));
+
+        bool needRebuild = CmbResolution.Items.Count != modes.Count;
+        if (!needRebuild)
+        {
+            for (int i = 0; i < modes.Count; i++)
+            {
+                string tag = $"{modes[i].Width}x{modes[i].Height}";
+                if (CmbResolution.Items[i] is not ComboBoxItem ci || ci.Tag?.ToString() != tag)
+                {
+                    needRebuild = true;
+                    break;
+                }
+            }
+        }
+
+        if (needRebuild)
+        {
+            CmbResolution.Items.Clear();
+            foreach (var (w, h) in modes)
+            {
+                CmbResolution.Items.Add(new ComboBoxItem { Content = $"{w} × {h}", Tag = $"{w}x{h}" });
+            }
+        }
+
+        SelectComboByTag(CmbResolution, $"{activeW}x{activeH}");
     }
 
     private async void OnRefreshRateChanged(object sender, SelectionChangedEventArgs e)
@@ -466,7 +551,7 @@ public partial class DashboardPage : Page
         if (CmbRefreshRate.SelectedItem is ComboBoxItem item && int.TryParse(item.Tag?.ToString(), out int hz))
         {
             ToolkitRuntime.Instance.SetRefreshRate(hz, showOsd: true, out string msg);
-            MainWindow.CurrentWindow?.Notify("刷新率", msg, ControlAppearance.Info);
+            MainWindow.CurrentWindow?.Notify(L.T("Dash_RefreshRate"), msg, ControlAppearance.Info);
             await RefreshAsync();
         }
     }
@@ -477,6 +562,8 @@ public partial class DashboardPage : Page
         if (CmbBlueLight.SelectedItem is ComboBoxItem item && int.TryParse(item.Tag?.ToString(), out int level))
         {
             await Task.Run(() => InsydeDchuBridge.SetBlueLight(level));
+            string desc = level == 0 ? L.T("Dash_BlueOff") : level <= 3 ? L.T("Dash_BlueLow") : level <= 6 ? L.T("Dash_BlueMed") : L.T("Dash_BlueHigh");
+            ToolkitRuntime.Instance.Osd.Show(OsdCategory.BlueLight, L.T("Dash_Osd_BlueLight"), desc, "\uE708");
         }
     }
 
@@ -492,12 +579,21 @@ public partial class DashboardPage : Page
                 if (lvl > 0) k.Level = lvl;
                 InsydeDchuBridge.SetKbLight(k);
             });
+            string label = lvl switch
+            {
+                0 => L.T("Dash_KbOff"),
+                1 => L.T("Dash_KbL1"),
+                2 => L.T("Dash_KbL2"),
+                3 => L.T("Dash_KbL3"),
+                _ => L.T("Dash_KbL4")
+            };
+            ToolkitRuntime.Instance.Osd.Show(OsdCategory.KeyboardLight, L.T("Dash_Osd_KbLight"), label, "\uE765");
         }
     }
 
     private void OnTestOsdClick(object sender, RoutedEventArgs e)
     {
-        ToolkitRuntime.Instance.Osd.Show(OsdCategory.General, "P16 Toolkit", "72", "\uE767", Color.FromRgb(76, 194, 255), 0.72);
+        ToolkitRuntime.Instance.Osd.Show(OsdCategory.General, L.T("Dash_OsdPreviewTitle"), L.T("Dash_OsdPreviewSub"), "\uE767", Color.FromRgb(76, 194, 255), 0.72);
     }
 
     private void OnOsdToggle(object sender, RoutedEventArgs e)
@@ -512,6 +608,7 @@ public partial class DashboardPage : Page
         if (!IsLoaded || _syncingUi) return;
         bool want = SwCamera.IsChecked == true;
         await Task.Run(() => InsydeDchuBridge.SetCamera(want));
+        ToolkitRuntime.Instance.Osd.Show(OsdCategory.Camera, L.T("Dash_Osd_Camera"), want ? L.T("Dash_On") : L.T("Dash_Off"), "\uE722");
     }
 
     private async void OnTouchpadToggle(object sender, RoutedEventArgs e)
@@ -529,7 +626,11 @@ public partial class DashboardPage : Page
         SwTouchpad.IsChecked = actual ?? want;
         _syncingUi = false;
 
-        MainWindow.CurrentWindow?.Notify("触控板", msg, ok ? ControlAppearance.Success : ControlAppearance.Danger);
+        if (ok)
+        {
+            ToolkitRuntime.Instance.Osd.Show(OsdCategory.Touchpad, L.T("Dash_Osd_Touchpad"), (actual ?? want) ? L.T("Dash_On") : L.T("Dash_Off"), "\uEFA5");
+        }
+        MainWindow.CurrentWindow?.Notify(L.T("Dash_Touchpad"), msg, ok ? ControlAppearance.Success : ControlAppearance.Danger);
     }
 
     private void OnGoPowerPage(object sender, RoutedEventArgs e) => MainWindow.CurrentWindow?.NavigateTo(typeof(PowerControlPage));

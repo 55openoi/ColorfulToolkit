@@ -21,6 +21,11 @@ public sealed class HotkeyService : IDisposable
     private readonly DispatcherTimer _lockTimer;
     private bool _lastCaps;
     private bool _lastNum;
+    private bool _paused;
+
+    public int LastRegisteredCount { get; private set; }
+    public int LastFailedCount { get; private set; }
+    public static event Action? HotkeysChanged;
 
     private int _gpuPresetIdx;
     private int _cpuPresetIdx;
@@ -54,21 +59,57 @@ public sealed class HotkeyService : IDisposable
         foreach (int id in _registeredIds) UnregisterHotKey(hwnd, id);
         _registeredIds.Clear();
 
+        if (_paused) return;
+
         int nextId = 100;
+        int ok = 0;
+        int fail = 0;
         foreach (var hk in ConfigService.Current.Hotkeys)
         {
             if (!hk.Enabled || hk.VirtualKey == 0) continue;
-            if (RegisterHotKey(hwnd, nextId, hk.Modifiers, hk.VirtualKey))
+            if (RegisterHotKey(hwnd, nextId, (uint)(hk.Modifiers | 0x4000), (uint)hk.VirtualKey))
             {
                 _registeredIds.Add(nextId);
+                ok++;
+            }
+            else
+            {
+                fail++;
+                ConfigService.Log($"RegisterHotKey fail: {hk.ActionId} ({FormatBinding((uint)hk.Modifiers, (uint)hk.VirtualKey)})");
             }
             nextId++;
         }
+        LastRegisteredCount = ok;
+        LastFailedCount = fail;
+        HotkeysChanged?.Invoke();
+    }
+
+    public void PauseHotkeys(bool paused)
+    {
+        if (_paused == paused) return;
+        _paused = paused;
+        if (_source == null) return;
+        if (paused)
+        {
+            foreach (int id in _registeredIds) UnregisterHotKey(_source.Handle, id);
+            _registeredIds.Clear();
+        }
+        else
+        {
+            ReloadHotkeys();
+        }
+    }
+
+    public static string GetShortcutDisplay(string actionId)
+    {
+        var hk = ConfigService.Current.Hotkeys.Find(x => string.Equals(x.ActionId, actionId, StringComparison.OrdinalIgnoreCase));
+        if (hk == null || !hk.Enabled || hk.VirtualKey == 0) return L.T("Set_Unbound");
+        return FormatBinding((uint)hk.Modifiers, (uint)hk.VirtualKey);
     }
 
     private IntPtr WndProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
     {
-        if (msg == WmHotkey)
+        if (msg == WmHotkey && !_paused)
         {
             int id = wParam.ToInt32();
             int idx = id - 100;
@@ -130,8 +171,9 @@ public sealed class HotkeyService : IDisposable
                         int boost = pl1 <= 25 ? 0 : 2;
                         WindowsPowerBridge.SetBoostMode(boost);
                         WindowsPowerBridge.SetMaxCpuStatePct(pct);
-                        rt.Osd.Show(OsdCategory.PowerLimit, $"处理器功耗档 · {(pl1 <= 25 ? "静音限频" : pl1 <= 45 ? "均衡" : "性能全开")}",
-                            $"BIOS 已锁定 MSR，已切换系统睿频={boost} / 上限={pct}%");
+                        ToolkitRuntime.Instance.Osd.Show(OsdCategory.PowerLimit,
+                            $"{L.T("Hk_CpuCapTitle")} · {(pl1 <= 25 ? L.T("Hk_CpuTierQuiet") : pl1 <= 45 ? L.T("Hk_CpuTierBalanced") : L.T("Hk_CpuTierFull"))}",
+                            L.F("Hk_CpuLockSubFmt", boost, pct));
                         ConfigService.Log("CycleCpuCap MSR fallback: " + msg);
                     }
                     break;
@@ -154,24 +196,49 @@ public sealed class HotkeyService : IDisposable
         if (caps != _lastCaps)
         {
             _lastCaps = caps;
-            ToolkitRuntime.Instance.Osd.Show(OsdCategory.LockKey, "大写锁定 (CapsLock)", caps ? "已开启" : "已关闭", "\uE765");
+            ToolkitRuntime.Instance.Osd.Show(OsdCategory.LockKey, L.T("Hk_CapsTitle"), caps ? L.T("Hk_LockOn") : L.T("Hk_LockOff"), "\uE765");
         }
         if (num != _lastNum)
         {
             _lastNum = num;
-            ToolkitRuntime.Instance.Osd.Show(OsdCategory.LockKey, "数字键盘 (NumLock)", num ? "已开启" : "已关闭", "\uE765");
+            ToolkitRuntime.Instance.Osd.Show(OsdCategory.LockKey, L.T("Hk_NumTitle"), num ? L.T("Hk_LockOn") : L.T("Hk_LockOff"), "\uE765");
         }
     }
 
     public static string FormatBinding(uint modifiers, uint vk)
     {
+        if (vk == 0) return L.T("Set_Unbound");
         var parts = new List<string>();
         if ((modifiers & 2) != 0) parts.Add("Ctrl");
         if ((modifiers & 1) != 0) parts.Add("Alt");
         if ((modifiers & 4) != 0) parts.Add("Shift");
         if ((modifiers & 8) != 0) parts.Add("Win");
-        parts.Add(((Keys)vk).ToString());
+        parts.Add(FormatVirtualKey(vk));
         return string.Join(" + ", parts);
+    }
+
+    public static string FormatVirtualKey(uint vk)
+    {
+        if (vk >= 0x70 && vk <= 0x87) return $"F{vk - 0x6F}";
+        if (vk >= 0x30 && vk <= 0x39) return ((char)vk).ToString();
+        if (vk >= 0x41 && vk <= 0x5A) return ((char)vk).ToString();
+        var key = System.Windows.Input.KeyInterop.KeyFromVirtualKey((int)vk);
+        return key switch
+        {
+            System.Windows.Input.Key.None => ((Keys)vk).ToString(),
+            System.Windows.Input.Key.OemPlus => "=",
+            System.Windows.Input.Key.OemMinus => "-",
+            System.Windows.Input.Key.OemComma => ",",
+            System.Windows.Input.Key.OemPeriod => ".",
+            System.Windows.Input.Key.OemQuestion => "/",
+            System.Windows.Input.Key.OemTilde => "`",
+            System.Windows.Input.Key.OemOpenBrackets => "[",
+            System.Windows.Input.Key.OemCloseBrackets => "]",
+            System.Windows.Input.Key.OemPipe => "\\",
+            System.Windows.Input.Key.OemSemicolon => ";",
+            System.Windows.Input.Key.OemQuotes => "'",
+            _ => key.ToString()
+        };
     }
 
     public void Dispose()

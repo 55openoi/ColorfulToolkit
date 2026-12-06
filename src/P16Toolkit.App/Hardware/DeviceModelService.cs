@@ -17,8 +17,8 @@ public sealed class DeviceModelInfo
     public bool IsAmdCpu { get; set; }
     public bool IsColorfulBrand { get; set; }
     public string GpuSummary { get; set; } = "";
-    public string BadgeText { get; set; } = "COLORFUL / Clevo";
-    public string DetailSummary { get; set; } = "";
+    public string BadgeText => DeviceModelService.BuildBadgeText(this);
+    public string DetailSummary => DeviceModelService.BuildDetailSummary(this);
 }
 
 /// <summary>
@@ -166,30 +166,50 @@ public static class DeviceModelService
         info.IsAmdCpu = cpuUpper.Contains("AMD") || cpuUpper.Contains("RYZEN") || cpuUpper.Contains("AUTHENTICAMD");
 
         // Build clean badge text without duplicating brand name
-        if (info.Model.Contains(info.Manufacturer, StringComparison.OrdinalIgnoreCase))
-            info.BadgeText = info.Model;
-        else
-            info.BadgeText = $"{info.Manufacturer} {info.Model}".Trim();
-
-        string seriesHint = DetectColorfulSeriesHint(info.Model, info.BaseBoard);
-        if (!string.IsNullOrEmpty(seriesHint) && !info.BadgeText.Contains(seriesHint, StringComparison.OrdinalIgnoreCase))
-            info.BadgeText = $"{info.BadgeText} ({seriesHint})";
-
-        info.DetailSummary =
-            $"机型：{info.Manufacturer} {info.Model}  |  主板：{info.BaseBoard}  |  BIOS：{(string.IsNullOrEmpty(info.BiosVersion) ? "未知" : info.BiosVersion)}\n" +
-            $"处理器：{(string.IsNullOrEmpty(info.CpuName) ? "未知" : info.CpuName)}  |  显卡：{(string.IsNullOrEmpty(info.GpuSummary) ? "未知" : info.GpuSummary)}";
-
         return info;
     }
+
+    public static string BuildBadgeText(DeviceModelInfo info)
+    {
+        string badge;
+        if (string.IsNullOrEmpty(info.Model))
+        {
+            badge = "COLORFUL / Clevo";
+        }
+        else if (info.Model.Contains(info.Manufacturer, StringComparison.OrdinalIgnoreCase))
+        {
+            badge = info.Model;
+        }
+        else
+        {
+            badge = $"{info.Manufacturer} {info.Model}".Trim();
+        }
+
+        string seriesHint = DetectColorfulSeriesHint(info.Model, info.BaseBoard);
+        if (!string.IsNullOrEmpty(seriesHint) && !badge.Contains(seriesHint, StringComparison.OrdinalIgnoreCase))
+        {
+            badge = $"{badge} ({seriesHint})";
+        }
+        return badge;
+    }
+
+    public static string BuildDetailSummary(DeviceModelInfo info) =>
+        Services.L.F("Dev_DetailFmt",
+            info.Manufacturer,
+            info.Model,
+            info.BaseBoard,
+            string.IsNullOrEmpty(info.BiosVersion) ? Services.L.T("Dev_Unknown") : info.BiosVersion,
+            string.IsNullOrEmpty(info.CpuName) ? Services.L.T("Dev_Unknown") : info.CpuName,
+            string.IsNullOrEmpty(info.GpuSummary) ? Services.L.T("Dev_Unknown") : info.GpuSummary);
 
     private static string DetectColorfulSeriesHint(string model, string board)
     {
         var s = $"{model} {board}".ToUpperInvariant();
-        if (s.Contains("MEOW")) return "橘宝系列";
-        if (s.Contains("EVOL")) return "隐星/EVOL";
-        if (s.Contains("P16") || s.Contains("P15")) return "将星/隐星系列";
-        if (s.Contains("X15") || s.Contains("X17")) return "将星 X 系列";
-        if (s.Contains("G15") || s.Contains("G16")) return "隐星 G 系列";
+        if (s.Contains("MEOW")) return Services.L.T("Dev_Series_Meow");
+        if (s.Contains("EVOL")) return Services.L.T("Dev_Series_Evol");
+        if (s.Contains("P16") || s.Contains("P15")) return Services.L.T("Dev_Series_PSeries");
+        if (s.Contains("X15") || s.Contains("X17")) return Services.L.T("Dev_Series_XSeries");
+        if (s.Contains("G15") || s.Contains("G16")) return Services.L.T("Dev_Series_GSeries");
         return "";
     }
 }

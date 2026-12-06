@@ -24,11 +24,12 @@ public sealed class TrayService : IDisposable
         _icon = new NotifyIcon
         {
             Icon = _generatedIcon,
-            Text = "P16 Toolkit",
+            Text = L.T("Tray_Tooltip"),
             ContextMenuStrip = BuildMenu()
         };
         _icon.MouseClick += (_, e) => { if (e.Button == MouseButtons.Left) _showWindow(); };
         _icon.MouseDoubleClick += (_, _) => _showWindow();
+        L.LanguageChanged += OnLanguageChanged;
 
         // Retry setting Visible=true briefly in case Windows Explorer taskbar is still starting at logon
         TryShowIconWithRetry();
@@ -56,32 +57,62 @@ public sealed class TrayService : IDisposable
         });
     }
 
+    private void OnLanguageChanged(Models.AppLanguage _)
+    {
+        void RefreshOnUi()
+        {
+            try
+            {
+                _icon.Text = L.T("Tray_Tooltip");
+                var old = _icon.ContextMenuStrip;
+                _icon.ContextMenuStrip = BuildMenu();
+                old?.Dispose();
+            }
+            catch { }
+        }
+
+        if (System.Windows.Application.Current?.Dispatcher is { } disp)
+        {
+            if (disp.CheckAccess()) RefreshOnUi();
+            else disp.BeginInvoke(RefreshOnUi);
+        }
+    }
+
     private ContextMenuStrip BuildMenu()
     {
         var menu = new ContextMenuStrip();
-        menu.Items.Add("打开 P16 Toolkit 主界面", null, (_, _) => _showWindow());
+        menu.Items.Add(L.T("Tray_Open"), null, (_, _) => _showWindow());
         menu.Items.Add(new ToolStripSeparator());
 
-        var modeItem = new ToolStripMenuItem("性能模式");
-        modeItem.DropDownItems.Add("安静模式", null, (_, _) => RunAsync(() => ToolkitRuntime.Instance.SetClevoPowerMode(PowerMode.Quiet)));
-        modeItem.DropDownItems.Add("省电模式", null, (_, _) => RunAsync(() => ToolkitRuntime.Instance.SetClevoPowerMode(PowerMode.PowerSaving)));
-        modeItem.DropDownItems.Add("性能模式", null, (_, _) => RunAsync(() => ToolkitRuntime.Instance.SetClevoPowerMode(PowerMode.Performance)));
-        modeItem.DropDownItems.Add("娱乐模式", null, (_, _) => RunAsync(() => ToolkitRuntime.Instance.SetClevoPowerMode(PowerMode.Entertainment)));
+        var modeItem = new ToolStripMenuItem(L.T("Tray_PerfMode"));
+        modeItem.DropDownItems.Add(L.T("Mode_Quiet"), null, (_, _) => RunAsync(() => ToolkitRuntime.Instance.SetClevoPowerMode(PowerMode.Quiet)));
+        modeItem.DropDownItems.Add(L.T("Mode_PowerSaving"), null, (_, _) => RunAsync(() => ToolkitRuntime.Instance.SetClevoPowerMode(PowerMode.PowerSaving)));
+        modeItem.DropDownItems.Add(L.T("Mode_Performance"), null, (_, _) => RunAsync(() => ToolkitRuntime.Instance.SetClevoPowerMode(PowerMode.Performance)));
+        modeItem.DropDownItems.Add(L.T("Mode_Entertainment"), null, (_, _) => RunAsync(() => ToolkitRuntime.Instance.SetClevoPowerMode(PowerMode.Entertainment)));
         menu.Items.Add(modeItem);
 
-        var fanItem = new ToolStripMenuItem("风扇模式");
-        fanItem.DropDownItems.Add("自动温控", null, (_, _) => RunAsync(() => ToolkitRuntime.Instance.SetFanMode(InsydeDchuBridge.FanAuto)));
-        fanItem.DropDownItems.Add("全速强冷", null, (_, _) => RunAsync(() => ToolkitRuntime.Instance.SetFanMode(InsydeDchuBridge.FanMax)));
-        fanItem.DropDownItems.Add("自定义曲线", null, (_, _) => RunAsync(() => ToolkitRuntime.Instance.SetFanMode(InsydeDchuBridge.FanCustom)));
+        var fanItem = new ToolStripMenuItem(L.T("Tray_FanMode"));
+        fanItem.DropDownItems.Add(L.T("Fan_Auto"), null, (_, _) => RunAsync(() => ToolkitRuntime.Instance.SetFanMode(InsydeDchuBridge.FanAuto)));
+        fanItem.DropDownItems.Add(L.T("Fan_Max"), null, (_, _) => RunAsync(() => ToolkitRuntime.Instance.SetFanMode(InsydeDchuBridge.FanMax)));
+        fanItem.DropDownItems.Add(L.T("Fan_Custom"), null, (_, _) => RunAsync(() => ToolkitRuntime.Instance.SetFanMode(InsydeDchuBridge.FanCustom)));
         menu.Items.Add(fanItem);
 
-        var hzItem = new ToolStripMenuItem("屏幕刷新率");
-        hzItem.DropDownItems.Add("165 Hz", null, (_, _) => ToolkitRuntime.Instance.SetRefreshRate(165, true, out _));
-        hzItem.DropDownItems.Add("60 Hz", null, (_, _) => ToolkitRuntime.Instance.SetRefreshRate(60, true, out _));
+        var hzItem = new ToolStripMenuItem(L.T("Tray_RefreshRate"));
+        menu.Opening += (_, _) =>
+        {
+            hzItem.DropDownItems.Clear();
+            var rates = DisplayAndSystemBridge.GetSupportedRefreshRatesForCurrentResolution();
+            if (rates.Count == 0) rates = new System.Collections.Generic.List<int> { 165, 60 };
+            foreach (int hz in rates)
+            {
+                int capture = hz;
+                hzItem.DropDownItems.Add($"{capture} Hz", null, (_, _) => ToolkitRuntime.Instance.SetRefreshRate(capture, true, out _));
+            }
+        };
         menu.Items.Add(hzItem);
 
         menu.Items.Add(new ToolStripSeparator());
-        menu.Items.Add("退出 P16 Toolkit", null, (_, _) => _exitApp());
+        menu.Items.Add(L.T("Tray_Exit"), null, (_, _) => _exitApp());
         return menu;
     }
 
@@ -128,6 +159,7 @@ public sealed class TrayService : IDisposable
 
     public void Dispose()
     {
+        L.LanguageChanged -= OnLanguageChanged;
         _icon.Visible = false;
         _icon.Dispose();
         _generatedIcon?.Dispose();

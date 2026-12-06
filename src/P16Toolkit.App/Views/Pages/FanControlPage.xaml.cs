@@ -54,7 +54,7 @@ public partial class FanControlPage : Page
     private async Task RefreshSensorsAsync()
     {
         var (s, m) = await Task.Run(() => (InsydeDchuBridge.GetSensors(), InsydeDchuBridge.GetFanMode()));
-        SensorSummaryText.Text = $"CPU {s.CpuTemp} °C · 风扇1 {s.Fan1Rpm} RPM ({s.Fan1Pct}%)    |    GPU {s.GpuTemp} °C · 风扇2 {s.Fan2Rpm} RPM ({s.Fan2Pct}%)";
+        SensorSummaryText.Text = L.F("Fan_SensorsFullFmt", s.CpuTemp, s.Fan1Rpm, s.Fan1Pct, s.GpuTemp, s.Fan2Rpm, s.Fan2Pct);
         UpdateModeButtons(m);
     }
 
@@ -80,7 +80,7 @@ public partial class FanControlPage : Page
         _curves[0].Reset();
         _curves[1].Reset();
         RedrawAll();
-        MainWindow.CurrentWindow?.Notify("已重置曲线", "已恢复出厂点位数值（点击“保存并启用”即可写入 BIOS）。", ControlAppearance.Info);
+        MainWindow.CurrentWindow?.Notify(L.T("Fan_ResetTitle"), L.T("Fan_ResetMsg"), ControlAppearance.Info);
     }
 
     private async void OnApplyCurveClick(object sender, RoutedEventArgs e)
@@ -91,12 +91,12 @@ public partial class FanControlPage : Page
         bool ok = await Task.Run(() => InsydeDchuBridge.SetFanCurves(cpu, gpu));
         if (ok)
         {
-            ToolkitRuntime.Instance.Osd.Show(OsdCategory.FanMode, "风扇 · 自定义曲线已保存", $"CPU({cpu.T2}°/{cpu.D2}%→{cpu.T3}°/{cpu.D3}%) GPU({gpu.T2}°/{gpu.D2}%→{gpu.T3}°/{gpu.D3}%)");
-            MainWindow.CurrentWindow?.Notify("风扇曲线", "自定义双风扇曲线已写入并生效。", ControlAppearance.Success);
+            ToolkitRuntime.Instance.Osd.Show(OsdCategory.FanMode, L.T("Fan_OsdCustomSaved"), $"CPU({cpu.T2}°/{cpu.D2}%→{cpu.T3}°/{cpu.D3}%) GPU({gpu.T2}°/{gpu.D2}%→{gpu.T3}°/{gpu.D3}%)");
+            MainWindow.CurrentWindow?.Notify(L.T("Fan_NotifyCurve"), L.T("Fan_NotifyCurveOk"), ControlAppearance.Success);
         }
         else
         {
-            MainWindow.CurrentWindow?.Notify("风扇曲线失败", InsydeDchuBridge.LastError, ControlAppearance.Danger);
+            MainWindow.CurrentWindow?.Notify(L.T("Fan_NotifyCurveFail"), InsydeDchuBridge.LastError, ControlAppearance.Danger);
         }
         await RefreshSensorsAsync();
     }
@@ -104,14 +104,14 @@ public partial class FanControlPage : Page
     private void RedrawAll()
     {
         if (_curves == null) return;
-        DrawCurve(CpuCurveCanvas, _curves[0], Color.FromRgb(96, 165, 250), CpuCurveHeader, "CPU 风扇");
-        DrawCurve(GpuCurveCanvas, _curves[1], Color.FromRgb(74, 222, 128), GpuCurveHeader, "GPU 风扇");
+        DrawCurve(CpuCurveCanvas, _curves[0], Color.FromRgb(96, 165, 250), CpuCurveHeader, L.T("Fan_Cpu"));
+        DrawCurve(GpuCurveCanvas, _curves[1], Color.FromRgb(74, 222, 128), GpuCurveHeader, L.T("Fan_Gpu"));
     }
 
     private static void DrawCurve(Canvas canvas, FanCurve c, Color stroke, TextBlock header, string title)
     {
         canvas.Children.Clear();
-        header.Text = $"{title}（起点 {c.T1}°/{c.D1}% → 点2 {c.T2}°/{c.D2}% → 点3 {c.T3}°/{c.D3}% → 100°/100%）";
+        header.Text = L.F("Fan_HeaderCurveFmt", title, c.T1, c.D1, c.T2, c.D2, c.T3, c.D3);
 
         double w = canvas.Width - PadL - PadR;
         double h = canvas.Height - PadT - PadB;

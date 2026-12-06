@@ -61,7 +61,7 @@ public partial class PowerControlPage : Page
             if (GpuDrsPowerModeBox.SelectedIndex < 0) GpuDrsPowerModeBox.SelectedIndex = 0;
 
             var dev = DeviceModelService.Current;
-            CpuModelTitleText.Text = string.IsNullOrEmpty(dev.CpuName) ? "处理器 PL1 / PL2 功耗控制" : $"{dev.CpuName} · PL1 / PL2 控制";
+            CpuModelTitleText.Text = string.IsNullOrEmpty(dev.CpuName) ? L.T("Power_CpuTitleDefault") : L.F("Power_CpuTitleFmt", dev.CpuName);
 
             if (dev.IsIntelCpu && msr.Available)
             {
@@ -108,49 +108,49 @@ public partial class PowerControlPage : Page
         if (nv.Available)
         {
             GpuStatusTitle.Text = nv.Name;
-            string fpsInfo = nv.DriverMaxFps > 0 ? $" · 上限 {nv.DriverMaxFps} FPS" : "";
-            GpuLiveReadout.Text = $"{nv.TemperatureC} °C · 实时 {nv.PowerDrawWatts:F1} W · 上限 {nv.CurrentPowerLimitWatts:F0} W · {nv.GraphicsClockMHz} MHz{fpsInfo}";
-            GpuDetailText.Text = nv.StatusText + (nv.ActiveLockedClockCapMHz > 0 ? $" · 当前锁频 ≤ {nv.ActiveLockedClockCapMHz} MHz" : "");
+            string fpsInfo = nv.DriverMaxFps > 0 ? L.F("Power_GpuFpsSuffixFmt", nv.DriverMaxFps) : "";
+            GpuLiveReadout.Text = L.F("Power_GpuLiveFmt", nv.TemperatureC, nv.PowerDrawWatts, nv.CurrentPowerLimitWatts, nv.GraphicsClockMHz, fpsInfo);
+            GpuDetailText.Text = nv.StatusText + (nv.ActiveLockedClockCapMHz > 0 ? L.F("Power_GpuClockLockSuffixFmt", nv.ActiveLockedClockCapMHz) : "");
         }
         else
         {
-            GpuLiveReadout.Text = "未连接（可能处于休眠或核显模式）";
+            GpuLiveReadout.Text = L.T("Power_GpuDisconnected");
             GpuDetailText.Text = nv.StatusText;
         }
 
         if (!DeviceModelService.Current.IsIntelCpu)
         {
-            CpuLiveReadout.Text = "非 Intel 平台（可用下方 Windows 调优）";
-            CpuMsrStatusText.Text = "检测到非 Intel 处理器（如 AMD Ryzen）：Intel MSR 0x610 功耗墙不适用，请直接使用下方 Windows 睿频/最高频率/EPP 控温策略。";
+            CpuLiveReadout.Text = L.T("Power_CpuNonIntel");
+            CpuMsrStatusText.Text = L.T("Power_CpuNonIntelDetail");
             ApplyCpuMsrBtn.IsEnabled = false;
         }
         else if (msr.Available)
         {
-            CpuLiveReadout.Text = $"{msr.PackageTempC:F0} °C · 封装功耗 {msr.PackagePowerWatts:F1} W · 当前 PL1={msr.Pl1Watts:F0}W / PL2={msr.Pl2Watts:F0}W";
+            CpuLiveReadout.Text = L.F("Power_CpuLiveFmt", msr.PackageTempC, msr.PackagePowerWatts, msr.Pl1Watts, msr.Pl2Watts);
             CpuMsrStatusText.Text = msr.StatusText;
             ApplyCpuMsrBtn.IsEnabled = msr.CanWrite;
         }
         else
         {
-            CpuLiveReadout.Text = "MSR 不可用";
+            CpuLiveReadout.Text = L.T("Power_MsrUnavailable");
             CpuMsrStatusText.Text = msr.StatusText;
         }
     }
 
     private void UpdateSliderLabels()
     {
-        if (GpuMaxFpsText != null && GpuMaxFpsSlider != null) GpuMaxFpsText.Text = GpuMaxFpsSlider.Value < 30 ? "不限制" : $"{GpuMaxFpsSlider.Value:F0} FPS";
+        if (GpuMaxFpsText != null && GpuMaxFpsSlider != null) GpuMaxFpsText.Text = GpuMaxFpsSlider.Value < 30 ? L.T("Power_UnlimitedShort") : $"{GpuMaxFpsSlider.Value:F0} FPS";
         if (GpuWattValueText != null && GpuWattSlider != null) GpuWattValueText.Text = $"{GpuWattSlider.Value:F0} W";
         if (GpuClockValueText != null && GpuClockSlider != null) GpuClockValueText.Text = $"{GpuClockSlider.Value:F0} MHz";
         if (CpuPl1ValueText != null && CpuPl1Slider != null) CpuPl1ValueText.Text = $"{CpuPl1Slider.Value:F0} W";
         if (CpuPl2ValueText != null && CpuPl2Slider != null) CpuPl2ValueText.Text = $"{CpuPl2Slider.Value:F0} W";
         if (CpuTauValueText != null && CpuTauSlider != null) CpuTauValueText.Text = $"{CpuTauSlider.Value:F0} s";
         if (WinMaxPctText != null && WinMaxPctSlider != null) WinMaxPctText.Text = $"{WinMaxPctSlider.Value:F0}%";
-        if (WinMaxFreqText != null && WinMaxFreqSlider != null) WinMaxFreqText.Text = WinMaxFreqSlider.Value < 100 ? "不限制" : $"{WinMaxFreqSlider.Value:F0} MHz";
+        if (WinMaxFreqText != null && WinMaxFreqSlider != null) WinMaxFreqText.Text = WinMaxFreqSlider.Value < 100 ? L.T("Power_UnlimitedShort") : $"{WinMaxFreqSlider.Value:F0} MHz";
         if (WinEppText != null && WinEppSlider != null) WinEppText.Text = $"{WinEppSlider.Value:F0}";
     }
 
-    private void OnGpuFpsSliderChanged(object sender, RoutedPropertyChangedEventArgs<double> e) { if (GpuMaxFpsText != null) GpuMaxFpsText.Text = e.NewValue < 30 ? "不限制" : $"{e.NewValue:F0} FPS"; }
+    private void OnGpuFpsSliderChanged(object sender, RoutedPropertyChangedEventArgs<double> e) { if (GpuMaxFpsText != null) GpuMaxFpsText.Text = e.NewValue < 30 ? L.T("Power_UnlimitedShort") : $"{e.NewValue:F0} FPS"; }
     private void OnGpuWattSliderChanged(object sender, RoutedPropertyChangedEventArgs<double> e) { if (GpuWattValueText != null) GpuWattValueText.Text = $"{e.NewValue:F0} W"; }
     private void OnGpuClockSliderChanged(object sender, RoutedPropertyChangedEventArgs<double> e) { if (GpuClockValueText != null) GpuClockValueText.Text = $"{e.NewValue:F0} MHz"; }
     private void OnCpuSliderChanged(object sender, RoutedPropertyChangedEventArgs<double> e) { if (IsLoaded) UpdateSliderLabels(); }
@@ -167,10 +167,10 @@ public partial class PowerControlPage : Page
         });
         if (ok)
         {
-            string valStr = fps == 0 ? "不限帧" : $"{fps} FPS";
-            ToolkitRuntime.Instance.Osd.Show(OsdCategory.PowerLimit, $"显卡驱动策略 · {valStr}", msg, "\uEC4A", null, fps == 0 ? 1.0 : Math.Clamp(fps / 240.0, 0.1, 1.0));
+            string valStr = fps == 0 ? L.T("Power_NoFps") : $"{fps} FPS";
+            ToolkitRuntime.Instance.Osd.Show(OsdCategory.GpuControl, L.F("Power_OsdDrvFmt", valStr), msg, "\uEC4A", null, fps == 0 ? 1.0 : Math.Clamp(fps / 240.0, 0.1, 1.0));
         }
-        MainWindow.CurrentWindow?.Notify("NVIDIA 驱动限功耗", msg, ok ? ControlAppearance.Success : ControlAppearance.Danger);
+        MainWindow.CurrentWindow?.Notify(L.T("Power_NotifyDrv"), msg, ok ? ControlAppearance.Success : ControlAppearance.Danger);
         await RefreshLiveAsync();
     }
 
@@ -187,10 +187,10 @@ public partial class PowerControlPage : Page
             });
             if (ok)
             {
-                string valStr = fps == 0 ? "不限帧" : $"{fps} FPS";
-                ToolkitRuntime.Instance.Osd.Show(OsdCategory.PowerLimit, $"显卡帧率封顶 · {valStr}", msg, "\uEC4A", null, fps == 0 ? 1.0 : Math.Clamp(fps / 240.0, 0.1, 1.0));
+                string valStr = fps == 0 ? L.T("Power_NoFps") : $"{fps} FPS";
+                ToolkitRuntime.Instance.Osd.Show(OsdCategory.GpuControl, L.F("Power_OsdFpsFmt", valStr), msg, "\uEC4A", null, fps == 0 ? 1.0 : Math.Clamp(fps / 240.0, 0.1, 1.0));
             }
-            MainWindow.CurrentWindow?.Notify("NVIDIA 帧率封顶", msg, ok ? ControlAppearance.Success : ControlAppearance.Danger);
+            MainWindow.CurrentWindow?.Notify(L.T("Power_NotifyFps"), msg, ok ? ControlAppearance.Success : ControlAppearance.Danger);
             await RefreshLiveAsync();
         }
     }
@@ -203,7 +203,7 @@ public partial class PowerControlPage : Page
             bool s = ToolkitRuntime.Instance.SetGpuPowerLimit(w, true, out string m);
             return (s, m);
         });
-        MainWindow.CurrentWindow?.Notify("显卡功耗限制", msg, ok ? ControlAppearance.Success : ControlAppearance.Caution);
+        MainWindow.CurrentWindow?.Notify(L.T("Power_NotifyGpuWatt"), msg, ok ? ControlAppearance.Success : ControlAppearance.Caution);
         await RefreshLiveAsync();
     }
 
@@ -215,7 +215,7 @@ public partial class PowerControlPage : Page
             bool s = ToolkitRuntime.Instance.SetGpuClockCap(mhz, true, out string m);
             return (s, m);
         });
-        MainWindow.CurrentWindow?.Notify("显卡锁频", msg, ok ? ControlAppearance.Success : ControlAppearance.Caution);
+        MainWindow.CurrentWindow?.Notify(L.T("Power_NotifyGpuLock"), msg, ok ? ControlAppearance.Success : ControlAppearance.Caution);
         await RefreshLiveAsync();
     }
 
@@ -226,7 +226,7 @@ public partial class PowerControlPage : Page
             bool s = ToolkitRuntime.Instance.SetGpuClockCap(0, true, out string m);
             return (s, m);
         });
-        MainWindow.CurrentWindow?.Notify("显卡频率", msg, ok ? ControlAppearance.Info : ControlAppearance.Caution);
+        MainWindow.CurrentWindow?.Notify(L.T("Power_NotifyGpuFreq"), msg, ok ? ControlAppearance.Info : ControlAppearance.Caution);
         await RefreshLiveAsync();
     }
 
@@ -245,7 +245,7 @@ public partial class PowerControlPage : Page
                     bool s = ToolkitRuntime.Instance.SetCpuMsrLimits(p1, p2, tau, true, out string m);
                     return (s, m);
                 });
-                MainWindow.CurrentWindow?.Notify("CPU 功耗墙", msg, ok ? ControlAppearance.Success : ControlAppearance.Caution);
+                MainWindow.CurrentWindow?.Notify(L.T("Power_NotifyCpuWall"), msg, ok ? ControlAppearance.Success : ControlAppearance.Caution);
                 await RefreshLiveAsync();
             }
         }
@@ -261,7 +261,7 @@ public partial class PowerControlPage : Page
             bool s = ToolkitRuntime.Instance.SetCpuMsrLimits(p1, p2, tau, true, out string m);
             return (s, m);
         });
-        MainWindow.CurrentWindow?.Notify("CPU 功耗墙", msg, ok ? ControlAppearance.Success : ControlAppearance.Caution);
+        MainWindow.CurrentWindow?.Notify(L.T("Power_NotifyCpuWall"), msg, ok ? ControlAppearance.Success : ControlAppearance.Caution);
         await RefreshLiveAsync();
     }
 
@@ -271,7 +271,7 @@ public partial class PowerControlPage : Page
         cfg.ApplyPowerCapsOnStartup = true;
         cfg.StartupProfile = new PowerCapProfile
         {
-            Name = "开机自动功耗限制",
+            Name = L.T("Power_StartupProfileName"),
             CpuPl1Watts = (int)Math.Round(CpuPl1Slider.Value),
             CpuPl2Watts = (int)Math.Round(CpuPl2Slider.Value),
             CpuTauSeconds = (int)Math.Round(CpuTauSlider.Value),
@@ -282,7 +282,7 @@ public partial class PowerControlPage : Page
             WindowsEpp = (int)Math.Round(WinEppSlider.Value)
         };
         ConfigService.Save();
-        MainWindow.CurrentWindow?.Notify("已保存配置", "下次开机与睡眠唤醒后将自动恢复当前 CPU/GPU 功耗限制。", ControlAppearance.Success);
+        MainWindow.CurrentWindow?.Notify(L.T("Power_SavedTitle"), L.T("Power_SavedMsg"), ControlAppearance.Success);
     }
 
     private void OnPowerPlanChanged(object sender, SelectionChangedEventArgs e)
@@ -291,7 +291,7 @@ public partial class PowerControlPage : Page
         if (PowerPlanBox.SelectedItem is PowerPlanItem plan)
         {
             WindowsPowerBridge.SetActivePlan(plan.Id);
-            MainWindow.CurrentWindow?.Notify("电源计划", $"已切换至 {plan.Name}", ControlAppearance.Info);
+            MainWindow.CurrentWindow?.Notify(L.T("Power_PlanTitle"), L.F("Power_PlanSwitchedFmt", plan.Name), ControlAppearance.Info);
         }
     }
 
@@ -310,9 +310,9 @@ public partial class PowerControlPage : Page
             WindowsPowerBridge.SetEpp(epp);
         });
 
-        string freqStr = freq == 0 ? "不限频" : $"{freq} MHz";
-        ToolkitRuntime.Instance.Osd.Show(OsdCategory.PowerLimit, "系统调度策略", $"睿频{boost} · 上限{pct}% · {freqStr}", "\uE950", null, pct / 100.0);
-        MainWindow.CurrentWindow?.Notify("Windows 调度策略", $"已生效：睿频={boost}，上限={pct}%，{freqStr}，EPP={epp}", ControlAppearance.Success);
+        string freqStr = freq == 0 ? L.T("Power_NoFreq") : $"{freq} MHz";
+        ToolkitRuntime.Instance.Osd.Show(OsdCategory.PowerLimit, L.T("Power_OsdWinSys"), L.F("Power_OsdWinSysSubFmt", boost, pct, freqStr), "\uE950", null, pct / 100.0);
+        MainWindow.CurrentWindow?.Notify(L.T("Power_NotifyWinTitle"), L.F("Power_NotifyWinSubFmt", boost, pct, freqStr, epp), ControlAppearance.Success);
     }
 
     private async void OnResetWinPower(object sender, RoutedEventArgs e)
@@ -332,6 +332,6 @@ public partial class PowerControlPage : Page
             WindowsPowerBridge.SetMaxCpuFreqMhz(0);
             WindowsPowerBridge.SetEpp(50);
         });
-        MainWindow.CurrentWindow?.Notify("已恢复默认", "已恢复 Windows 处理器性能调度默认值。", ControlAppearance.Info);
+        MainWindow.CurrentWindow?.Notify(L.T("Power_ResetTitle"), L.T("Power_ResetMsg"), ControlAppearance.Info);
     }
 }

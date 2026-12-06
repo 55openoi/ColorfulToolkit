@@ -74,7 +74,7 @@ public sealed class PawnIoMsrBridge : IDisposable
     private double _lastPkgWatts;
 
     public string LastError { get; private set; } = "";
-    public string DriverVersionText { get; private set; } = "未知";
+    public string DriverVersionText { get; private set; } = L.T("Pawn_UnknownVer");
     public bool IsReady { get; private set; }
 
     public PawnIoMsrBridge() => Initialize();
@@ -88,7 +88,7 @@ public sealed class PawnIoMsrBridge : IDisposable
             {
                 if (!LoadNativeLibrary())
                 {
-                    LastError = "未找到 PawnIOLib.dll";
+                    LastError = L.T("Pawn_NoDll");
                     return false;
                 }
 
@@ -101,14 +101,14 @@ public sealed class PawnIoMsrBridge : IDisposable
                 hr = pawnio_open(out _handle);
                 if (hr < 0 || _handle == IntPtr.Zero)
                 {
-                    LastError = $"pawnio_open 失败 (HRESULT=0x{hr:X8})，请确认已安装 PawnIO 驱动并以管理员运行";
+                    LastError = L.F("Pawn_OpenFail", hr);
                     return false;
                 }
 
                 var blob = LoadEmbeddedIntelMsr();
                 if (blob == null || blob.Length == 0)
                 {
-                    LastError = "未找到内嵌的 IntelMSR.bin 模块";
+                    LastError = L.T("Pawn_NoBin");
                     CleanupHandle();
                     return false;
                 }
@@ -116,7 +116,7 @@ public sealed class PawnIoMsrBridge : IDisposable
                 hr = pawnio_load(_handle, blob, (nuint)blob.Length);
                 if (hr < 0)
                 {
-                    LastError = $"pawnio_load 失败 (HRESULT=0x{hr:X8})";
+                    LastError = L.F("Pawn_LoadFail", hr);
                     CleanupHandle();
                     return false;
                 }
@@ -197,7 +197,7 @@ public sealed class PawnIoMsrBridge : IDisposable
             int hr = pawnio_execute(_handle, "ioctl_read_msr", input, 1, output, 1, out nuint ret);
             if (hr < 0 || ret == 0)
             {
-                LastError = $"读取 MSR 0x{msr:X} 失败 (0x{hr:X8})";
+                LastError = L.F("Pawn_ReadFail", msr, hr);
                 return false;
             }
             value = output[0];
@@ -212,14 +212,14 @@ public sealed class PawnIoMsrBridge : IDisposable
         {
             if (!_loaded || _handle == IntPtr.Zero)
             {
-                error = "PawnIO 未初始化";
+                error = L.T("Pawn_NotInit");
                 return false;
             }
             var input = new[] { (ulong)msr, value };
             int hr = pawnio_execute(_handle, "ioctl_write_msr", input, 2, null, 0, out _);
             if (hr < 0)
             {
-                error = $"写入 MSR 0x{msr:X} 失败 (HRESULT=0x{hr:X8})";
+                error = L.F("Pawn_WriteFail", msr, hr);
                 LastError = error;
                 return false;
             }
@@ -290,8 +290,8 @@ public sealed class PawnIoMsrBridge : IDisposable
         }
 
         info.StatusText = info.IsLocked
-            ? $"MSR 0x610 已被 BIOS Lock 位锁定（只读监控，可通过下方 Windows 策略限频控温）"
-            : $"PawnIO v{DriverVersionText} 就绪 · MSR 0x610 可实时读写";
+            ? L.T("Pawn_StatusLocked")
+            : L.F("Pawn_StatusReady", DriverVersionText);
         return info;
     }
 
@@ -312,7 +312,7 @@ public sealed class PawnIoMsrBridge : IDisposable
 
         if (((raw >> 63) & 1UL) != 0)
         {
-            message = "当前主板 BIOS 已锁定 MSR 0x610 的 Lock 位（Bit 63 = 1），硬件不允许软件改写 PL1/PL2；请改用下方的 Windows 睿频/最大频率限制方案。";
+            message = L.T("Pawn_BiosLockedMsg");
             return false;
         }
 
@@ -351,7 +351,7 @@ public sealed class PawnIoMsrBridge : IDisposable
         ReadMsr(MsrPkgPowerLimit, out ulong verify);
         double actualPl1 = Math.Round((verify & 0x7FFFUL) * _powerUnit, 1);
         double actualPl2 = Math.Round(((verify >> 32) & 0x7FFFUL) * _powerUnit, 1);
-        message = $"已应用 CPU 功耗限制：PL1 = {actualPl1:F0} W，PL2 = {actualPl2:F0} W";
+        message = L.F("Pawn_AppliedMsg", actualPl1, actualPl2);
         return true;
     }
 

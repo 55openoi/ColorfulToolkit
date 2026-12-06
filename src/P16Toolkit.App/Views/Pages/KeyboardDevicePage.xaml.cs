@@ -48,14 +48,14 @@ public partial class KeyboardDevicePage : Page
                 UpdateColorPreview();
             }
 
-            string rateStr = bat.IsCharging ? $"充电中 +{bat.ChargeRateMw / 1000.0:F1} W"
-                : bat.IsDischarging ? $"放电中 -{bat.DischargeRateMw / 1000.0:F1} W"
-                : bat.AcOnline ? "已接电源（待机/满电）" : "电池供电";
-            string designStr = bat.DesignedCapacityMwh > 0 ? $" · 设计 {bat.DesignedCapacityMwh} mWh" : "";
-            string cycleStr = bat.CycleCount > 0 ? $" · 循环 {bat.CycleCount} 次" : "";
+            string rateStr = bat.IsCharging ? L.F("Kb_ChargingRateFmt", bat.ChargeRateMw / 1000.0)
+                : bat.IsDischarging ? L.F("Kb_DischargingRateFmt", bat.DischargeRateMw / 1000.0)
+                : bat.AcOnline ? L.T("Kb_AcStandbyFull") : L.T("Kb_OnBattery");
+            string designStr = bat.DesignedCapacityMwh > 0 ? L.F("Kb_DesignFmt", bat.DesignedCapacityMwh) : "";
+            string cycleStr = bat.CycleCount > 0 ? L.F("Kb_CycleFmt", bat.CycleCount) : "";
             BatteryDetailText.Text = bat.Present
-                ? $"电量 {bat.ChargePercent}% · {rateStr} · 电压 {bat.VoltageMv} mV · 满充 {bat.FullChargedCapacityMwh} mWh{designStr}{cycleStr}"
-                : "未检测到电池";
+                ? L.F("Kb_BatteryFullFmt", bat.ChargePercent, rateStr, bat.VoltageMv, bat.FullChargedCapacityMwh, designStr, cycleStr)
+                : L.T("Kb_NoBattery");
 
             SwChargerLimit.IsChecked = chg.Enabled;
             ChgStartBox.ItemsSource = chg.StartOptions.Length > 0 ? chg.StartOptions : new[] { 40, 50, 60, 70, 80 };
@@ -138,7 +138,12 @@ public partial class KeyboardDevicePage : Page
             SleepSeconds = KbSleepBox.SelectedItem is ComboBoxItem sl && int.TryParse(sl.Tag?.ToString(), out int s) ? s : 60
         };
         bool ok = await Task.Run(() => InsydeDchuBridge.SetKbLight(k));
-        MainWindow.CurrentWindow?.Notify("键盘背光", ok ? "键盘灯效设置已保存并应用" : InsydeDchuBridge.LastError, ok ? ControlAppearance.Success : ControlAppearance.Danger);
+        if (ok)
+        {
+            string lvDesc = k.On ? (k.Level switch { 1 => L.T("Dash_KbL1"), 2 => L.T("Dash_KbL2"), 3 => L.T("Dash_KbL3"), _ => L.T("Dash_KbL4") }) : L.T("Dash_KbOff");
+            ToolkitRuntime.Instance.Osd.Show(OsdCategory.KeyboardLight, L.T("Dash_Osd_KbLight"), lvDesc, "\uE765");
+        }
+        MainWindow.CurrentWindow?.Notify(L.T("Kb_NotifyBacklight"), ok ? L.T("Kb_BacklightSaved") : InsydeDchuBridge.LastError, ok ? ControlAppearance.Success : ControlAppearance.Danger);
     }
 
     private async void OnSaveChargerClick(object sender, RoutedEventArgs e)
@@ -148,7 +153,9 @@ public partial class KeyboardDevicePage : Page
         int stop = ChgStopBox.SelectedItem is int st ? st : 80;
         if (stop <= start) stop = Math.Min(100, start + 10);
         bool ok = await Task.Run(() => InsydeDchuBridge.SetCharger(en, start, stop));
-        MainWindow.CurrentWindow?.Notify("充电保护", ok ? (en ? $"已启用：低于 {start}% 充电，{stop}% 停止" : "已关闭充电保护（充至 100%）") : InsydeDchuBridge.LastError, ok ? ControlAppearance.Success : ControlAppearance.Danger);
+        if (ok)
+            ToolkitRuntime.Instance.Osd.Show(OsdCategory.ChargeMode, L.T("Dash_Osd_Charge"), en ? $"{start}% ~ {stop}%" : L.T("Dash_ChargeNormalShort"), "\uEBA2");
+        MainWindow.CurrentWindow?.Notify(L.T("Kb_NotifyCharge"), ok ? (en ? L.F("Kb_ChargeEnabledFmt", start, stop) : L.T("Kb_ChargeDisabled")) : InsydeDchuBridge.LastError, ok ? ControlAppearance.Success : ControlAppearance.Danger);
     }
 
     private async void OnMaxChargerClick(object sender, RoutedEventArgs e)
@@ -157,7 +164,9 @@ public partial class KeyboardDevicePage : Page
         int start = ChgStartBox.SelectedItem is int s ? s : 70;
         int stop = ChgStopBox.SelectedItem is int st ? st : 80;
         bool ok = await Task.Run(() => InsydeDchuBridge.SetCharger(false, start, stop));
-        MainWindow.CurrentWindow?.Notify("充电模式", ok ? "已临时设为最大电量（100%）" : InsydeDchuBridge.LastError, ok ? ControlAppearance.Info : ControlAppearance.Danger);
+        if (ok)
+            ToolkitRuntime.Instance.Osd.Show(OsdCategory.ChargeMode, L.T("Dash_Osd_Charge"), L.T("Dash_ChargeNormalShort"), "\uEBA2");
+        MainWindow.CurrentWindow?.Notify(L.T("Dash_ChargeMode"), ok ? L.T("Kb_ChargeFullTemp") : InsydeDchuBridge.LastError, ok ? ControlAppearance.Info : ControlAppearance.Danger);
     }
 
     private async void OnDeviceToggle(object sender, RoutedEventArgs e)
@@ -165,6 +174,7 @@ public partial class KeyboardDevicePage : Page
         if (_loading) return;
         bool want = SwCamera.IsChecked == true;
         await Task.Run(() => InsydeDchuBridge.SetCamera(want));
+        ToolkitRuntime.Instance.Osd.Show(OsdCategory.Camera, L.T("Dash_Osd_Camera"), want ? L.T("Dash_On") : L.T("Dash_Off"), "\uE722");
     }
 
     private async void OnKbdSettingChanged(object sender, RoutedEventArgs e)
@@ -177,6 +187,6 @@ public partial class KeyboardDevicePage : Page
             WinFnSwap = SwWinFnSwap.IsChecked == true ? 1 : 2
         };
         bool ok = await Task.Run(() => InsydeDchuBridge.SetKeyboard(k));
-        MainWindow.CurrentWindow?.Notify("键盘设置", ok ? "已保存" : InsydeDchuBridge.LastError, ok ? ControlAppearance.Success : ControlAppearance.Danger);
+        MainWindow.CurrentWindow?.Notify(L.T("Kb_NotifyKbd"), ok ? L.T("Kb_SavedShort") : InsydeDchuBridge.LastError, ok ? ControlAppearance.Success : ControlAppearance.Danger);
     }
 }

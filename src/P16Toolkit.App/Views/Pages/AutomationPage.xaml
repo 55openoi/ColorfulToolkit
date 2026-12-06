@@ -5,9 +5,9 @@
       Foreground="#F1F5F9">
     <StackPanel Margin="22,12,22,26">
         <DockPanel Margin="0,0,0,12">
-            <TextBlock Text="自动化联动" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center" />
+            <TextBlock Text="{DynamicResource Auto_Title}" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center" />
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" HorizontalAlignment="Right">
-                <TextBlock Text="插拔电自动切换" VerticalAlignment="Center" Margin="0,0,10,0" FontSize="13" />
+                <TextBlock Text="{DynamicResource Auto_AcDcToggle}" VerticalAlignment="Center" Margin="0,0,10,0" FontSize="13" />
                 <ui:ToggleSwitch x:Name="SwAcDcEnabled" Checked="OnAcDcToggle" Unchecked="OnAcDcToggle" />
             </StackPanel>
         </DockPanel>
@@ -23,39 +23,39 @@
             <Border Grid.Column="0" CornerRadius="8" Background="#14FFFFFF" BorderBrush="#1FFFFFFF" BorderThickness="1" Padding="16,14">
                 <StackPanel>
                     <DockPanel Margin="0,0,0,10">
-                        <TextBlock Text="插电模式 (AC)" FontSize="15" FontWeight="SemiBold" Foreground="#38BDF8" VerticalAlignment="Center" />
-                        <ui:Button DockPanel.Dock="Right" HorizontalAlignment="Right" Content="测试" Padding="10,4" Click="OnTestAcProfile" />
+                        <TextBlock Text="{DynamicResource Auto_AcTitle}" FontSize="15" FontWeight="SemiBold" Foreground="#38BDF8" VerticalAlignment="Center" />
+                        <ui:Button DockPanel.Dock="Right" HorizontalAlignment="Right" Content="{DynamicResource Auto_Test}" Padding="10,4" Click="OnTestAcProfile" />
                     </DockPanel>
-                    <DockPanel Margin="0,0,0,8"><TextBlock Text="性能模式" Width="105" VerticalAlignment="Center" /><ComboBox x:Name="AcModeBox" /></DockPanel>
-                    <DockPanel Margin="0,0,0,8"><TextBlock Text="CPU PL1 (W)" Width="105" VerticalAlignment="Center" /><TextBox x:Name="AcCpuPl1" Text="55" /></DockPanel>
-                    <DockPanel Margin="0,0,0,8"><TextBlock Text="CPU PL2 (W)" Width="105" VerticalAlignment="Center" /><TextBox x:Name="AcCpuPl2" Text="90" /></DockPanel>
-                    <DockPanel Margin="0,0,0,8"><TextBlock Text="GPU 瓦数 (W)" Width="105" VerticalAlignment="Center" /><TextBox x:Name="AcGpuPl" Text="115" /></DockPanel>
-                    <DockPanel><TextBlock Text="刷新率" Width="105" VerticalAlignment="Center" /><ComboBox x:Name="AcHzBox"><ComboBoxItem Content="165 Hz" Tag="165" /><ComboBoxItem Content="60 Hz" Tag="60" /></ComboBox></DockPanel>
+                    <DockPanel Margin="0,0,0,8"><TextBlock Text="{DynamicResource Auto_PerfMode}" Width="115" VerticalAlignment="Center" /><ComboBox x:Name="AcModeBox" /></DockPanel>
+                    <DockPanel Margin="0,0,0,8"><TextBlock Text="CPU PL1 (W)" Width="115" VerticalAlignment="Center" /><TextBox x:Name="AcCpuPl1" Text="55" /></DockPanel>
+                    <DockPanel Margin="0,0,0,8"><TextBlock Text="CPU PL2 (W)" Width="115" VerticalAlignment="Center" /><TextBox x:Name="AcCpuPl2" Text="90" /></DockPanel>
+                    <DockPanel Margin="0,0,0,8"><TextBlock Text="{DynamicResource Auto_GpuW}" Width="115" VerticalAlignment="Center" /><TextBox x:Name="AcGpuPl" Text="115" /></DockPanel>
+                    <DockPanel><TextBlock Text="{DynamicResource Auto_Refresh}" Width="115" VerticalAlignment="Center" /><ComboBox x:Name="AcHzBox"><ComboBoxItem Content="165 Hz" Tag="165" /><ComboBoxItem Content="60 Hz" Tag="60" /></ComboBox></DockPanel>
                 </StackPanel>
             </Border>
 
             <Border Grid.Column="2" CornerRadius="8" Background="#14FFFFFF" BorderBrush="#1FFFFFFF" BorderThickness="1" Padding="16,14">
                 <StackPanel>
                     <DockPanel Margin="0,0,0,10">
-                        <TextBlock Text="电池模式 (DC)" FontSize="15" FontWeight="SemiBold" Foreground="#4ADE80" VerticalAlignment="Center" />
-                        <ui:Button DockPanel.Dock="Right" HorizontalAlignment="Right" Content="测试" Padding="10,4" Click="OnTestDcProfile" />
+                        <TextBlock Text="{DynamicResource Auto_DcTitle}" FontSize="15" FontWeight="SemiBold" Foreground="#4ADE80" VerticalAlignment="Center" />
+                        <ui:Button DockPanel.Dock="Right" HorizontalAlignment="Right" Content="{DynamicResource Auto_Test}" Padding="10,4" Click="OnTestDcProfile" />
                     </DockPanel>
-                    <DockPanel Margin="0,0,0,8"><TextBlock Text="性能模式" Width="105" VerticalAlignment="Center" /><ComboBox x:Name="DcModeBox" /></DockPanel>
-                    <DockPanel Margin="0,0,0,8"><TextBlock Text="CPU PL1 (W)" Width="105" VerticalAlignment="Center" /><TextBox x:Name="DcCpuPl1" Text="20" /></DockPanel>
-                    <DockPanel Margin="0,0,0,8"><TextBlock Text="CPU PL2 (W)" Width="105" VerticalAlignment="Center" /><TextBox x:Name="DcCpuPl2" Text="30" /></DockPanel>
-                    <DockPanel Margin="0,0,0,8"><TextBlock Text="GPU 瓦数 (W)" Width="105" VerticalAlignment="Center" /><TextBox x:Name="DcGpuPl" Text="35" /></DockPanel>
-                    <DockPanel><TextBlock Text="刷新率" Width="105" VerticalAlignment="Center" /><ComboBox x:Name="DcHzBox"><ComboBoxItem Content="165 Hz" Tag="165" /><ComboBoxItem Content="60 Hz" Tag="60" /></ComboBox></DockPanel>
+                    <DockPanel Margin="0,0,0,8"><TextBlock Text="{DynamicResource Auto_PerfMode}" Width="115" VerticalAlignment="Center" /><ComboBox x:Name="DcModeBox" /></DockPanel>
+                    <DockPanel Margin="0,0,0,8"><TextBlock Text="CPU PL1 (W)" Width="115" VerticalAlignment="Center" /><TextBox x:Name="DcCpuPl1" Text="20" /></DockPanel>
+                    <DockPanel Margin="0,0,0,8"><TextBlock Text="CPU PL2 (W)" Width="115" VerticalAlignment="Center" /><TextBox x:Name="DcCpuPl2" Text="30" /></DockPanel>
+                    <DockPanel Margin="0,0,0,8"><TextBlock Text="{DynamicResource Auto_GpuW}" Width="115" VerticalAlignment="Center" /><TextBox x:Name="DcGpuPl" Text="35" /></DockPanel>
+                    <DockPanel><TextBlock Text="{DynamicResource Auto_Refresh}" Width="115" VerticalAlignment="Center" /><ComboBox x:Name="DcHzBox"><ComboBoxItem Content="165 Hz" Tag="165" /><ComboBoxItem Content="60 Hz" Tag="60" /></ComboBox></DockPanel>
                 </StackPanel>
             </Border>
         </Grid>
-        <ui:Button Content="保存插拔电策略" Appearance="Primary" Margin="0,0,0,18" Click="OnSaveAcDcProfiles" />
+        <ui:Button Content="{DynamicResource Auto_SaveAcDc}" Appearance="Primary" Margin="0,0,0,18" Click="OnSaveAcDcProfiles" />
 
         <!-- Process Rules -->
         <DockPanel Margin="0,0,0,10">
-            <TextBlock Text="游戏 / 进程触发规则" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" />
+            <TextBlock Text="{DynamicResource Auto_RulesTitle}" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" />
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" HorizontalAlignment="Right">
-                <ui:Button Content="+ 添加规则" Margin="0,0,8,0" Click="OnAddRuleClick" />
-                <ui:Button Content="保存规则" Appearance="Primary" Click="OnSaveRulesClick" />
+                <ui:Button Content="{DynamicResource Auto_AddRule}" Margin="0,0,8,0" Click="OnAddRuleClick" />
+                <ui:Button Content="{DynamicResource Auto_SaveRules}" Appearance="Primary" Click="OnSaveRulesClick" />
             </StackPanel>
         </DockPanel>
         <ItemsControl x:Name="RulesList">
@@ -66,8 +66,8 @@
                             <DockPanel Margin="0,0,0,8">
                                 <CheckBox IsChecked="{Binding Enabled}" Content="{Binding Name}" FontWeight="SemiBold" VerticalAlignment="Center" />
                                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" HorizontalAlignment="Right">
-                                    <CheckBox IsChecked="{Binding RestoreOnExit}" Content="退出还原" Margin="0,0,12,0" VerticalAlignment="Center" />
-                                    <ui:Button Content="删除" Appearance="Danger" Padding="10,4" Tag="{Binding Id}" Click="OnDeleteRuleClick" />
+                                    <CheckBox IsChecked="{Binding RestoreOnExit}" Content="{DynamicResource Auto_RestoreOnExit}" Margin="0,0,12,0" VerticalAlignment="Center" />
+                                    <ui:Button Content="{DynamicResource Auto_Delete}" Appearance="Danger" Padding="10,4" Tag="{Binding Id}" Click="OnDeleteRuleClick" />
                                 </StackPanel>
                             </DockPanel>
                             <Grid>
@@ -79,7 +79,7 @@
                                     <ColumnDefinition Width="*" />
                                 </Grid.ColumnDefinitions>
                                 <StackPanel Grid.Column="0" Margin="0,0,8,0">
-                                    <TextBlock Text="进程名（逗号分隔）" FontSize="11.5" Foreground="#94A3B8" Margin="0,0,0,3" />
+                                    <TextBlock Text="{DynamicResource Auto_ProcNames}" FontSize="11.5" Foreground="#94A3B8" Margin="0,0,0,3" />
                                     <TextBox Text="{Binding ProcessNames}" />
                                 </StackPanel>
                                 <StackPanel Grid.Column="1" Margin="0,0,8,0">
@@ -91,11 +91,11 @@
                                     <TextBox Text="{Binding CpuPl2Watts}" />
                                 </StackPanel>
                                 <StackPanel Grid.Column="3" Margin="0,0,8,0">
-                                    <TextBlock Text="GPU 瓦数" FontSize="11.5" Foreground="#94A3B8" Margin="0,0,0,3" />
+                                    <TextBlock Text="{DynamicResource Auto_GpuWattsShort}" FontSize="11.5" Foreground="#94A3B8" Margin="0,0,0,3" />
                                     <TextBox Text="{Binding GpuPowerLimitWatts}" />
                                 </StackPanel>
                                 <StackPanel Grid.Column="4">
-                                    <TextBlock Text="刷新率 Hz" FontSize="11.5" Foreground="#94A3B8" Margin="0,0,0,3" />
+                                    <TextBlock Text="{DynamicResource Auto_HzShort}" FontSize="11.5" Foreground="#94A3B8" Margin="0,0,0,3" />
                                     <TextBox Text="{Binding RefreshRateHz}" />
                                 </StackPanel>
                             </Grid>

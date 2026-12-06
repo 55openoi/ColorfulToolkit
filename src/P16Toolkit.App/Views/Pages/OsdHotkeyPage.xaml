@@ -15,7 +15,7 @@
     </Page.Resources>
 
     <StackPanel Margin="22,12,22,26">
-        <TextBlock Text="设置与 OSD" FontSize="20" FontWeight="SemiBold" Margin="0,0,0,12" />
+        <TextBlock Text="{DynamicResource Set_Title}" FontSize="20" FontWeight="SemiBold" Margin="0,0,0,12" />
 
         <Grid>
             <Grid.ColumnDefinitions>
@@ -29,40 +29,56 @@
                 <Border Style="{StaticResource SetCardStyle}">
                     <StackPanel>
                         <DockPanel Margin="0,0,0,12">
-                            <TextBlock Text="独立屏幕 OSD 提示" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" />
+                            <TextBlock Text="{DynamicResource Set_OsdTitle}" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" />
                             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" HorizontalAlignment="Right">
-                                <ui:Button Content="预览" Margin="0,0,10,0" Padding="10,4" Click="OnPreviewOsdClick" />
+                                <ui:Button Content="{DynamicResource Set_Preview}" Margin="0,0,10,0" Padding="10,4" Click="OnPreviewOsdClick" />
                                 <ui:ToggleSwitch x:Name="SwOsdEnabled" Checked="OnOsdSettingChanged" Unchecked="OnOsdSettingChanged" />
                             </StackPanel>
                         </DockPanel>
 
                         <Grid Margin="0,0,0,10">
-                            <Grid.ColumnDefinitions><ColumnDefinition Width="82" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-                            <TextBlock Grid.Column="0" Text="显示位置" FontSize="12.5" VerticalAlignment="Center" />
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="96" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="{DynamicResource Set_Position}" FontSize="12.5" VerticalAlignment="Center" />
                             <ComboBox x:Name="OsdCornerBox" Grid.Column="1" SelectionChanged="OnOsdCornerChanged">
-                                <ComboBoxItem Content="底部居中" Tag="BottomCenter" />
-                                <ComboBoxItem Content="顶部居中" Tag="TopCenter" />
-                                <ComboBoxItem Content="右上角" Tag="TopRight" />
-                                <ComboBoxItem Content="右下角" Tag="BottomRight" />
-                                <ComboBoxItem Content="左上角" Tag="TopLeft" />
-                                <ComboBoxItem Content="左下角" Tag="BottomLeft" />
+                                <ComboBoxItem Content="{DynamicResource Set_CornerBottomCenter}" Tag="BottomCenter" />
+                                <ComboBoxItem Content="{DynamicResource Set_CornerTopCenter}" Tag="TopCenter" />
+                                <ComboBoxItem Content="{DynamicResource Set_CornerTopRight}" Tag="TopRight" />
+                                <ComboBoxItem Content="{DynamicResource Set_CornerBottomRight}" Tag="BottomRight" />
+                                <ComboBoxItem Content="{DynamicResource Set_CornerTopLeft}" Tag="TopLeft" />
+                                <ComboBoxItem Content="{DynamicResource Set_CornerBottomLeft}" Tag="BottomLeft" />
                             </ComboBox>
                         </Grid>
 
                         <Grid Margin="0,0,0,12">
-                            <Grid.ColumnDefinitions><ColumnDefinition Width="82" /><ColumnDefinition Width="*" /><ColumnDefinition Width="64" /></Grid.ColumnDefinitions>
-                            <TextBlock Grid.Column="0" Text="停留时长" FontSize="12.5" VerticalAlignment="Center" />
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="96" /><ColumnDefinition Width="*" /><ColumnDefinition Width="64" /></Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="{DynamicResource Set_Duration}" FontSize="12.5" VerticalAlignment="Center" />
                             <Slider x:Name="OsdDurationSlider" Grid.Column="1" Minimum="800" Maximum="4500" TickFrequency="200" IsSnapToTickEnabled="True" ValueChanged="OnOsdDurationChanged" />
                             <TextBlock x:Name="OsdDurationText" Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Center" Text="1800 ms" />
                         </Grid>
 
+                        <DockPanel Margin="0,0,0,8">
+                            <TextBlock Text="{DynamicResource Set_OsdTriggers}" FontSize="12.5" FontWeight="SemiBold" Foreground="#CBD5E1" VerticalAlignment="Center" />
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" HorizontalAlignment="Right">
+                                <ui:Button Content="{DynamicResource Set_SelectAll}" FontSize="11.5" Padding="8,3" Margin="0,0,6,0" Click="OnOsdSelectAllClick" />
+                                <ui:Button Content="{DynamicResource Set_SelectNone}" FontSize="11.5" Padding="8,3" Click="OnOsdSelectNoneClick" />
+                            </StackPanel>
+                        </DockPanel>
+
                         <UniformGrid Columns="2">
-                            <CheckBox x:Name="ChkOsdMode" Content="性能模式" Margin="0,0,0,4" Checked="OnOsdCheckChanged" Unchecked="OnOsdCheckChanged" />
-                            <CheckBox x:Name="ChkOsdPowerLimit" Content="功耗限值" Margin="0,0,0,4" Checked="OnOsdCheckChanged" Unchecked="OnOsdCheckChanged" />
-                            <CheckBox x:Name="ChkOsdFan" Content="风扇模式" Margin="0,0,0,4" Checked="OnOsdCheckChanged" Unchecked="OnOsdCheckChanged" />
-                            <CheckBox x:Name="ChkOsdRefresh" Content="屏幕刷新率" Margin="0,0,0,4" Checked="OnOsdCheckChanged" Unchecked="OnOsdCheckChanged" />
-                            <CheckBox x:Name="ChkOsdAcDc" Content="电源插拔" Checked="OnOsdCheckChanged" Unchecked="OnOsdCheckChanged" />
-                            <CheckBox x:Name="ChkOsdLockKey" Content="大小写/数字锁" Checked="OnOsdCheckChanged" Unchecked="OnOsdCheckChanged" />
+                            <CheckBox x:Name="ChkOsdMode" Content="{DynamicResource Set_OsdPerfMode}" Margin="0,0,6,4" Checked="OnOsdCheckChanged" Unchecked="OnOsdCheckChanged" />
+                            <CheckBox x:Name="ChkOsdPowerLimit" Content="{DynamicResource Set_OsdPowerLimit}" Margin="0,0,0,4" Checked="OnOsdCheckChanged" Unchecked="OnOsdCheckChanged" />
+                            <CheckBox x:Name="ChkOsdGpuControl" Content="{DynamicResource Set_OsdGpuControl}" Margin="0,0,6,4" Checked="OnOsdCheckChanged" Unchecked="OnOsdCheckChanged" />
+                            <CheckBox x:Name="ChkOsdFan" Content="{DynamicResource Set_OsdFanMode}" Margin="0,0,0,4" Checked="OnOsdCheckChanged" Unchecked="OnOsdCheckChanged" />
+                            <CheckBox x:Name="ChkOsdRefresh" Content="{DynamicResource Set_OsdRefresh}" Margin="0,0,6,4" Checked="OnOsdCheckChanged" Unchecked="OnOsdCheckChanged" />
+                            <CheckBox x:Name="ChkOsdResolution" Content="{DynamicResource Set_OsdResolution}" Margin="0,0,0,4" Checked="OnOsdCheckChanged" Unchecked="OnOsdCheckChanged" />
+                            <CheckBox x:Name="ChkOsdKbLight" Content="{DynamicResource Set_OsdKbLight}" Margin="0,0,6,4" Checked="OnOsdCheckChanged" Unchecked="OnOsdCheckChanged" />
+                            <CheckBox x:Name="ChkOsdCharge" Content="{DynamicResource Set_OsdCharge}" Margin="0,0,0,4" Checked="OnOsdCheckChanged" Unchecked="OnOsdCheckChanged" />
+                            <CheckBox x:Name="ChkOsdBlueLight" Content="{DynamicResource Set_OsdBlueLight}" Margin="0,0,6,4" Checked="OnOsdCheckChanged" Unchecked="OnOsdCheckChanged" />
+                            <CheckBox x:Name="ChkOsdCamera" Content="{DynamicResource Set_OsdCamera}" Margin="0,0,0,4" Checked="OnOsdCheckChanged" Unchecked="OnOsdCheckChanged" />
+                            <CheckBox x:Name="ChkOsdTouchpad" Content="{DynamicResource Set_OsdTouchpad}" Margin="0,0,6,4" Checked="OnOsdCheckChanged" Unchecked="OnOsdCheckChanged" />
+                            <CheckBox x:Name="ChkOsdAcDc" Content="{DynamicResource Set_OsdAcDc}" Margin="0,0,0,4" Checked="OnOsdCheckChanged" Unchecked="OnOsdCheckChanged" />
+                            <CheckBox x:Name="ChkOsdLockKey" Content="{DynamicResource Set_OsdLockKey}" Margin="0,0,6,0" Checked="OnOsdCheckChanged" Unchecked="OnOsdCheckChanged" />
+                            <CheckBox x:Name="ChkOsdAutomation" Content="{DynamicResource Set_OsdAutomation}" Checked="OnOsdCheckChanged" Unchecked="OnOsdCheckChanged" />
                         </UniformGrid>
                     </StackPanel>
                 </Border>
@@ -70,15 +86,37 @@
                 <Border Style="{StaticResource SetCardStyle}">
                     <StackPanel>
                         <DockPanel Margin="0,0,0,8">
-                            <TextBlock Text="全局快捷键" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" />
-                            <ui:Button DockPanel.Dock="Right" HorizontalAlignment="Right" Content="应用" Appearance="Primary" Padding="12,4" Click="OnSaveHotkeysClick" />
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" HorizontalAlignment="Right">
+                                <ui:Button Content="{DynamicResource Set_Reset}" Padding="10,4" Margin="0,0,6,0" Click="OnResetHotkeysClick" />
+                                <ui:Button Content="{DynamicResource Set_Apply}" Appearance="Primary" Padding="12,4" Click="OnSaveHotkeysClick" />
+                            </StackPanel>
+                            <TextBlock Text="{DynamicResource Set_HotkeyTitle}" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,8,0" />
                         </DockPanel>
                         <ItemsControl x:Name="HotkeyList">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
                                     <DockPanel Margin="0,4">
-                                        <CheckBox IsChecked="{Binding Enabled}" Content="{Binding DisplayName}" FontSize="12.5" VerticalAlignment="Center" />
-                                        <TextBlock DockPanel.Dock="Right" HorizontalAlignment="Right" VerticalAlignment="Center" Foreground="#7CC4FF" FontSize="12" FontWeight="SemiBold" Text="{Binding ShortcutText}" />
+                                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                            <ui:Button Content="{Binding ButtonText}"
+                                                       MinWidth="136"
+                                                       Padding="10,4"
+                                                       FontSize="12"
+                                                       Tag="{Binding Source.ActionId}"
+                                                       Click="OnRecordHotkeyClick" />
+                                            <ui:Button Content="×"
+                                                       Padding="7,4"
+                                                       Margin="4,0,0,0"
+                                                       FontSize="12"
+                                                       Tag="{Binding Source.ActionId}"
+                                                       Click="OnClearHotkeyClick" />
+                                        </StackPanel>
+                                        <CheckBox IsChecked="{Binding Enabled}"
+                                                  Content="{Binding DisplayName}"
+                                                  FontSize="12.5"
+                                                  VerticalAlignment="Center"
+                                                  Margin="0,0,8,0"
+                                                  Checked="OnHotkeyCheckChanged"
+                                                  Unchecked="OnHotkeyCheckChanged" />
                                     </DockPanel>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
@@ -91,17 +129,27 @@
             <StackPanel Grid.Column="2">
                 <Border Style="{StaticResource SetCardStyle}">
                     <StackPanel>
-                        <TextBlock Text="应用行为" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,10" />
+                        <TextBlock Text="{DynamicResource Set_BehaviorTitle}" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,10" />
+                        <DockPanel Margin="0,0,0,4">
+                            <TextBlock Text="{DynamicResource Set_Language}" VerticalAlignment="Center" />
+                            <ComboBox x:Name="CmbLanguage" DockPanel.Dock="Right" HorizontalAlignment="Right" Width="170" SelectionChanged="OnLanguageChanged">
+                                <ComboBoxItem Content="{DynamicResource Set_LangAuto}" Tag="Auto" />
+                                <ComboBoxItem Content="{DynamicResource Set_LangZh}" Tag="ZhCn" />
+                                <ComboBoxItem Content="{DynamicResource Set_LangEn}" Tag="EnUs" />
+                                <ComboBoxItem Content="{DynamicResource Set_LangJa}" Tag="JaJp" />
+                            </ComboBox>
+                        </DockPanel>
+                        <TextBlock Text="{DynamicResource Set_AiTransNotice}" FontSize="11.5" Foreground="#94A3B8" Margin="0,0,0,10" TextWrapping="Wrap" />
                         <DockPanel Margin="0,0,0,10">
-                            <TextBlock Text="开机自动静默启动到托盘" VerticalAlignment="Center" />
+                            <TextBlock Text="{DynamicResource Set_AutoStart}" VerticalAlignment="Center" />
                             <ui:ToggleSwitch x:Name="SwAutoStart" DockPanel.Dock="Right" HorizontalAlignment="Right" Checked="OnAutoStartToggle" Unchecked="OnAutoStartToggle" />
                         </DockPanel>
                         <DockPanel Margin="0,0,0,10">
-                            <TextBlock Text="关闭主窗口时隐藏到托盘" VerticalAlignment="Center" />
+                            <TextBlock Text="{DynamicResource Set_CloseToTray}" VerticalAlignment="Center" />
                             <ui:ToggleSwitch x:Name="SwCloseToTray" DockPanel.Dock="Right" HorizontalAlignment="Right" Checked="OnBehaviorChanged" Unchecked="OnBehaviorChanged" />
                         </DockPanel>
                         <DockPanel>
-                            <TextBlock Text="开机/唤醒恢复保存的功耗限制" VerticalAlignment="Center" />
+                            <TextBlock Text="{DynamicResource Set_ApplyStartup}" VerticalAlignment="Center" />
                             <ui:ToggleSwitch x:Name="SwApplyStartup" DockPanel.Dock="Right" HorizontalAlignment="Right" Checked="OnBehaviorChanged" Unchecked="OnBehaviorChanged" />
                         </DockPanel>
                     </StackPanel>
@@ -109,17 +157,17 @@
 
                 <Border Style="{StaticResource SetCardStyle}">
                     <StackPanel>
-                        <TextBlock Text="系统调度开关" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,10" />
+                        <TextBlock Text="{DynamicResource Set_SysTitle}" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,10" />
                         <DockPanel Margin="0,0,0,10">
-                            <TextBlock Text="唤醒全部核心（禁用核心休眠）" VerticalAlignment="Center" />
+                            <TextBlock Text="{DynamicResource Set_CoresAwake}" VerticalAlignment="Center" />
                             <ui:ToggleSwitch x:Name="SwCoresAwake" DockPanel.Dock="Right" HorizontalAlignment="Right" Checked="OnCoresToggle" Unchecked="OnCoresToggle" />
                         </DockPanel>
                         <DockPanel Margin="0,0,0,10">
-                            <TextBlock Text="硬件加速 GPU 计划 (HAGS)" VerticalAlignment="Center" />
+                            <TextBlock Text="{DynamicResource Set_Hags}" VerticalAlignment="Center" />
                             <ui:ToggleSwitch x:Name="SwHags" DockPanel.Dock="Right" HorizontalAlignment="Right" Checked="OnHagsToggle" Unchecked="OnHagsToggle" />
                         </DockPanel>
                         <DockPanel>
-                            <TextBlock Text="Windows Hypervisor 虚拟化" VerticalAlignment="Center" />
+                            <TextBlock Text="{DynamicResource Set_Hypervisor}" VerticalAlignment="Center" />
                             <ui:ToggleSwitch x:Name="SwHypervisor" DockPanel.Dock="Right" HorizontalAlignment="Right" Checked="OnHypervisorToggle" Unchecked="OnHypervisorToggle" />
                         </DockPanel>
                     </StackPanel>
@@ -128,10 +176,10 @@
                 <Border Style="{StaticResource SetCardStyle}">
                     <StackPanel>
                         <DockPanel Margin="0,0,0,8">
-                            <TextBlock Text="本机机型与接口状态" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" />
-                            <ui:Button DockPanel.Dock="Right" HorizontalAlignment="Right" Content="配置目录" Padding="10,4" Click="OnOpenDataDirClick" />
+                            <TextBlock Text="{DynamicResource Set_DeviceTitle}" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" />
+                            <ui:Button DockPanel.Dock="Right" HorizontalAlignment="Right" Content="{DynamicResource Set_OpenDir}" Padding="10,4" Click="OnOpenDataDirClick" />
                         </DockPanel>
-                        <TextBlock x:Name="DeviceDetectText" FontSize="12" Foreground="#94A3B8" TextWrapping="Wrap" Text="读取中..." />
+                        <TextBlock x:Name="DeviceDetectText" FontSize="12" Foreground="#94A3B8" TextWrapping="Wrap" Text="{DynamicResource Kb_Reading}" />
                         <TextBlock x:Name="PathInfoText" Visibility="Collapsed" />
                     </StackPanel>
                 </Border>

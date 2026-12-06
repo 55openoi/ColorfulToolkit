@@ -15,12 +15,16 @@
     <RootNamespace>P16Toolkit</RootNamespace>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
-    <Version>1.0.0</Version>
+    <Version>1.1.0</Version>
     <Product>七彩虹工具箱 (P16 Toolkit)</Product>
     <Authors>P16Toolkit Contributors</Authors>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <Description>COLORFUL &amp; Clevo 全能硬件控制工具箱</Description>
   </PropertyGroup>
+
+  <ItemGroup>
+    <Using Include="P16Toolkit.Services" />
+  </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="WPF-UI" Version="4.3.0" />

@@ -5,7 +5,7 @@
       Foreground="#F1F5F9">
     <StackPanel Margin="22,12,22,26">
         <DockPanel Margin="0,0,0,12">
-            <TextBlock Text="风扇与曲线" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center" />
+            <TextBlock Text="{DynamicResource Fan_Title}" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center" />
             <TextBlock x:Name="SensorSummaryText"
                        DockPanel.Dock="Right"
                        HorizontalAlignment="Right"
@@ -16,18 +16,18 @@
         </DockPanel>
 
         <UniformGrid Columns="3" Margin="0,0,0,12">
-            <ui:Button x:Name="BtnFanAuto" Height="42" Margin="0,0,8,0" HorizontalAlignment="Stretch" Content="自动温控" Click="OnFanModeClick" Tag="0" />
-            <ui:Button x:Name="BtnFanMax" Height="42" Margin="4,0,4,0" HorizontalAlignment="Stretch" Content="全速强冷" Click="OnFanModeClick" Tag="1" />
-            <ui:Button x:Name="BtnFanCustom" Height="42" Margin="8,0,0,0" HorizontalAlignment="Stretch" Content="自定义曲线" Click="OnFanModeClick" Tag="6" />
+            <ui:Button x:Name="BtnFanAuto" Height="42" Margin="0,0,8,0" HorizontalAlignment="Stretch" Content="{DynamicResource Fan_Auto}" Click="OnFanModeClick" Tag="0" />
+            <ui:Button x:Name="BtnFanMax" Height="42" Margin="4,0,4,0" HorizontalAlignment="Stretch" Content="{DynamicResource Fan_Max}" Click="OnFanModeClick" Tag="1" />
+            <ui:Button x:Name="BtnFanCustom" Height="42" Margin="8,0,0,0" HorizontalAlignment="Stretch" Content="{DynamicResource Fan_Custom}" Click="OnFanModeClick" Tag="6" />
         </UniformGrid>
 
         <Border Padding="16" CornerRadius="8" Background="#14FFFFFF" BorderBrush="#1FFFFFFF" BorderThickness="1">
             <StackPanel>
                 <DockPanel Margin="0,0,0,12">
-                    <TextBlock Text="温控节点编辑（拖动点位调整）" FontSize="14.5" FontWeight="SemiBold" VerticalAlignment="Center" />
+                    <TextBlock Text="{DynamicResource Fan_NodeEditor}" FontSize="14.5" FontWeight="SemiBold" VerticalAlignment="Center" />
                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" HorizontalAlignment="Right">
-                        <ui:Button Content="恢复出厂" Margin="0,0,8,0" Click="OnResetCurveClick" />
-                        <ui:Button Content="保存并启用" Appearance="Primary" Click="OnApplyCurveClick" />
+                        <ui:Button Content="{DynamicResource Fan_RestoreFactory}" Margin="0,0,8,0" Click="OnResetCurveClick" />
+                        <ui:Button Content="{DynamicResource Fan_SaveEnable}" Appearance="Primary" Click="OnApplyCurveClick" />
                     </StackPanel>
                 </DockPanel>
 
@@ -38,7 +38,7 @@
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
                     <StackPanel Grid.Column="0">
-                        <TextBlock x:Name="CpuCurveHeader" Text="CPU 风扇" FontSize="12.5" FontWeight="SemiBold" Foreground="#93C5FD" Margin="0,0,0,6" />
+                        <TextBlock x:Name="CpuCurveHeader" Text="{DynamicResource Fan_Cpu}" FontSize="12.5" FontWeight="SemiBold" Foreground="#93C5FD" Margin="0,0,0,6" />
                         <Border CornerRadius="8" Background="#180F172A" BorderBrush="#1FFFFFFF" BorderThickness="1" Padding="8">
                             <Canvas x:Name="CpuCurveCanvas" Width="400" Height="240" Background="Transparent"
                                     MouseLeftButtonDown="OnCpuCanvasDown" MouseMove="OnCpuCanvasMove" MouseLeftButtonUp="OnCanvasUp" />
@@ -46,7 +46,7 @@
                     </StackPanel>
 
                     <StackPanel Grid.Column="2">
-                        <TextBlock x:Name="GpuCurveHeader" Text="GPU 风扇" FontSize="12.5" FontWeight="SemiBold" Foreground="#86EFAC" Margin="0,0,0,6" />
+                        <TextBlock x:Name="GpuCurveHeader" Text="{DynamicResource Fan_Gpu}" FontSize="12.5" FontWeight="SemiBold" Foreground="#86EFAC" Margin="0,0,0,6" />
                         <Border CornerRadius="8" Background="#180F172A" BorderBrush="#1FFFFFFF" BorderThickness="1" Padding="8">
                             <Canvas x:Name="GpuCurveCanvas" Width="400" Height="240" Background="Transparent"
                                     MouseLeftButtonDown="OnGpuCanvasDown" MouseMove="OnGpuCanvasMove" MouseLeftButtonUp="OnCanvasUp" />

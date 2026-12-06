@@ -81,6 +81,7 @@ public partial class App : Application
         {
             ApplicationThemeManager.Apply(ApplicationTheme.Dark);
             _ = ConfigService.Load();
+            L.Apply(ConfigService.Current.Language);
 
             // Start IPC immediately after mutex acquisition so rapid second clicks never wait on subsystem init.
             StartIpcServer();
@@ -265,6 +266,8 @@ public partial class App : Application
     }
 
     public void ReloadHotkeys() => _hotkeys?.ReloadHotkeys();
+    public void PauseHotkeys(bool paused) => _hotkeys?.PauseHotkeys(paused);
+    public HotkeyService? HotkeyServiceInstance => _hotkeys;
 
     public void ShowOrActivateMainWindow()
     {

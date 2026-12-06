@@ -97,7 +97,7 @@ public sealed class ToolkitRuntime : IDisposable
                     PowerMode.Entertainment => Color.FromRgb(167, 139, 250),
                     _ => Color.FromRgb(56, 189, 248)
                 };
-                Osd.Show(OsdCategory.PowerMode, "性能模式", InsydeDchuBridge.PowerModeName(mode).Replace("模式", ""), "\uE945", accent);
+                Osd.Show(OsdCategory.PowerMode, L.T("Rt_PerfModeTitle"), L.PowerModeName(mode), "\uE945", accent);
             }
             StateChanged?.Invoke();
         }
@@ -113,13 +113,13 @@ public sealed class ToolkitRuntime : IDisposable
             {
                 string label = mode switch
                 {
-                    InsydeDchuBridge.FanAuto => "自动温控",
-                    InsydeDchuBridge.FanMax => "全速强冷",
-                    InsydeDchuBridge.FanCustom => "自定义曲线",
-                    _ => "已更新"
+                    InsydeDchuBridge.FanAuto => L.T("Fan_Auto"),
+                    InsydeDchuBridge.FanMax => L.T("Fan_Max"),
+                    InsydeDchuBridge.FanCustom => L.T("Fan_Custom"),
+                    _ => L.T("Rt_FanUpdated")
                 };
                 double? pct = mode == InsydeDchuBridge.FanMax ? 1.0 : null;
-                Osd.Show(OsdCategory.FanMode, "风扇模式", label, "\uE9CA", null, pct);
+                Osd.Show(OsdCategory.FanMode, L.T("Rt_FanModeTitle"), label, "\uE9CA", null, pct);
             }
             StateChanged?.Invoke();
         }
@@ -131,7 +131,7 @@ public sealed class ToolkitRuntime : IDisposable
         bool ok = Nvml.SetPowerLimitWatts(watts, out msg);
         if (ok && showOsd)
         {
-            Osd.Show(OsdCategory.PowerLimit, "RTX 4060 封顶", $"{watts} W", "\uEC4A", Color.FromRgb(76, 194, 255), Math.Clamp(watts / 140.0, 0, 1));
+            Osd.Show(OsdCategory.PowerLimit, L.T("Rt_GpuPowerTitle"), $"{watts} W", "\uEC4A", Color.FromRgb(76, 194, 255), Math.Clamp(watts / 140.0, 0, 1));
             StateChanged?.Invoke();
         }
         return ok;
@@ -142,8 +142,8 @@ public sealed class ToolkitRuntime : IDisposable
         bool ok = Nvml.SetLockedClockMax(maxMhz, out msg);
         if (ok && showOsd)
         {
-            string val = maxMhz <= 0 ? "已解锁" : $"{maxMhz} MHz";
-            Osd.Show(OsdCategory.PowerLimit, "显卡锁频", val, "\uE945", Color.FromRgb(76, 194, 255), maxMhz <= 0 ? 1.0 : Math.Clamp(maxMhz / 2610.0, 0, 1));
+            string val = maxMhz <= 0 ? L.T("Rt_GpuClockUnlocked") : $"{maxMhz} MHz";
+            Osd.Show(OsdCategory.PowerLimit, L.T("Rt_GpuClockTitle"), val, "\uE945", Color.FromRgb(76, 194, 255), maxMhz <= 0 ? 1.0 : Math.Clamp(maxMhz / 2610.0, 0, 1));
             StateChanged?.Invoke();
         }
         return ok;
@@ -154,7 +154,7 @@ public sealed class ToolkitRuntime : IDisposable
         bool ok = PawnIo.SetPackagePowerLimits(pl1, pl2, tauSec, clamp: true, out msg);
         if (ok && showOsd)
         {
-            Osd.Show(OsdCategory.PowerLimit, "CPU 功耗墙", $"{pl1:F0}/{pl2:F0}W", "\uE950", Color.FromRgb(76, 194, 255), Math.Clamp(pl1 / 115.0, 0, 1));
+            Osd.Show(OsdCategory.PowerLimit, L.T("Rt_CpuPowerTitle"), $"{pl1:F0}/{pl2:F0}W", "\uE950", Color.FromRgb(76, 194, 255), Math.Clamp(pl1 / 115.0, 0, 1));
             StateChanged?.Invoke();
         }
         return ok;
@@ -167,20 +167,34 @@ public sealed class ToolkitRuntime : IDisposable
         {
             var rates = DisplayAndSystemBridge.GetSupportedRefreshRatesForCurrentResolution();
             double maxHz = rates.Count > 0 ? Math.Max(rates[^1], 60) : Math.Max(hz, 165);
-            Osd.Show(OsdCategory.RefreshRate, "屏幕刷新率", $"{hz} Hz", "\uE7F4", Color.FromRgb(76, 194, 255), Math.Clamp(hz / maxHz, 0, 1));
+            Osd.Show(OsdCategory.RefreshRate, L.T("Rt_RefreshTitle"), $"{hz} Hz", "\uE7F4", Color.FromRgb(76, 194, 255), Math.Clamp(hz / maxHz, 0, 1));
             StateChanged?.Invoke();
         }
         return ok;
     }
 
-    public string ApplyProfile(PowerCapProfile profile, bool showOsd = true)
+    public bool SetResolution(int width, int height, bool showOsd, out string msg)
+    {
+        bool ok = DisplayAndSystemBridge.SetResolution(width, height, out int resultingHz, out msg);
+        if (ok)
+        {
+            if (showOsd)
+            {
+                Osd.Show(OsdCategory.Resolution, L.T("Rt_ResolutionTitle"), $"{width} × {height} @ {resultingHz} Hz", "\uE7F4", Color.FromRgb(96, 165, 250));
+            }
+            StateChanged?.Invoke();
+        }
+        return ok;
+    }
+
+    public string ApplyProfile(PowerCapProfile profile, bool showOsd = true, OsdCategory category = OsdCategory.PowerLimit)
     {
         var summary = new System.Collections.Generic.List<string>();
 
         if (profile.ClevoMode is >= 0 and <= 3)
         {
             if (InsydeDchuBridge.SetPowerMode((PowerMode)profile.ClevoMode))
-                summary.Add(InsydeDchuBridge.PowerModeName((PowerMode)profile.ClevoMode));
+                summary.Add(L.PowerModeName((PowerMode)profile.ClevoMode));
         }
 
         if (profile.CpuPl1Watts.HasValue || profile.CpuPl2Watts.HasValue)
@@ -223,8 +237,8 @@ public sealed class ToolkitRuntime : IDisposable
             }
         }
 
-        string detail = summary.Count > 0 ? string.Join(" · ", summary) : "配置已应用";
-        if (showOsd) Osd.Show(OsdCategory.PowerLimit, profile.Name, detail);
+        string detail = summary.Count > 0 ? string.Join(" · ", summary) : L.T("Rt_ProfileDefaultDetail");
+        if (showOsd) Osd.Show(category, profile.Name, detail);
         StateChanged?.Invoke();
         return detail;
     }

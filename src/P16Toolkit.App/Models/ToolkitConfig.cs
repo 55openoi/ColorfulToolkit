@@ -12,6 +12,14 @@ public enum OsdCorner
     BottomRight
 }
 
+public enum AppLanguage
+{
+    Auto,
+    ZhCn,
+    EnUs,
+    JaJp
+}
+
 public sealed class PowerCapProfile
 {
     public string Name { get; set; } = "自定义";
@@ -61,14 +69,24 @@ public sealed class OsdSettings
     public double Opacity { get; set; } = 0.94;
     public bool ShowOnPowerMode { get; set; } = true;
     public bool ShowOnPowerLimit { get; set; } = true;
+    public bool ShowOnGpuControl { get; set; } = true;
     public bool ShowOnFanMode { get; set; } = true;
     public bool ShowOnRefreshRate { get; set; } = true;
+    public bool ShowOnResolution { get; set; } = true;
+    public bool ShowOnKeyboardLight { get; set; } = true;
+    public bool ShowOnChargeMode { get; set; } = true;
+    public bool ShowOnBlueLight { get; set; } = true;
+    public bool ShowOnCamera { get; set; } = true;
+    public bool ShowOnTouchpad { get; set; } = true;
     public bool ShowOnAcDc { get; set; } = true;
     public bool ShowOnCapsNumLock { get; set; } = true;
+    public bool ShowOnAutomation { get; set; } = true;
 }
 
 public sealed class ToolkitConfig
 {
+    public AppLanguage Language { get; set; } = AppLanguage.Auto;
+    public int DashboardRefreshMs { get; set; } = 1500;
     public bool MinimizeToTray { get; set; } = true;
     public bool CloseToTray { get; set; } = true;
     public bool StartMinimized { get; set; } = false;
@@ -128,12 +146,14 @@ public sealed class ToolkitConfig
 
     public OsdSettings Osd { get; set; } = new();
 
-    public List<HotkeyBinding> Hotkeys { get; set; } = new()
+    public List<HotkeyBinding> Hotkeys { get; set; } = CreateDefaultHotkeys();
+
+    public static List<HotkeyBinding> CreateDefaultHotkeys() => new()
     {
-        new() { ActionId = "CyclePowerMode", DisplayName = "循环切换性能模式（安静/省电/性能/娱乐）", Modifiers = 2 | 1, VirtualKey = 0x70, Enabled = true }, // Ctrl+Alt+F1
-        new() { ActionId = "ToggleRefreshRate", DisplayName = "切换屏幕刷新率（165Hz / 60Hz）", Modifiers = 2 | 1, VirtualKey = 0x71, Enabled = true },     // Ctrl+Alt+F2
-        new() { ActionId = "CycleGpuCap", DisplayName = "循环切换显卡功耗封顶（45W / 85W / 115W）", Modifiers = 2 | 1, VirtualKey = 0x72, Enabled = true }, // Ctrl+Alt+F3
-        new() { ActionId = "CycleCpuCap", DisplayName = "循环切换处理器功耗档（25W / 45W / 65W）", Modifiers = 2 | 1, VirtualKey = 0x73, Enabled = true }, // Ctrl+Alt+F4
-        new() { ActionId = "ToggleMaxFan", DisplayName = "切换风扇（自动 / 最大风速）", Modifiers = 2 | 1, VirtualKey = 0x74, Enabled = true }             // Ctrl+Alt+F5
+        new() { ActionId = "CyclePowerMode", DisplayName = "循环切换性能模式（安静/省电/性能/娱乐）", Modifiers = 2 | 1, VirtualKey = 0x70, Enabled = true },
+        new() { ActionId = "ToggleRefreshRate", DisplayName = "切换屏幕刷新率（165Hz / 60Hz）", Modifiers = 2 | 1, VirtualKey = 0x71, Enabled = true },
+        new() { ActionId = "CycleGpuCap", DisplayName = "循环切换显卡功耗封顶（45W / 85W / 115W）", Modifiers = 2 | 1, VirtualKey = 0x72, Enabled = true },
+        new() { ActionId = "CycleCpuCap", DisplayName = "循环切换处理器功耗档（25W / 45W / 65W）", Modifiers = 2 | 1, VirtualKey = 0x73, Enabled = true },
+        new() { ActionId = "ToggleMaxFan", DisplayName = "切换风扇（自动 / 最大风速）", Modifiers = 2 | 1, VirtualKey = 0x74, Enabled = true }
     };
 }

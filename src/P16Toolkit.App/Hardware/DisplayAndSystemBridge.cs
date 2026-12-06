@@ -48,6 +48,8 @@ public static class DisplayAndSystemBridge
     private static extern int ChangeDisplaySettingsEx(string? dev, ref DEVMODE dm, IntPtr hwnd, uint flags, IntPtr lParam);
 
     private const int ENUM_CURRENT_SETTINGS = -1;
+    private const int DM_PELSWIDTH = 0x80000;
+    private const int DM_PELSHEIGHT = 0x100000;
     private const int DM_DISPLAYFREQUENCY = 0x400000;
     private const uint CDS_UPDATEREGISTRY = 0x01;
 
@@ -93,12 +95,12 @@ public static class DisplayAndSystemBridge
         var dm = new DEVMODE { dmSize = (short)Marshal.SizeOf<DEVMODE>() };
         if (!EnumDisplaySettings(null, ENUM_CURRENT_SETTINGS, ref dm))
         {
-            message = "无法读取当前显示模式";
+            message = L.T("Disp_EnumFail");
             return false;
         }
         if (dm.dmDisplayFrequency == hz)
         {
-            message = $"当前已处于 {hz} Hz";
+            message = L.F("Disp_HzAlready", hz);
             return true;
         }
 
@@ -107,10 +109,110 @@ public static class DisplayAndSystemBridge
         int rc = ChangeDisplaySettingsEx(null, ref dm, IntPtr.Zero, CDS_UPDATEREGISTRY, IntPtr.Zero);
         if (rc == 0)
         {
-            message = $"屏幕刷新率已切换为 {dm.dmPelsWidth}x{dm.dmPelsHeight} @ {hz} Hz";
+            message = L.F("Disp_HzSuccess", dm.dmPelsWidth, dm.dmPelsHeight, hz);
             return true;
         }
-        message = $"切换刷新率失败 (code={rc})";
+        message = L.F("Disp_HzFail", rc);
+        return false;
+    }
+
+    public static List<(int Width, int Height)> GetSupportedResolutions()
+    {
+        var seen = new HashSet<(int Width, int Height)>();
+        var list = new List<(int Width, int Height)>();
+        var dm = new DEVMODE { dmSize = (short)Marshal.SizeOf<DEVMODE>() };
+        int i = 0;
+        while (EnumDisplaySettings(null, i++, ref dm))
+        {
+            if (dm.dmBitsPerPel == 32 && dm.dmPelsWidth >= 800 && dm.dmPelsHeight >= 600)
+            {
+                var item = (dm.dmPelsWidth, dm.dmPelsHeight);
+                if (seen.Add(item))
+                {
+                    list.Add(item);
+                }
+            }
+        }
+
+        var cur = GetCurrentDisplayMode();
+        if (cur.Width > 0 && cur.Height > 0 && seen.Add((cur.Width, cur.Height)))
+        {
+            list.Add((cur.Width, cur.Height));
+        }
+
+        return list.OrderByDescending(x => x.Width * x.Height).ThenByDescending(x => x.Width).ToList();
+    }
+
+    public static bool SetResolution(int width, int height, out int resultingHz, out string message)
+    {
+        resultingHz = 60;
+        var current = new DEVMODE { dmSize = (short)Marshal.SizeOf<DEVMODE>() };
+        if (!EnumDisplaySettings(null, ENUM_CURRENT_SETTINGS, ref current))
+        {
+            message = L.T("Disp_EnumFail");
+            return false;
+        }
+
+        int currentHz = current.dmDisplayFrequency;
+        if (current.dmPelsWidth == width && current.dmPelsHeight == height)
+        {
+            resultingHz = currentHz;
+            message = L.F("Disp_ResAlready", width, height);
+            return true;
+        }
+
+        var rates = new List<int>();
+        var probe = new DEVMODE { dmSize = (short)Marshal.SizeOf<DEVMODE>() };
+        int i = 0;
+        DEVMODE? bestMode = null;
+        while (EnumDisplaySettings(null, i++, ref probe))
+        {
+            if (probe.dmBitsPerPel == 32 && probe.dmPelsWidth == width && probe.dmPelsHeight == height)
+            {
+                rates.Add(probe.dmDisplayFrequency);
+                if (probe.dmDisplayFrequency == currentHz)
+                {
+                    bestMode = probe;
+                }
+            }
+        }
+
+        if (!bestMode.HasValue && rates.Count > 0)
+        {
+            int targetHz = rates.Max();
+            probe = new DEVMODE { dmSize = (short)Marshal.SizeOf<DEVMODE>() };
+            i = 0;
+            while (EnumDisplaySettings(null, i++, ref probe))
+            {
+                if (probe.dmBitsPerPel == 32 && probe.dmPelsWidth == width && probe.dmPelsHeight == height && probe.dmDisplayFrequency == targetHz)
+                {
+                    bestMode = probe;
+                    break;
+                }
+            }
+        }
+
+        DEVMODE dm = bestMode ?? current;
+        dm.dmSize = (short)Marshal.SizeOf<DEVMODE>();
+        dm.dmPelsWidth = width;
+        dm.dmPelsHeight = height;
+        dm.dmFields = DM_PELSWIDTH | DM_PELSHEIGHT | DM_DISPLAYFREQUENCY;
+        resultingHz = dm.dmDisplayFrequency;
+
+        int rc = ChangeDisplaySettingsEx(null, ref dm, IntPtr.Zero, CDS_UPDATEREGISTRY, IntPtr.Zero);
+        if (rc == 0)
+        {
+            message = L.F("Disp_ResSuccess", width, height, resultingHz);
+            return true;
+        }
+
+        if (rc == 1)
+        {
+            message = L.F("Disp_ResRestart", width, height);
+            return true;
+        }
+
+        message = L.F("Disp_ResFail", width, height, rc);
         return false;
     }
 
@@ -473,13 +575,13 @@ public static class DisplayAndSystemBridge
         bool actual = GetTouchpadEnabled() ?? enabled;
         if (actual == enabled)
         {
-            message = enabled ? "已开启触控板" : "已停用触控板";
+            message = enabled ? L.T("Disp_TpOn") : L.T("Disp_TpOff");
             return true;
         }
 
         message = enabled
-            ? "Windows 精确触控板开关仍处于关闭状态，请按键盘 Fn+F1 或在系统「设置 -> 触控板」中开启"
-            : "未能停用触控板，请确认以管理员身份运行或检查设备权限";
+            ? L.T("Disp_TpEnableFail")
+            : L.T("Disp_TpDisableFail");
         return false;
     }
 }

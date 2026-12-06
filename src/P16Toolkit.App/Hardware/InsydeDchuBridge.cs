@@ -313,23 +313,23 @@ public static class InsydeDchuBridge
         if (mode == PowerMode.Performance && CpuBoostSupported && GetCpuBoost()) data |= 0x80;
         if (!SetWmi(121, 25, data))
         {
-            if (string.IsNullOrEmpty(LastError)) LastError = "DCHU 硬件接口不可用";
+            if (string.IsNullOrEmpty(LastError)) LastError = L.T("Insyde_NoDchu");
             return false;
         }
         WriteApp(1, 1, (byte)mode);
         Thread.Sleep(100);
         if (GetPowerMode() == mode) return true;
-        LastError = "BIOS 未确认模式切换";
+        LastError = L.T("Insyde_NoConfirm");
         return false;
     }
 
     public static string PowerModeName(PowerMode m) => m switch
     {
-        PowerMode.Quiet => "安静模式",
-        PowerMode.PowerSaving => "省电模式",
-        PowerMode.Performance => "性能模式",
-        PowerMode.Entertainment => "娱乐模式",
-        _ => "未知模式"
+        PowerMode.Quiet => L.T("Mode_Quiet"),
+        PowerMode.PowerSaving => L.T("Mode_PowerSaving"),
+        PowerMode.Performance => L.T("Mode_Performance"),
+        PowerMode.Entertainment => L.T("Mode_Entertainment"),
+        _ => L.T("Dev_Unrecognized")
     };
 
     public static SensorInfo GetSensors()
