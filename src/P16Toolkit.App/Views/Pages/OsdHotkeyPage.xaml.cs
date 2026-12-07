@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Linq;
+using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Threading.Tasks;
 using System.Windows;
@@ -19,8 +20,10 @@ namespace P16Toolkit.Views.Pages;
 
 public partial class OsdHotkeyPage : Page
 {
+    private const string GitHubRepoUrl = "https://github.com/55openoi/ColorfulToolkit";
     private bool _loading;
     private string? _recordingActionId;
+    private Window? _recordingWindow;
     private List<HotkeyVm> _hotkeyVms = new();
 
     private sealed class HotkeyVm : INotifyPropertyChanged
@@ -59,7 +62,7 @@ public partial class OsdHotkeyPage : Page
 
         public string ButtonText => IsRecording
             ? L.T("Set_Recording")
-            : HotkeyService.FormatBinding(Source.Modifiers, Source.VirtualKey);
+            : HotkeyService.FormatBinding(Source);
 
         public void RefreshTexts()
         {
@@ -163,6 +166,20 @@ public partial class OsdHotkeyPage : Page
             pawnOk ? L.T("Set_PawnOk") : L.T("Set_PawnNone"),
             nvOk ? L.T("Set_NvmlOk") : L.T("Set_NvmlIdle"));
         PathInfoText.Text = L.F("Set_PathLineFmt", ConfigService.DataDir);
+        AboutVersionText.Text = L.F("Set_AboutVersionFmt", GetAppVersionText());
+        AboutRepoPrefixRun.Text = L.T("Set_RepoPrefix");
+    }
+
+    private static string GetAppVersionText()
+    {
+        var asm = Assembly.GetExecutingAssembly();
+        var infoVer = asm.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion;
+        if (!string.IsNullOrWhiteSpace(infoVer))
+        {
+            int plus = infoVer.IndexOf('+');
+            return plus > 0 ? infoVer[..plus] : infoVer;
+        }
+        return asm.GetName().Version?.ToString(3) ?? "1.1.1";
     }
 
     private void SaveOsdFromUi()
@@ -251,6 +268,9 @@ public partial class OsdHotkeyPage : Page
         _recordingActionId = actionId;
         foreach (var vm in _hotkeyVms) vm.IsRecording = vm.Source.ActionId == actionId;
         (Application.Current as App)?.PauseHotkeys(true);
+        HotkeyService.HardwareFnEscPressed += OnHardwareFnEscPressed;
+        _recordingWindow = Window.GetWindow(this);
+        if (_recordingWindow != null) _recordingWindow.PreviewKeyDown += OnWindowPreviewKeyDown;
         Focusable = true;
         Focus();
         Keyboard.Focus(this);
@@ -263,6 +283,7 @@ public partial class OsdHotkeyPage : Page
         var vm = _hotkeyVms.FirstOrDefault(x => x.Source.ActionId == actionId);
         if (vm == null) return;
 
+        vm.Source.UseFnEsc = false;
         vm.Source.Modifiers = 0;
         vm.Source.VirtualKey = 0;
         vm.Enabled = false;
@@ -290,9 +311,13 @@ public partial class OsdHotkeyPage : Page
         (Application.Current as App)?.ReloadHotkeys();
     }
 
-    private void OnPagePreviewKeyDown(object sender, KeyEventArgs e)
+    private void OnWindowPreviewKeyDown(object sender, KeyEventArgs e) => HandleRecordingKeyDown(e);
+
+    private void OnPagePreviewKeyDown(object sender, KeyEventArgs e) => HandleRecordingKeyDown(e);
+
+    private void HandleRecordingKeyDown(KeyEventArgs e)
     {
-        if (_recordingActionId == null) return;
+        if (_recordingActionId == null || e.Handled) return;
         e.Handled = true;
 
         Key key = e.Key == Key.System ? e.SystemKey : e.Key;
@@ -324,6 +349,7 @@ public partial class OsdHotkeyPage : Page
 
         if (mods == 0 && (key == Key.Back || key == Key.Delete))
         {
+            targetVm.Source.UseFnEsc = false;
             targetVm.Source.Modifiers = 0;
             targetVm.Source.VirtualKey = 0;
             targetVm.Enabled = false;
@@ -346,6 +372,7 @@ public partial class OsdHotkeyPage : Page
 
         var conflict = _hotkeyVms.FirstOrDefault(x =>
             x.Source.ActionId != _recordingActionId &&
+            !x.Source.UseFnEsc &&
             x.Source.VirtualKey == vk &&
             x.Source.Modifiers == mods);
         if (conflict != null)
@@ -354,10 +381,45 @@ public partial class OsdHotkeyPage : Page
             return;
         }
 
+        targetVm.Source.UseFnEsc = false;
         targetVm.Source.Modifiers = mods;
         targetVm.Source.VirtualKey = vk;
         targetVm.Enabled = true;
 
+        FinishRecordingAndSave(targetVm);
+    }
+
+    private void OnHardwareFnEscPressed()
+    {
+        Dispatcher.BeginInvoke(() =>
+        {
+            if (_recordingActionId == null) return;
+            var targetVm = _hotkeyVms.FirstOrDefault(x => x.Source.ActionId == _recordingActionId);
+            if (targetVm == null)
+            {
+                CancelRecording();
+                return;
+            }
+
+            var conflict = _hotkeyVms.FirstOrDefault(x => x.Source.ActionId != _recordingActionId && x.Source.UseFnEsc);
+            if (conflict != null)
+            {
+                MainWindow.CurrentWindow?.Notify(L.T("Set_NotifyHotkeyTitle"), L.F("Set_HotkeyConflict", conflict.DisplayName), ControlAppearance.Caution);
+                return;
+            }
+
+            targetVm.Source.UseFnEsc = true;
+            targetVm.Source.Modifiers = 0;
+            targetVm.Source.VirtualKey = 0;
+            targetVm.Enabled = true;
+
+            FinishRecordingAndSave(targetVm);
+        });
+    }
+
+    private void FinishRecordingAndSave(HotkeyVm targetVm)
+    {
+        DetachRecordingHooks();
         _recordingActionId = null;
         foreach (var vm in _hotkeyVms) vm.IsRecording = false;
         targetVm.RefreshTexts();
@@ -369,7 +431,9 @@ public partial class OsdHotkeyPage : Page
         int failed = app?.HotkeyServiceInstance?.LastFailedCount ?? 0;
         if (failed > 0)
         {
-            MainWindow.CurrentWindow?.Notify(L.T("Set_NotifyHotkeyTitle"), L.F("Set_HotkeyConflictWarnFmt", HotkeyService.FormatBinding(mods, vk)), ControlAppearance.Caution);
+            MainWindow.CurrentWindow?.Notify(L.T("Set_NotifyHotkeyTitle"),
+                L.F("Set_HotkeyConflictWarnFmt", HotkeyService.FormatBinding(targetVm.Source)),
+                ControlAppearance.Caution);
         }
         else
         {
@@ -380,9 +444,20 @@ public partial class OsdHotkeyPage : Page
     private void CancelRecording()
     {
         if (_recordingActionId == null) return;
+        DetachRecordingHooks();
         _recordingActionId = null;
         foreach (var vm in _hotkeyVms) vm.IsRecording = false;
         (Application.Current as App)?.PauseHotkeys(false);
+    }
+
+    private void DetachRecordingHooks()
+    {
+        HotkeyService.HardwareFnEscPressed -= OnHardwareFnEscPressed;
+        if (_recordingWindow != null)
+        {
+            _recordingWindow.PreviewKeyDown -= OnWindowPreviewKeyDown;
+            _recordingWindow = null;
+        }
     }
 
     private void OnSaveHotkeysClick(object sender, RoutedEventArgs e)
@@ -462,6 +537,18 @@ public partial class OsdHotkeyPage : Page
         catch (Exception ex)
         {
             MainWindow.CurrentWindow?.Notify(L.T("App_MsgTitle"), L.F("Set_DirFail", ex.Message), ControlAppearance.Danger);
+        }
+    }
+
+    private void OnOpenGitHubClick(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            Process.Start(new ProcessStartInfo(GitHubRepoUrl) { UseShellExecute = true });
+        }
+        catch (Exception ex)
+        {
+            MainWindow.CurrentWindow?.Notify(L.T("App_MsgTitle"), ex.Message, ControlAppearance.Danger);
         }
     }
 }

@@ -152,6 +152,35 @@ public static class DgpuPowerManager
         return snap;
     }
 
+    /// <summary>
+    /// Fast zero-WMI check confirming NVIDIA dGPU node exists, is started, and is NOT in D3 sleep.
+    /// Called immediately before NVML API calls to minimize D0->D3 transition races.
+    /// </summary>
+    public static bool IsDgpuReadyForNvml()
+    {
+        if (string.IsNullOrEmpty(_cachedNvidiaId)) DiscoverDisplayIds();
+        if (string.IsNullOrEmpty(_cachedNvidiaId) || CM_Locate_DevNode(out uint nvNode, _cachedNvidiaId, 0) != 0)
+            return false;
+
+        if (CM_Get_DevNode_Status(out uint nvSt, out uint nvProb, nvNode, 0) == 0)
+        {
+            if (nvProb == CmProbDisabled || (nvSt & DnStarted) == 0)
+                return false;
+        }
+
+        var key = DevPkeyDevicePowerData;
+        uint sz = 64;
+        var buf = new byte[sz];
+        if (CM_Get_DevNode_Property(nvNode, ref key, out _, buf, ref sz, 0) == 0 && sz >= 8)
+        {
+            int curPowerState = BitConverter.ToInt32(buf, 4);
+            if (curPowerState == 4)
+                return false;
+        }
+
+        return true;
+    }
+
     public static bool ForceSleepCycle(GpuMode muxMode, NvidiaNvmlBridge nvml, out string message)
     {
         var st = GetStatus(muxMode);

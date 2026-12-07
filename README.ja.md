@@ -1,4 +1,4 @@
-# Colorful ツールボックス（ColorfulToolkit / P16 Toolkit）
+# ColorfulToolkit
 
 [简体中文](README.md) | [English](README.en.md) | [日本語](README.ja.md)
 
@@ -33,7 +33,7 @@
 * **カスタムグローバルホットキー & 項目別 OSD フィルタ**
   * フルスクリーンゲームを邪魔しない非アクティブ・クリック透過の Win11 風 OSD オーバーレイ（`WS_EX_TRANSPARENT | WS_EX_NOACTIVATE`）。
   * **項目別 OSD 設定**：14種類の操作ごとに OSD 表示の ON / OFF を個別に選択可能（全選択 / 全解除ボタン付き）。
-  * **ホットキー録音機能**：設定画面のショートカットボタンをクリックして任意の修飾キー（Ctrl / Alt / Shift / Win）＋キーを録音可能。重複検出、クリア（`×` / `Backspace`）、`Esc` キャンセル、既定値リセットに対応。
+  * **ホットキー録音 & `Fn + Esc` クイック表示**：既定で **`Fn + Esc`** により `ColorfulToolkit` を素早く前面表示でき、他のホットキーと同様に任意キーへ変更可能です。設定画面のボタンをクリックして修飾キー（Ctrl / Alt / Shift / Win）＋キーや `Fn + Esc` を録音でき、重複検出・クリア（`×` / `Backspace`）・`Esc` キャンセル・既定値リセット、さらに設定画面でのバージョン・GitHub 情報表示に対応。
 * **自動連携 & CLI**
   * AC / バッテリー切替時の自動プロファイル適用、ゲーム/アプリ起動中の自動適用＆終了時復元。
   * CLI オプション：`--tray`、`--mode quiet|powersaving|performance|entertainment`、`--gpu-pl <W>`、`--cpu-pl <PL1> <PL2>`、`--refresh <Hz>`。

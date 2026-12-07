@@ -330,7 +330,7 @@ public partial class DashboardPage : Page
         if (res == MessageBoxResult.Primary)
         {
             ConfigService.Save();
-            Process.Start(new ProcessStartInfo("shutdown.exe", "/r /t 2 /c \"P16 Toolkit\"")
+            Process.Start(new ProcessStartInfo("shutdown.exe", "/r /t 2 /c \"ColorfulToolkit\"")
             {
                 UseShellExecute = false,
                 CreateNoWindow = true

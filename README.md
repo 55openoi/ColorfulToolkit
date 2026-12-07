@@ -1,4 +1,4 @@
-# 七彩虹工具箱（ColorfulToolkit）
+# ColorfulToolkit
 
 [简体中文](README.md) | [English](README.en.md) | [日本語](README.ja.md)
 
@@ -33,7 +33,7 @@
 * **自定义全局热键 & 按项控制独立屏幕 OSD**
   * 仿 Win11 音量条风格的无焦点鼠标穿透悬浮窗（`WS_EX_TRANSPARENT | WS_EX_NOACTIVATE`），支持高 DPI，不打断或最小化全屏游戏。
   * **自定义按钮 OSD 触发项**：支持独立开关全部 14 类操作提示（性能模式、功耗/锁频、显卡限帧/开关、风扇模式、刷新率、分辨率、键盘背光、充电模式、护眼蓝光、摄像头、触控板、电源插拔、大小写/数字锁、自动化联动），支持全选/全不选。
-  * **全局快捷键点击录制**：在设置页点击右侧按键即可录制自定义组合键（Ctrl / Alt / Shift / Win + 按键），支持冲突检查、单独清除与恢复默认（默认 `Ctrl + Alt + F1 ~ F5`）。
+  * **全局快捷键点击录制（含 `Fn + Esc` 快速呼出）**：默认支持按下原厂控制中心键 **`Fn + Esc`** 快速呼出 ColorfulToolkit 主窗口，也可在设置页点击任意快捷键按钮录制自定义组合键（Ctrl / Alt / Shift / Win + 按键，支持直接录制 `Fn + Esc`），并支持冲突检查、单独清除与恢复默认（默认 `Fn + Esc` + `Ctrl + Alt + F1 ~ F5`）。
 * **自动化联动 & CLI**
   * 插电 / 离电自动切换完整硬件与功耗方案；游戏/软件进程触发与退出自动还原。
   * 命令行参数：`--tray`、`--mode quiet|powersaving|performance|entertainment`、`--gpu-pl <W>`、`--cpu-pl <PL1> <PL2>`、`--refresh <Hz>`。
@@ -76,8 +76,8 @@
 
 ### 6. 设置与 OSD
 * **独立屏幕 OSD 与自定义触发项**：取代原厂 `Fn hotkeys and OSD`。总开关开启后，可通过“自定义按钮 OSD 弹出项”单独决定哪些操作弹出悬浮提示。
-* **全局快捷键录制**：点击热键按钮后直接按下想要的新组合键（需包含 Ctrl / Alt / Shift / Win 中的至少一个修饰键）；按 `Esc` 取消录制，按 `Backspace` / `Delete` 或点击 `×` 清空热键，点击“恢复默认”可重置回 `Ctrl + Alt + F1 ~ F5`。
-* **界面语言切换**：支持简体中文、English、日本語（后两者由 AI 辅助翻译生成），立即生效并同步更新系统托盘菜单。
+* **全局快捷键录制与 `Fn + Esc` 快速呼出**：支持通过 `Fn + Esc` 快速唤出主窗口（也可改绑为任意修饰键组合）；点击热键按钮后直接按下想要的新组合键（需包含 Ctrl / Alt / Shift / Win 中的至少一个修饰键，或按下 `Fn + Esc`）；按 `Esc` 取消录制，按 `Backspace` / `Delete` 或点击 `×` 清空热键，点击“恢复默认”可重置回 `Fn + Esc` 及 `Ctrl + Alt + F1 ~ F5`。
+* **界面语言切换与版本信息**：支持简体中文、English、日本語（后两者由 AI 辅助翻译生成），立即生效并同步更新系统托盘菜单；页面右下角展示当前版本号与 GitHub 项目链接。
 * **系统调度高级开关（HAGS / Hypervisor）**：更改“硬件加速 GPU 计划 (HAGS)”或“Hypervisor 启动类型”会写入系统图形注册表或 BCD 启动配置，**重启电脑后方可生效**。
 * **程序运行环境注意事项**：
   1. **禁止与原厂 Control Center 并存运行**：请务必卸载或彻底关闭原厂 Control Center 3.0 与 `Fn hotkeys and OSD` 前台进程，防止两个工具同时竞争读写 EC 导致风速跳变或模式错乱。
@@ -105,7 +105,7 @@
 ## 📂 目录结构
 
 ```text
-P16Toolkit/
+ColorfulToolkit/
 ├── P16Toolkit.sln
 ├── build.ps1
 ├── README.md / README.en.md / README.ja.md

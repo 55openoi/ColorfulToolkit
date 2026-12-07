@@ -11,15 +11,15 @@
     <Platforms>x64</Platforms>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <NoWarn>$(NoWarn);WFO0003</NoWarn>
-    <AssemblyName>P16Toolkit</AssemblyName>
+    <AssemblyName>ColorfulToolkit</AssemblyName>
     <RootNamespace>P16Toolkit</RootNamespace>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
-    <Version>1.1.0</Version>
-    <Product>七彩虹工具箱 (P16 Toolkit)</Product>
-    <Authors>P16Toolkit Contributors</Authors>
+    <Version>1.1.1</Version>
+    <Product>ColorfulToolkit</Product>
+    <Authors>ColorfulToolkit Contributors</Authors>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
-    <Description>COLORFUL &amp; Clevo 全能硬件控制工具箱</Description>
+    <Description>ColorfulToolkit — COLORFUL &amp; Clevo 全能硬件控制工具箱</Description>
   </PropertyGroup>
 
   <ItemGroup>

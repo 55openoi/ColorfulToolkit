@@ -51,7 +51,7 @@ public sealed class ToolkitRuntime : IDisposable
             nv = new NvidiaTelemetry
             {
                 Available = false,
-                Name = "NVIDIA GeForce RTX 4060 Laptop GPU",
+                Name = L.T("Nvml_NoGpu"),
                 StatusText = dgpu.StatusLabel
             };
         }

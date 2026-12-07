@@ -1,4 +1,4 @@
-# ColorfulToolkit (P16 Toolkit)
+# ColorfulToolkit
 
 [简体中文](README.md) | [English](README.en.md) | [日本語](README.ja.md)
 
@@ -33,7 +33,7 @@ A lightweight, native-DPI, open-source laptop control utility inspired by [Lenov
 * **Custom Global Hotkeys & Per-Control OSD Filters**
   * Click-through, non-activating Win11-style overlay (`WS_EX_TRANSPARENT | WS_EX_NOACTIVATE`) that never interrupts fullscreen games.
   * **Per-button OSD toggles**: individually enable/disable OSD popups for 14 categories (Performance Mode, Power/Clock Limit, GPU Controls, Fan Mode, Refresh Rate, Resolution, Keyboard Backlight, Charge Mode, Blue Light, Camera, Touchpad, AC/DC, Lock Keys, Automation), plus Select All / None.
-  * **Interactive Hotkey Recorder**: click any shortcut button in Settings to record custom modifier combinations (Ctrl / Alt / Shift / Win + key) with conflict checks, clear (`×` / `Backspace`), `Esc` cancel, and one-click Reset Defaults.
+  * **Interactive Hotkey Recorder & `Fn + Esc` Quick Show**: Press `Fn + Esc` by default to wake/show the `ColorfulToolkit` window (customizable like any other hotkey). Click any shortcut button in Settings to record custom modifier combinations (Ctrl / Alt / Shift / Win + key, or `Fn + Esc`) with conflict checks, clear (`×` / `Backspace`), `Esc` cancel, and one-click Reset Defaults; Settings also shows the current version and GitHub link.
 * **Automation & CLI**
   * AC/DC power rules and per-game process automation with automatic restore on exit.
   * CLI flags: `--tray`, `--mode quiet|powersaving|performance|entertainment`, `--gpu-pl <W>`, `--cpu-pl <PL1> <PL2>`, `--refresh <Hz>`.

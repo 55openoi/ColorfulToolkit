@@ -56,6 +56,7 @@ public sealed class HotkeyBinding
 {
     public string ActionId { get; set; } = "";
     public string DisplayName { get; set; } = "";
+    public bool UseFnEsc { get; set; }
     public uint Modifiers { get; set; } // MOD_ALT=1, MOD_CONTROL=2, MOD_SHIFT=4, MOD_WIN=8
     public uint VirtualKey { get; set; } // VK_F1 = 0x70, etc.
     public bool Enabled { get; set; } = true;
@@ -150,6 +151,7 @@ public sealed class ToolkitConfig
 
     public static List<HotkeyBinding> CreateDefaultHotkeys() => new()
     {
+        new() { ActionId = "ShowMainWindow", DisplayName = "快速呼出 ColorfulToolkit", UseFnEsc = true, Modifiers = 0, VirtualKey = 0, Enabled = true },
         new() { ActionId = "CyclePowerMode", DisplayName = "循环切换性能模式（安静/省电/性能/娱乐）", Modifiers = 2 | 1, VirtualKey = 0x70, Enabled = true },
         new() { ActionId = "ToggleRefreshRate", DisplayName = "切换屏幕刷新率（165Hz / 60Hz）", Modifiers = 2 | 1, VirtualKey = 0x71, Enabled = true },
         new() { ActionId = "CycleGpuCap", DisplayName = "循环切换显卡功耗封顶（45W / 85W / 115W）", Modifiers = 2 | 1, VirtualKey = 0x72, Enabled = true },

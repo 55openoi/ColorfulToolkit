@@ -1,7 +1,7 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:sys="clr-namespace:System;assembly=mscorlib">
-    <sys:String x:Key="App_WindowTitle">Colorful ツールキット · P16 Toolkit</sys:String>
+    <sys:String x:Key="App_WindowTitle">ColorfulToolkit</sys:String>
     <sys:String x:Key="Nav_Home">ホーム</sys:String>
     <sys:String x:Key="Nav_HomeTip">ダッシュボード概要</sys:String>
     <sys:String x:Key="Nav_Power">電力</sys:String>
@@ -231,4 +231,9 @@
     <sys:String x:Key="Set_Hypervisor">Windows Hypervisor 仮想化</sys:String>
     <sys:String x:Key="Set_DeviceTitle">機種とインターフェース状態</sys:String>
     <sys:String x:Key="Set_OpenDir">設定フォルダ</sys:String>
+    <sys:String x:Key="Set_HotkeyTip">クリックしてカスタムキー（または Fn + Esc）を録音。Esc でキャンセル、Delete で解除。</sys:String>
+    <sys:String x:Key="Set_AboutTitle">バージョン・プロジェクト情報</sys:String>
+    <sys:String x:Key="Set_OpenGitHub">GitHub ↗</sys:String>
+    <sys:String x:Key="Set_RepoPrefix">GitHub リポジトリ：</sys:String>
+    <sys:String x:Key="Set_AboutNote">コードと翻訳は AI 支援により生成。実機検証は COLORFUL P16 23 のみのため他機種は自己責任でテストしてください（MIT）。</sys:String>
 </ResourceDictionary>

@@ -26,8 +26,8 @@ if (-not (Test-Path $pawnTarget)) {
     if (Test-Path $pawnSrc) { Copy-Item $pawnSrc $pawnTarget -Force }
 }
 
-Write-Host '=== Building P16Toolkit (Release / win-x64) ===' -ForegroundColor Cyan
+Write-Host '=== Building ColorfulToolkit (Release / win-x64) ===' -ForegroundColor Cyan
 dotnet publish $proj -c Release -r win-x64 --no-self-contained -o $dist
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-Write-Host "`nBuild output ready at: $dist\P16Toolkit.exe" -ForegroundColor Green
+Write-Host "`nBuild output ready at: $dist\ColorfulToolkit.exe" -ForegroundColor Green

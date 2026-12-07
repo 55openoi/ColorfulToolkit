@@ -122,7 +122,7 @@ public sealed class TrayService : IDisposable
     {
         try
         {
-            var res = System.Windows.Application.GetResourceStream(new Uri("pack://application:,,,/P16Toolkit;component/Assets/app.ico"));
+            var res = System.Windows.Application.GetResourceStream(new Uri("pack://application:,,,/ColorfulToolkit;component/Assets/app.ico"));
             if (res != null)
             {
                 using var stream = res.Stream;

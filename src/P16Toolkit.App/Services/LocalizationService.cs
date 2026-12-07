@@ -11,9 +11,9 @@ namespace P16Toolkit.Services;
 /// </summary>
 public static class L
 {
-    private static readonly Uri ZhUri = new("pack://application:,,,/P16Toolkit;component/Resources/Strings.zh-CN.xaml", UriKind.Absolute);
-    private static readonly Uri EnUri = new("pack://application:,,,/P16Toolkit;component/Resources/Strings.en-US.xaml", UriKind.Absolute);
-    private static readonly Uri JaUri = new("pack://application:,,,/P16Toolkit;component/Resources/Strings.ja-JP.xaml", UriKind.Absolute);
+    private static readonly Uri ZhUri = new("pack://application:,,,/ColorfulToolkit;component/Resources/Strings.zh-CN.xaml", UriKind.Absolute);
+    private static readonly Uri EnUri = new("pack://application:,,,/ColorfulToolkit;component/Resources/Strings.en-US.xaml", UriKind.Absolute);
+    private static readonly Uri JaUri = new("pack://application:,,,/ColorfulToolkit;component/Resources/Strings.ja-JP.xaml", UriKind.Absolute);
 
     public static AppLanguage CurrentLanguage { get; private set; } = AppLanguage.ZhCn;
 
@@ -138,6 +138,7 @@ public static class L
 
     public static string HotkeyName(string actionId) => actionId switch
     {
+        "ShowMainWindow" => T("Hk_Name_ShowMain"),
         "CyclePowerMode" => T("Hk_Name_Power"),
         "ToggleRefreshRate" => T("Hk_Name_Refresh"),
         "CycleGpuCap" => T("Hk_Name_GpuCap"),
@@ -148,7 +149,7 @@ public static class L
 
     private static readonly Dictionary<string, string> ZhStrings = new(StringComparer.Ordinal)
     {
-        ["App_MsgTitle"] = "七彩虹工具箱",
+        ["App_MsgTitle"] = "ColorfulToolkit",
         ["Mode_Quiet"] = "安静模式",
         ["Mode_PowerSaving"] = "省电模式",
         ["Mode_Performance"] = "性能模式",
@@ -157,13 +158,14 @@ public static class L
         ["Fan_Max"] = "全速强冷",
         ["Fan_Custom"] = "自定义曲线",
 
-        ["Tray_Tooltip"] = "七彩虹工具箱 · P16 Toolkit",
+        ["Tray_Tooltip"] = "ColorfulToolkit",
         ["Tray_Open"] = "打开主界面",
         ["Tray_PerfMode"] = "性能模式",
         ["Tray_FanMode"] = "风扇策略",
         ["Tray_RefreshRate"] = "屏幕刷新率",
         ["Tray_Exit"] = "完全退出",
 
+        ["Hk_Name_ShowMain"] = "快速呼出 ColorfulToolkit",
         ["Hk_Name_Power"] = "循环切换性能模式（安静/省电/性能/娱乐）",
         ["Hk_Name_Refresh"] = "切换屏幕刷新率（高刷 / 60Hz）",
         ["Hk_Name_GpuCap"] = "循环切换显卡功耗封顶（45W / 85W / 115W）",
@@ -429,7 +431,9 @@ public static class L
         ["Set_PreviewDetail"] = "底部居中 · 持续显示样式",
         ["Set_OsdVolumeTitle"] = "独立 OSD 悬浮条预览",
         ["Set_DeviceLineFmt"] = "{0}\n接口状态：DCHU {1}  |  PawnIO {2}  |  NVML {3}",
-        ["Set_PathLineFmt"] = "配置与日志：{0}    |    CLI 示例：P16Toolkit.exe --gpu-pl 65 --cpu-pl 45 65 --refresh 165",
+        ["Set_PathLineFmt"] = "配置与日志：{0}    |    CLI 示例：ColorfulToolkit.exe --gpu-pl 65 --cpu-pl 45 65 --refresh 165",
+        ["Set_AboutVersionFmt"] = "ColorfulToolkit v{0} (x64)  ·  MIT License",
+        ["Set_RepoPrefix"] = "GitHub 仓库：",
         ["Set_DchuOk"] = "已连接",
         ["Set_DchuNone"] = "未检测到",
         ["Set_PawnOk"] = "已就绪",
@@ -534,7 +538,7 @@ public static class L
 
     private static readonly Dictionary<string, string> EnStrings = new(StringComparer.Ordinal)
     {
-        ["App_MsgTitle"] = "Colorful Toolkit",
+        ["App_MsgTitle"] = "ColorfulToolkit",
         ["Mode_Quiet"] = "Quiet",
         ["Mode_PowerSaving"] = "Power Saving",
         ["Mode_Performance"] = "Performance",
@@ -543,13 +547,14 @@ public static class L
         ["Fan_Max"] = "Max Speed",
         ["Fan_Custom"] = "Custom Curve",
 
-        ["Tray_Tooltip"] = "Colorful Toolkit · P16 Toolkit",
+        ["Tray_Tooltip"] = "ColorfulToolkit",
         ["Tray_Open"] = "Open Main Window",
         ["Tray_PerfMode"] = "Performance Mode",
         ["Tray_FanMode"] = "Fan Mode",
         ["Tray_RefreshRate"] = "Refresh Rate",
         ["Tray_Exit"] = "Exit",
 
+        ["Hk_Name_ShowMain"] = "Show ColorfulToolkit Window",
         ["Hk_Name_Power"] = "Cycle Performance Mode (Quiet / Saving / Perf / Ent)",
         ["Hk_Name_Refresh"] = "Toggle Refresh Rate (High / 60Hz)",
         ["Hk_Name_GpuCap"] = "Cycle GPU Power Cap (45W / 85W / 115W)",
@@ -815,7 +820,9 @@ public static class L
         ["Set_PreviewDetail"] = "Position & duration preview",
         ["Set_OsdVolumeTitle"] = "OSD Overlay Preview",
         ["Set_DeviceLineFmt"] = "{0}\nInterfaces: DCHU {1}  |  PawnIO {2}  |  NVML {3}",
-        ["Set_PathLineFmt"] = "Config & Logs: {0}    |    CLI: P16Toolkit.exe --gpu-pl 65 --cpu-pl 45 65 --refresh 165",
+        ["Set_PathLineFmt"] = "Config & Logs: {0}    |    CLI: ColorfulToolkit.exe --gpu-pl 65 --cpu-pl 45 65 --refresh 165",
+        ["Set_AboutVersionFmt"] = "ColorfulToolkit v{0} (x64)  ·  MIT License",
+        ["Set_RepoPrefix"] = "GitHub Repo: ",
         ["Set_DchuOk"] = "Connected",
         ["Set_DchuNone"] = "Not Detected",
         ["Set_PawnOk"] = "Ready",
@@ -920,7 +927,7 @@ public static class L
 
     private static readonly Dictionary<string, string> JaStrings = new(StringComparer.Ordinal)
     {
-        ["App_MsgTitle"] = "Colorful ツールボックス",
+        ["App_MsgTitle"] = "ColorfulToolkit",
         ["Mode_Quiet"] = "静音",
         ["Mode_PowerSaving"] = "省電力",
         ["Mode_Performance"] = "パフォーマンス",
@@ -929,13 +936,14 @@ public static class L
         ["Fan_Max"] = "最大風速",
         ["Fan_Custom"] = "カスタムカーブ",
 
-        ["Tray_Tooltip"] = "Colorful ツールボックス · P16 Toolkit",
+        ["Tray_Tooltip"] = "ColorfulToolkit",
         ["Tray_Open"] = "メイン画面を開く",
         ["Tray_PerfMode"] = "パフォーマンスモード",
         ["Tray_FanMode"] = "ファン制御",
         ["Tray_RefreshRate"] = "リフレッシュレート",
         ["Tray_Exit"] = "終了",
 
+        ["Hk_Name_ShowMain"] = "ColorfulToolkit を表示",
         ["Hk_Name_Power"] = "パフォーマンスモード切替（静音/省電力/性能/エンタメ）",
         ["Hk_Name_Refresh"] = "リフレッシュレート切替（高Hz / 60Hz）",
         ["Hk_Name_GpuCap"] = "GPU 電力上限切替（45W / 85W / 115W）",
@@ -1201,7 +1209,9 @@ public static class L
         ["Set_PreviewDetail"] = "表示位置・スタイル確認",
         ["Set_OsdVolumeTitle"] = "独立 OSD オーバーレイ確認",
         ["Set_DeviceLineFmt"] = "{0}\n接続状態：DCHU {1}  |  PawnIO {2}  |  NVML {3}",
-        ["Set_PathLineFmt"] = "設定とログ：{0}    |    CLI 例：P16Toolkit.exe --gpu-pl 65 --cpu-pl 45 65 --refresh 165",
+        ["Set_PathLineFmt"] = "設定とログ：{0}    |    CLI 例：ColorfulToolkit.exe --gpu-pl 65 --cpu-pl 45 65 --refresh 165",
+        ["Set_AboutVersionFmt"] = "ColorfulToolkit v{0} (x64)  ·  MIT License",
+        ["Set_RepoPrefix"] = "GitHub リポジトリ：",
         ["Set_DchuOk"] = "接続済み",
         ["Set_DchuNone"] = "未検出",
         ["Set_PawnOk"] = "準備完了",

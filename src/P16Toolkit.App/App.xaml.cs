@@ -21,8 +21,8 @@ namespace P16Toolkit;
 
 public partial class App : Application
 {
-    private const string MutexName = "Local\\P16Toolkit_SingleInstance_v2";
-    private static string PipeName => "P16Toolkit_IPC_" + Environment.UserName;
+    private const string MutexName = "Local\\ColorfulToolkit_SingleInstance_v1";
+    private static string PipeName => "ColorfulToolkit_IPC_" + Environment.UserName;
 
     [DllImport("kernel32.dll")] private static extern uint GetCurrentThreadId();
     [DllImport("user32.dll")] private static extern IntPtr GetThreadDesktop(uint dwThreadId);
@@ -147,19 +147,21 @@ public partial class App : Application
             return false;
         }
 
-        ConfigService.Log($"Existing P16Toolkit instance did not restore window (status={status}); replacing stale/mismatched instance.");
+        ConfigService.Log($"Existing ColorfulToolkit instance did not restore window (status={status}); replacing stale/mismatched instance.");
         if (string.Equals(status, "MISMATCH", StringComparison.Ordinal))
         {
+            string curProc = Process.GetCurrentProcess().ProcessName;
             // Give mismatched-desktop instance a short moment to self-exit gracefully before killing.
             for (int i = 0; i < 8; i++)
             {
-                if (!Process.GetProcessesByName("P16Toolkit").Any(p => p.Id != Environment.ProcessId)) break;
+                if (!Process.GetProcessesByName(curProc).Any(p => p.Id != Environment.ProcessId)) break;
                 Thread.Sleep(150);
             }
         }
 
         int myPid = Environment.ProcessId;
-        foreach (var p in Process.GetProcessesByName("P16Toolkit"))
+        string procName = Process.GetCurrentProcess().ProcessName;
+        foreach (var p in Process.GetProcessesByName(procName))
         {
             if (p.Id == myPid) continue;
             try

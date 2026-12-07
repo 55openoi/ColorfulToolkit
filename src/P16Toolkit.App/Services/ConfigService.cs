@@ -11,11 +11,16 @@ public static class ConfigService
 {
     public static readonly string DataDir = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+        "ColorfulToolkit");
+
+    private static readonly string LegacyDataDir = Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
         "P16Toolkit");
 
     public static readonly string ConfigPath = Path.Combine(DataDir, "config.json");
     public static readonly string LogPath = Path.Combine(DataDir, "app.log");
-    public const string StartupTaskName = "P16ToolkitAutoStart";
+    public const string StartupTaskName = "ColorfulToolkitAutoStart";
+    private const string LegacyStartupTaskName = "P16ToolkitAutoStart";
 
     private static readonly JsonSerializerOptions JsonOpts = new()
     {
@@ -32,12 +37,23 @@ public static class ConfigService
         {
             try
             {
+                if (!File.Exists(ConfigPath))
+                {
+                    var legacyCfg = Path.Combine(LegacyDataDir, "config.json");
+                    if (File.Exists(legacyCfg))
+                    {
+                        Directory.CreateDirectory(DataDir);
+                        File.Copy(legacyCfg, ConfigPath, overwrite: false);
+                    }
+                }
+
                 if (File.Exists(ConfigPath))
                 {
                     var raw = File.ReadAllText(ConfigPath);
                     var cfg = JsonSerializer.Deserialize<ToolkitConfig>(raw, JsonOpts);
                     if (cfg != null)
                     {
+                        EnsureDefaultHotkeys(cfg);
                         Current = cfg;
                         return cfg;
                     }
@@ -50,6 +66,22 @@ public static class ConfigService
 
             Current = new ToolkitConfig();
             return Current;
+        }
+    }
+
+    private static void EnsureDefaultHotkeys(ToolkitConfig cfg)
+    {
+        cfg.Hotkeys ??= new();
+        var defaults = ToolkitConfig.CreateDefaultHotkeys();
+        int insertIndex = 0;
+        foreach (var def in defaults)
+        {
+            bool exists = cfg.Hotkeys.Exists(h => string.Equals(h.ActionId, def.ActionId, StringComparison.OrdinalIgnoreCase));
+            if (!exists)
+            {
+                cfg.Hotkeys.Insert(Math.Min(insertIndex, cfg.Hotkeys.Count), def);
+            }
+            insertIndex++;
         }
     }
 
@@ -102,6 +134,7 @@ public static class ConfigService
         if (!enabled)
         {
             RunSchtasks($"/Delete /TN \"{StartupTaskName}\" /F", out _);
+            RunSchtasks($"/Delete /TN \"{LegacyStartupTaskName}\" /F", out _);
             return !IsAutoStartEnabled();
         }
 
@@ -145,6 +178,7 @@ public static class ConfigService
         File.WriteAllText(xmlPath, xml, System.Text.Encoding.Unicode);
         try
         {
+            RunSchtasks($"/Delete /TN \"{LegacyStartupTaskName}\" /F", out _);
             var code = RunSchtasks($"/Create /TN \"{StartupTaskName}\" /XML \"{xmlPath}\" /F", out var output);
             if (code != 0) Log("Create task failed: " + output);
             return code == 0;

@@ -75,7 +75,6 @@ public sealed class NvidiaNvmlBridge : IDisposable
     [DllImport(NvmlDll, CallingConvention = CallingConvention.Cdecl)] private static extern int nvmlDeviceGetPowerManagementLimitConstraints(IntPtr device, out uint minLimitMw, out uint maxLimitMw);
     [DllImport(NvmlDll, CallingConvention = CallingConvention.Cdecl)] private static extern int nvmlDeviceSetPowerManagementLimit(IntPtr device, uint limitMw);
     [DllImport(NvmlDll, CallingConvention = CallingConvention.Cdecl)] private static extern int nvmlDeviceGetClockInfo(IntPtr device, int type, out uint clockMHz);
-    [DllImport(NvmlDll, CallingConvention = CallingConvention.Cdecl)] private static extern int nvmlDeviceGetMaxClockInfo(IntPtr device, int type, out uint clockMHz);
     [DllImport(NvmlDll, CallingConvention = CallingConvention.Cdecl)] private static extern int nvmlDeviceSetGpuLockedClocks(IntPtr device, uint minGpuClockMHz, uint maxGpuClockMHz);
     [DllImport(NvmlDll, CallingConvention = CallingConvention.Cdecl)] private static extern int nvmlDeviceResetGpuLockedClocks(IntPtr device);
     [DllImport(NvmlDll, CallingConvention = CallingConvention.Cdecl)] private static extern int nvmlDeviceGetUtilizationRates(IntPtr device, out NvmlUtilization utilization);
@@ -97,6 +96,11 @@ public sealed class NvidiaNvmlBridge : IDisposable
     private bool _initialized;
     private IntPtr _device = IntPtr.Zero;
     private int _lockedClockCapMHz;
+
+    private string? _cachedName;
+    private double _cachedDefaultLimW;
+    private double _cachedMinLimW;
+    private double _cachedMaxLimW;
 
     private bool _drsCached;
     private int _cachedDrsFps;
@@ -159,20 +163,41 @@ public sealed class NvidiaNvmlBridge : IDisposable
     {
         lock (_gate)
         {
-            if (_initialized)
-            {
-                try { nvmlShutdown(); } catch { }
-                _initialized = false;
-                _device = IntPtr.Zero;
-            }
+            ReleaseNvmlHandleLocked();
         }
     }
+
+    private void ReleaseNvmlHandleLocked()
+    {
+        if (_initialized)
+        {
+            try { nvmlShutdown(); } catch { }
+            _initialized = false;
+            _device = IntPtr.Zero;
+        }
+        _cachedName = null;
+        _cachedDefaultLimW = 0;
+        _cachedMinLimW = 0;
+        _cachedMaxLimW = 0;
+    }
+
+    private static bool IsFatalNvmlError(int rc) => rc != 0 && rc != 3 /* NVML_ERROR_NOT_SUPPORTED */;
 
     public NvidiaTelemetry ReadTelemetry()
     {
         var t = new NvidiaTelemetry { ActiveLockedClockCapMHz = _lockedClockCapMHz };
         lock (_gate)
         {
+            if (!DgpuPowerManager.IsDgpuReadyForNvml())
+            {
+                ReleaseNvmlHandleLocked();
+                t.StatusText = L.T("Nvml_Inactive");
+                if (!_drsCached) RefreshDrsCacheLocked();
+                t.DriverMaxFps = _cachedDrsFps;
+                t.DriverPowerMode = _cachedDrsPowerMode;
+                return t;
+            }
+
             if (!EnsureInit())
             {
                 t.StatusText = LastError;
@@ -184,23 +209,58 @@ public sealed class NvidiaNvmlBridge : IDisposable
 
             try
             {
-                var nameBuf = new byte[96];
-                if (nvmlDeviceGetName(_device, nameBuf, (uint)nameBuf.Length) == 0)
-                    t.Name = System.Text.Encoding.UTF8.GetString(nameBuf).TrimEnd('\0');
-
-                if (nvmlDeviceGetTemperature(_device, 0, out uint temp) == 0) t.TemperatureC = (int)temp;
-                if (nvmlDeviceGetPowerUsage(_device, out uint mw) == 0) t.PowerDrawWatts = Math.Round(mw / 1000.0, 1);
-                if (nvmlDeviceGetPowerManagementDefaultLimit(_device, out uint defLim) == 0) t.DefaultPowerLimitWatts = Math.Round(defLim / 1000.0, 1);
-                if (nvmlDeviceGetPowerManagementLimit(_device, out uint curLim) == 0) t.CurrentPowerLimitWatts = Math.Round(curLim / 1000.0, 1);
-                else if (t.DefaultPowerLimitWatts > 0) t.CurrentPowerLimitWatts = t.DefaultPowerLimitWatts;
-                if (nvmlDeviceGetPowerManagementLimitConstraints(_device, out uint minLim, out uint maxLim) == 0)
+                if (string.IsNullOrEmpty(_cachedName))
                 {
-                    t.MinPowerLimitWatts = Math.Round(minLim / 1000.0, 1);
-                    t.MaxPowerLimitWatts = Math.Round(maxLim / 1000.0, 1);
+                    var nameBuf = new byte[96];
+                    int rcName = nvmlDeviceGetName(_device, nameBuf, (uint)nameBuf.Length);
+                    if (IsFatalNvmlError(rcName))
+                    {
+                        ReleaseNvmlHandleLocked();
+                        t.StatusText = L.T("Nvml_Inactive");
+                        return t;
+                    }
+                    if (rcName == 0)
+                        _cachedName = System.Text.Encoding.UTF8.GetString(nameBuf).TrimEnd('\0');
                 }
+                if (!string.IsNullOrEmpty(_cachedName)) t.Name = _cachedName;
+
+                int rcTemp = nvmlDeviceGetTemperature(_device, 0, out uint temp);
+                if (IsFatalNvmlError(rcTemp))
+                {
+                    ReleaseNvmlHandleLocked();
+                    t.StatusText = L.T("Nvml_Inactive");
+                    return t;
+                }
+                if (rcTemp == 0) t.TemperatureC = (int)temp;
+
+                int rcPower = nvmlDeviceGetPowerUsage(_device, out uint mw);
+                if (IsFatalNvmlError(rcPower))
+                {
+                    ReleaseNvmlHandleLocked();
+                    t.StatusText = L.T("Nvml_Inactive");
+                    return t;
+                }
+                if (rcPower == 0) t.PowerDrawWatts = Math.Round(mw / 1000.0, 1);
+
+                if (_cachedDefaultLimW <= 0 && nvmlDeviceGetPowerManagementDefaultLimit(_device, out uint defLim) == 0)
+                    _cachedDefaultLimW = Math.Round(defLim / 1000.0, 1);
+                t.DefaultPowerLimitWatts = _cachedDefaultLimW;
+
+                if (nvmlDeviceGetPowerManagementLimit(_device, out uint curLim) == 0)
+                    t.CurrentPowerLimitWatts = Math.Round(curLim / 1000.0, 1);
+                else if (t.DefaultPowerLimitWatts > 0)
+                    t.CurrentPowerLimitWatts = t.DefaultPowerLimitWatts;
+
+                if (_cachedMaxLimW <= 0 && nvmlDeviceGetPowerManagementLimitConstraints(_device, out uint minLim, out uint maxLim) == 0)
+                {
+                    _cachedMinLimW = Math.Round(minLim / 1000.0, 1);
+                    _cachedMaxLimW = Math.Round(maxLim / 1000.0, 1);
+                }
+                t.MinPowerLimitWatts = _cachedMinLimW;
+                t.MaxPowerLimitWatts = _cachedMaxLimW;
+
                 if (nvmlDeviceGetClockInfo(_device, 0, out uint gClk) == 0) t.GraphicsClockMHz = (int)gClk;
                 if (nvmlDeviceGetClockInfo(_device, 2, out uint mClk) == 0) t.MemoryClockMHz = (int)mClk;
-                if (nvmlDeviceGetMaxClockInfo(_device, 0, out uint maxGClk) == 0) t.MaxGraphicsClockMHz = (int)maxGClk;
                 if (nvmlDeviceGetUtilizationRates(_device, out var util) == 0)
                 {
                     t.GpuUtilizationPct = (int)util.gpu;
@@ -218,6 +278,7 @@ public sealed class NvidiaNvmlBridge : IDisposable
             }
             catch (Exception ex)
             {
+                ReleaseNvmlHandleLocked();
                 t.StatusText = ex.Message;
             }
             return t;

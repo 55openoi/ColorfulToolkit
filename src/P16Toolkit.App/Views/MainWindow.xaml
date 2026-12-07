@@ -9,7 +9,7 @@
                  MinWidth="920"
                  MinHeight="640"
                  WindowStartupLocation="CenterScreen"
-                 Icon="pack://application:,,,/P16Toolkit;component/Assets/app.ico"
+                 Icon="pack://application:,,,/ColorfulToolkit;component/Assets/app.ico"
                  ExtendsContentIntoTitleBar="True"
                  WindowBackdropType="Mica"
                  WindowCornerPreference="Round">
@@ -23,7 +23,7 @@
                      Grid.Row="0"
                      Title="{DynamicResource App_WindowTitle}">
             <ui:TitleBar.Icon>
-                <ui:ImageIcon Source="pack://application:,,,/P16Toolkit;component/Assets/app.png" Width="18" Height="18" />
+                <ui:ImageIcon Source="pack://application:,,,/ColorfulToolkit;component/Assets/app.png" Width="18" Height="18" />
             </ui:TitleBar.Icon>
             <ui:TitleBar.TrailingContent>
                 <Border CornerRadius="4"

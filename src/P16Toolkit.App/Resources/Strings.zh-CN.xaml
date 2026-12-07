@@ -1,7 +1,7 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:sys="clr-namespace:System;assembly=mscorlib">
-    <sys:String x:Key="App_WindowTitle">七彩虹工具箱 · P16 Toolkit</sys:String>
+    <sys:String x:Key="App_WindowTitle">ColorfulToolkit</sys:String>
     <sys:String x:Key="Nav_Home">首页</sys:String>
     <sys:String x:Key="Nav_HomeTip">首页总览</sys:String>
     <sys:String x:Key="Nav_Power">功耗</sys:String>
@@ -231,4 +231,9 @@
     <sys:String x:Key="Set_Hypervisor">Windows Hypervisor 虚拟化</sys:String>
     <sys:String x:Key="Set_DeviceTitle">本机机型与接口状态</sys:String>
     <sys:String x:Key="Set_OpenDir">配置目录</sys:String>
+    <sys:String x:Key="Set_HotkeyTip">点击录制自定义组合键（或直接按 Fn + Esc）；Esc 取消，Delete 清空。</sys:String>
+    <sys:String x:Key="Set_AboutTitle">版本与项目信息</sys:String>
+    <sys:String x:Key="Set_OpenGitHub">GitHub ↗</sys:String>
+    <sys:String x:Key="Set_RepoPrefix">GitHub 仓库：</sys:String>
+    <sys:String x:Key="Set_AboutNote">本工具由 AI 辅助生成并翻译多语言；仅在 COLORFUL P16 23 完成实机验证，其他机型请自行测试（MIT 协议）。</sys:String>
 </ResourceDictionary>

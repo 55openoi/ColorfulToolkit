@@ -2,7 +2,8 @@
       xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
       xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
-      Foreground="#F1F5F9">
+      Foreground="#F1F5F9"
+      PreviewKeyDown="OnPagePreviewKeyDown">
     <Page.Resources>
         <Style x:Key="SetCardStyle" TargetType="Border">
             <Setter Property="CornerRadius" Value="8" />
@@ -98,6 +99,7 @@
                                     <DockPanel Margin="0,4">
                                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
                                             <ui:Button Content="{Binding ButtonText}"
+                                                       ToolTip="{DynamicResource Set_HotkeyTip}"
                                                        MinWidth="136"
                                                        Padding="10,4"
                                                        FontSize="12"
@@ -111,12 +113,16 @@
                                                        Click="OnClearHotkeyClick" />
                                         </StackPanel>
                                         <CheckBox IsChecked="{Binding Enabled}"
-                                                  Content="{Binding DisplayName}"
-                                                  FontSize="12.5"
                                                   VerticalAlignment="Center"
-                                                  Margin="0,0,8,0"
+                                                  VerticalContentAlignment="Center"
+                                                  Margin="0,0,10,0"
                                                   Checked="OnHotkeyCheckChanged"
-                                                  Unchecked="OnHotkeyCheckChanged" />
+                                                  Unchecked="OnHotkeyCheckChanged">
+                                            <TextBlock Text="{Binding DisplayName}"
+                                                       FontSize="12.5"
+                                                       TextWrapping="Wrap"
+                                                       VerticalAlignment="Center" />
+                                        </CheckBox>
                                     </DockPanel>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
@@ -181,6 +187,20 @@
                         </DockPanel>
                         <TextBlock x:Name="DeviceDetectText" FontSize="12" Foreground="#94A3B8" TextWrapping="Wrap" Text="{DynamicResource Kb_Reading}" />
                         <TextBlock x:Name="PathInfoText" Visibility="Collapsed" />
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource SetCardStyle}">
+                    <StackPanel>
+                        <DockPanel Margin="0,0,0,8">
+                            <TextBlock Text="{DynamicResource Set_AboutTitle}" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" />
+                            <ui:Button DockPanel.Dock="Right" HorizontalAlignment="Right" Content="{DynamicResource Set_OpenGitHub}" Padding="10,4" Click="OnOpenGitHubClick" />
+                        </DockPanel>
+                        <TextBlock x:Name="AboutVersionText" FontSize="12.5" FontWeight="SemiBold" Foreground="#E2E8F0" Margin="0,0,0,4" TextWrapping="Wrap" />
+                        <TextBlock x:Name="AboutRepoLinkText" FontSize="12" Margin="0,0,0,5" TextWrapping="Wrap" Cursor="Hand"
+                                   ToolTip="https://github.com/55openoi/ColorfulToolkit"
+                                   MouseLeftButtonUp="OnOpenGitHubClick"><Run x:Name="AboutRepoPrefixRun" Foreground="#94A3B8" /><Run Text="https://github.com/55openoi/ColorfulToolkit" Foreground="#60CDFF" TextDecorations="Underline" /></TextBlock>
+                        <TextBlock Text="{DynamicResource Set_AboutNote}" FontSize="11.5" Foreground="#94A3B8" TextWrapping="Wrap" />
                     </StackPanel>
                 </Border>
             </StackPanel>

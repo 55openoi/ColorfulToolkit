@@ -1,7 +1,7 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:sys="clr-namespace:System;assembly=mscorlib">
-    <sys:String x:Key="App_WindowTitle">Colorful Toolkit · P16 Toolkit</sys:String>
+    <sys:String x:Key="App_WindowTitle">ColorfulToolkit</sys:String>
     <sys:String x:Key="Nav_Home">Home</sys:String>
     <sys:String x:Key="Nav_HomeTip">Dashboard Overview</sys:String>
     <sys:String x:Key="Nav_Power">Power</sys:String>
@@ -231,4 +231,9 @@
     <sys:String x:Key="Set_Hypervisor">Windows Hypervisor Virtualization</sys:String>
     <sys:String x:Key="Set_DeviceTitle">Device Model &amp; Interfaces</sys:String>
     <sys:String x:Key="Set_OpenDir">Config Folder</sys:String>
+    <sys:String x:Key="Set_HotkeyTip">Click to record a custom combo (or press Fn + Esc); Esc cancels, Delete clears.</sys:String>
+    <sys:String x:Key="Set_AboutTitle">Version &amp; Project Info</sys:String>
+    <sys:String x:Key="Set_OpenGitHub">GitHub ↗</sys:String>
+    <sys:String x:Key="Set_RepoPrefix" xml:space="preserve">GitHub Repo: </sys:String>
+    <sys:String x:Key="Set_AboutNote">AI-assisted codebase &amp; translations; verified only on COLORFUL P16 23. Test at your own risk on other models (MIT).</sys:String>
 </ResourceDictionary>

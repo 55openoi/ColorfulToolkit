@@ -1,16 +1,22 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Runtime.InteropServices;
+using System.Threading;
+using System.Windows;
 using System.Windows.Forms;
 using System.Windows.Interop;
 using System.Windows.Threading;
 using P16Toolkit.Hardware;
+using P16Toolkit.Models;
+using Application = System.Windows.Application;
 
 namespace P16Toolkit.Services;
 
 public sealed class HotkeyService : IDisposable
 {
     private const int WmHotkey = 0x0312;
+    private const int ClevoLaunchAppArg001Event = 149; // 0x95 emitted on Fn + Esc via Clevo DCHU OutLog
 
     [DllImport("user32.dll")] private static extern bool RegisterHotKey(IntPtr hWnd, int id, uint fsModifiers, uint vk);
     [DllImport("user32.dll")] private static extern bool UnregisterHotKey(IntPtr hWnd, int id);
@@ -18,14 +24,26 @@ public sealed class HotkeyService : IDisposable
 
     private HwndSource? _source;
     private readonly List<int> _registeredIds = new();
+    private readonly Dictionary<int, string> _idToAction = new();
     private readonly DispatcherTimer _lockTimer;
+    private EventLog? _outLog;
+    private long _lastFnEscTickMs;
     private bool _lastCaps;
     private bool _lastNum;
     private bool _paused;
 
     public int LastRegisteredCount { get; private set; }
     public int LastFailedCount { get; private set; }
+    public static bool IsHardwareFnEscAvailable
+    {
+        get
+        {
+            try { return EventLog.Exists("OutLog"); }
+            catch { return false; }
+        }
+    }
     public static event Action? HotkeysChanged;
+    public static event Action? HardwareFnEscPressed;
 
     private int _gpuPresetIdx;
     private int _cpuPresetIdx;
@@ -44,12 +62,71 @@ public sealed class HotkeyService : IDisposable
     {
         if (_source == null)
         {
-            var p = new HwndSourceParameters("P16ToolkitHotkeySink") { Width = 0, Height = 0, WindowStyle = 0 };
+            var p = new HwndSourceParameters("ColorfulToolkitHotkeySink") { Width = 0, Height = 0, WindowStyle = 0 };
             _source = new HwndSource(p);
             _source.AddHook(WndProc);
         }
+        StartHardwareFnEscListener();
         ReloadHotkeys();
         _lockTimer.Start();
+    }
+
+    private void StartHardwareFnEscListener()
+    {
+        if (_outLog != null) return;
+        try
+        {
+            if (EventLog.Exists("OutLog"))
+            {
+                _outLog = new EventLog("OutLog") { EnableRaisingEvents = true };
+                _outLog.EntryWritten += OnOutLogEntryWritten;
+            }
+        }
+        catch (Exception ex)
+        {
+            ConfigService.Log("OutLog listener init failed: " + ex.Message);
+        }
+    }
+
+    private void OnOutLogEntryWritten(object sender, EntryWrittenEventArgs e)
+    {
+        try
+        {
+            string? msg = e.Entry?.Message;
+            if (string.IsNullOrEmpty(msg) || !msg.StartsWith("Arg001^", StringComparison.OrdinalIgnoreCase))
+                return;
+
+            if (!int.TryParse(msg.AsSpan(7).Trim(), out int rawCode))
+                return;
+
+            if ((rawCode & 0xFF) != ClevoLaunchAppArg001Event)
+                return;
+
+            long now = Environment.TickCount64;
+            long prev = Interlocked.Read(ref _lastFnEscTickMs);
+            if (now - prev < 450)
+                return;
+            Interlocked.Exchange(ref _lastFnEscTickMs, now);
+
+            Application.Current?.Dispatcher.BeginInvoke(() =>
+            {
+                if (_paused)
+                {
+                    HardwareFnEscPressed?.Invoke();
+                    return;
+                }
+
+                var binding = ConfigService.Current.Hotkeys.Find(h => h.Enabled && h.UseFnEsc);
+                if (binding != null)
+                {
+                    ExecuteAction(binding.ActionId);
+                }
+            });
+        }
+        catch (Exception ex)
+        {
+            ConfigService.Log("OutLog event dispatch error: " + ex.Message);
+        }
     }
 
     public void ReloadHotkeys()
@@ -58,6 +135,7 @@ public sealed class HotkeyService : IDisposable
         IntPtr hwnd = _source.Handle;
         foreach (int id in _registeredIds) UnregisterHotKey(hwnd, id);
         _registeredIds.Clear();
+        _idToAction.Clear();
 
         if (_paused) return;
 
@@ -66,16 +144,29 @@ public sealed class HotkeyService : IDisposable
         int fail = 0;
         foreach (var hk in ConfigService.Current.Hotkeys)
         {
-            if (!hk.Enabled || hk.VirtualKey == 0) continue;
+            if (!hk.Enabled) continue;
+            if (hk.UseFnEsc)
+            {
+                if (_outLog != null) ok++;
+                else
+                {
+                    fail++;
+                    ConfigService.Log($"Hardware Fn+Esc unavailable for {hk.ActionId}: Clevo OutLog not present.");
+                }
+                continue;
+            }
+
+            if (hk.VirtualKey == 0) continue;
             if (RegisterHotKey(hwnd, nextId, (uint)(hk.Modifiers | 0x4000), (uint)hk.VirtualKey))
             {
                 _registeredIds.Add(nextId);
+                _idToAction[nextId] = hk.ActionId;
                 ok++;
             }
             else
             {
                 fail++;
-                ConfigService.Log($"RegisterHotKey fail: {hk.ActionId} ({FormatBinding((uint)hk.Modifiers, (uint)hk.VirtualKey)})");
+                ConfigService.Log($"RegisterHotKey fail: {hk.ActionId} ({FormatBinding(hk)})");
             }
             nextId++;
         }
@@ -103,8 +194,8 @@ public sealed class HotkeyService : IDisposable
     public static string GetShortcutDisplay(string actionId)
     {
         var hk = ConfigService.Current.Hotkeys.Find(x => string.Equals(x.ActionId, actionId, StringComparison.OrdinalIgnoreCase));
-        if (hk == null || !hk.Enabled || hk.VirtualKey == 0) return L.T("Set_Unbound");
-        return FormatBinding((uint)hk.Modifiers, (uint)hk.VirtualKey);
+        if (hk == null || !hk.Enabled || (!hk.UseFnEsc && hk.VirtualKey == 0)) return L.T("Set_Unbound");
+        return FormatBinding(hk);
     }
 
     private IntPtr WndProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
@@ -112,11 +203,9 @@ public sealed class HotkeyService : IDisposable
         if (msg == WmHotkey && !_paused)
         {
             int id = wParam.ToInt32();
-            int idx = id - 100;
-            var enabledBindings = ConfigService.Current.Hotkeys.FindAll(h => h.Enabled && h.VirtualKey != 0);
-            if (idx >= 0 && idx < enabledBindings.Count)
+            if (_idToAction.TryGetValue(id, out var actionId))
             {
-                ExecuteAction(enabledBindings[idx].ActionId);
+                ExecuteAction(actionId);
                 handled = true;
             }
         }
@@ -128,6 +217,11 @@ public sealed class HotkeyService : IDisposable
         var rt = ToolkitRuntime.Instance;
         switch (actionId)
         {
+            case "ShowMainWindow":
+                {
+                    (Application.Current as App)?.ShowOrActivateMainWindow();
+                    break;
+                }
             case "CyclePowerMode":
                 {
                     var cur = InsydeDchuBridge.GetPowerMode();
@@ -205,8 +299,15 @@ public sealed class HotkeyService : IDisposable
         }
     }
 
-    public static string FormatBinding(uint modifiers, uint vk)
+    public static string FormatBinding(HotkeyBinding? hk)
     {
+        if (hk == null) return L.T("Set_Unbound");
+        return FormatBinding(hk.Modifiers, hk.VirtualKey, hk.UseFnEsc);
+    }
+
+    public static string FormatBinding(uint modifiers, uint vk, bool useFnEsc = false)
+    {
+        if (useFnEsc) return "Fn + Esc";
         if (vk == 0) return L.T("Set_Unbound");
         var parts = new List<string>();
         if ((modifiers & 2) != 0) parts.Add("Ctrl");
@@ -244,10 +345,18 @@ public sealed class HotkeyService : IDisposable
     public void Dispose()
     {
         _lockTimer.Stop();
+        if (_outLog != null)
+        {
+            _outLog.EntryWritten -= OnOutLogEntryWritten;
+            _outLog.EnableRaisingEvents = false;
+            _outLog.Dispose();
+            _outLog = null;
+        }
         if (_source != null)
         {
             foreach (int id in _registeredIds) UnregisterHotKey(_source.Handle, id);
             _registeredIds.Clear();
+            _idToAction.Clear();
             _source.RemoveHook(WndProc);
             _source.Dispose();
             _source = null;

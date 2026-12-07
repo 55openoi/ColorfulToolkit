@@ -64,6 +64,7 @@ public sealed class AutomationService : IDisposable
         }
         else if (e.Mode == PowerModes.Resume)
         {
+            ToolkitRuntime.Instance.Nvml.ReleaseNvmlHandle();
             var cfg = ConfigService.Current;
             if (cfg.ApplyPowerCapsOnStartup)
             {
