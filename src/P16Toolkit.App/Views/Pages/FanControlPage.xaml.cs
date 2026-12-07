@@ -20,6 +20,7 @@ namespace P16Toolkit.Views.Pages;
 public partial class FanControlPage : Page
 {
     private readonly DispatcherTimer _timer;
+    private readonly PagePollingGuard _pollGuard;
     private FanCurve[]? _curves;
     private int _dragTarget = -1; // 0=CPU, 1=GPU
     private int _dragPoint = -1;  // 2 or 3
@@ -30,21 +31,25 @@ public partial class FanControlPage : Page
     {
         InitializeComponent();
         _timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(1500) };
+        _pollGuard = new PagePollingGuard(this, _timer);
         _timer.Tick += async (_, _) => await RefreshSensorsAsync();
         Loaded += async (_, _) =>
         {
+            _pollGuard.OnLoaded();
             await LoadDataAsync();
-            _timer.Start();
+            _pollGuard.StartTimerIfStillActive();
         };
-        Unloaded += (_, _) => _timer.Stop();
+        Unloaded += (_, _) => _pollGuard.StopAndDetach();
     }
 
     private async Task LoadDataAsync()
     {
+        if (!_pollGuard.CanPoll) return;
         var (mode, curves) = await Task.Run(() => (
             InsydeDchuBridge.GetFanMode(),
             InsydeDchuBridge.GetFanCurves()
         ));
+        if (!_pollGuard.CanPoll) return;
         _curves = curves;
         UpdateModeButtons(mode);
         RedrawAll();
@@ -53,7 +58,9 @@ public partial class FanControlPage : Page
 
     private async Task RefreshSensorsAsync()
     {
+        if (!_pollGuard.CanPoll) return;
         var (s, m) = await Task.Run(() => (InsydeDchuBridge.GetSensors(), InsydeDchuBridge.GetFanMode()));
+        if (!_pollGuard.CanPoll) return;
         SensorSummaryText.Text = L.F("Fan_SensorsFullFmt", s.CpuTemp, s.Fan1Rpm, s.Fan1Pct, s.GpuTemp, s.Fan2Rpm, s.Fan2Pct);
         UpdateModeButtons(m);
     }

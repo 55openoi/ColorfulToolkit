@@ -62,6 +62,16 @@ public static class WindowsPowerBridge
     public static bool IsAcOnline()
         => GetSystemPowerStatus(out var st) && st.ACLineStatus == 1;
 
+    public static (bool Present, bool AcOnline, int ChargePercent, bool IsCharging) GetQuickBatteryStatus()
+    {
+        if (!GetSystemPowerStatus(out var st)) return (false, false, 0, false);
+        bool noBattery = (st.BatteryFlag & 128) != 0 || st.BatteryFlag == 255;
+        bool acOnline = st.ACLineStatus == 1;
+        bool charging = (st.BatteryFlag & 8) != 0;
+        int pct = st.BatteryLifePercent <= 100 ? st.BatteryLifePercent : 0;
+        return (!noBattery, acOnline, pct, charging);
+    }
+
     public static List<PowerPlanItem> GetPowerPlans()
     {
         var list = new List<PowerPlanItem>();

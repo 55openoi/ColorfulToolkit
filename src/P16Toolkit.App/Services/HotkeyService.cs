@@ -16,21 +16,37 @@ namespace P16Toolkit.Services;
 public sealed class HotkeyService : IDisposable
 {
     private const int WmHotkey = 0x0312;
+    private const int WhKeyboardLl = 13;
+    private const int WmKeyDown = 0x0100;
+    private const int WmKeyUp = 0x0101;
+    private const int WmSysKeyDown = 0x0104;
+    private const int WmSysKeyUp = 0x0105;
+    private const int VkCapital = 0x14;
+    private const int VkNumLock = 0x90;
     private const int ClevoLaunchAppArg001Event = 149; // 0x95 emitted on Fn + Esc via Clevo DCHU OutLog
+
+    private delegate IntPtr LowLevelKeyboardProc(int nCode, IntPtr wParam, IntPtr lParam);
 
     [DllImport("user32.dll")] private static extern bool RegisterHotKey(IntPtr hWnd, int id, uint fsModifiers, uint vk);
     [DllImport("user32.dll")] private static extern bool UnregisterHotKey(IntPtr hWnd, int id);
     [DllImport("user32.dll")] private static extern short GetKeyState(int nVirtKey);
+    [DllImport("user32.dll", SetLastError = true)] private static extern IntPtr SetWindowsHookEx(int idHook, LowLevelKeyboardProc lpfn, IntPtr hMod, uint dwThreadId);
+    [DllImport("user32.dll", SetLastError = true)] private static extern bool UnhookWindowsHookEx(IntPtr hhk);
+    [DllImport("user32.dll")] private static extern IntPtr CallNextHookEx(IntPtr hhk, int nCode, IntPtr wParam, IntPtr lParam);
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode)] private static extern IntPtr GetModuleHandle(string? lpModuleName);
 
     private HwndSource? _source;
     private readonly List<int> _registeredIds = new();
     private readonly Dictionary<int, string> _idToAction = new();
-    private readonly DispatcherTimer _lockTimer;
+    private LowLevelKeyboardProc? _lockKeyHookProc;
+    private IntPtr _lockKeyHookHandle;
+    private int _lockCheckQueued;
     private EventLog? _outLog;
     private long _lastFnEscTickMs;
     private bool _lastCaps;
     private bool _lastNum;
     private bool _paused;
+    private bool _disposed;
 
     public int LastRegisteredCount { get; private set; }
     public int LastFailedCount { get; private set; }
@@ -52,10 +68,8 @@ public sealed class HotkeyService : IDisposable
 
     public HotkeyService()
     {
-        _lastCaps = (GetKeyState(0x14) & 1) != 0;
-        _lastNum = (GetKeyState(0x90) & 1) != 0;
-        _lockTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(160) };
-        _lockTimer.Tick += CheckLockKeys;
+        _lastCaps = (GetKeyState(VkCapital) & 1) != 0;
+        _lastNum = (GetKeyState(VkNumLock) & 1) != 0;
     }
 
     public void Start()
@@ -68,7 +82,51 @@ public sealed class HotkeyService : IDisposable
         }
         StartHardwareFnEscListener();
         ReloadHotkeys();
-        _lockTimer.Start();
+        RefreshLockKeyMonitor();
+    }
+
+    public void RefreshLockKeyMonitor()
+    {
+        if (_disposed) return;
+        var osd = ConfigService.Current.Osd;
+        bool wantHook = osd.Enabled && osd.ShowOnCapsNumLock;
+
+        if (wantHook)
+        {
+            if (_lockKeyHookHandle == IntPtr.Zero)
+            {
+                _lastCaps = (GetKeyState(VkCapital) & 1) != 0;
+                _lastNum = (GetKeyState(VkNumLock) & 1) != 0;
+                _lockKeyHookProc ??= LockKeyHookProc;
+                _lockKeyHookHandle = SetWindowsHookEx(WhKeyboardLl, _lockKeyHookProc, GetModuleHandle(null), 0);
+            }
+        }
+        else if (_lockKeyHookHandle != IntPtr.Zero)
+        {
+            UnhookWindowsHookEx(_lockKeyHookHandle);
+            _lockKeyHookHandle = IntPtr.Zero;
+        }
+    }
+
+    private IntPtr LockKeyHookProc(int nCode, IntPtr wParam, IntPtr lParam)
+    {
+        if (nCode >= 0)
+        {
+            int msg = wParam.ToInt32();
+            if (msg is WmKeyDown or WmKeyUp or WmSysKeyDown or WmSysKeyUp)
+            {
+                int vk = Marshal.ReadInt32(lParam);
+                if (vk is VkCapital or VkNumLock && Interlocked.Exchange(ref _lockCheckQueued, 1) == 0)
+                {
+                    Application.Current?.Dispatcher.BeginInvoke(DispatcherPriority.Input, () =>
+                    {
+                        Interlocked.Exchange(ref _lockCheckQueued, 0);
+                        if (!_disposed) CheckLockKeys();
+                    });
+                }
+            }
+        }
+        return CallNextHookEx(_lockKeyHookHandle, nCode, wParam, lParam);
     }
 
     private void StartHardwareFnEscListener()
@@ -282,10 +340,10 @@ public sealed class HotkeyService : IDisposable
         }
     }
 
-    private void CheckLockKeys(object? sender, EventArgs e)
+    private void CheckLockKeys()
     {
-        bool caps = (GetKeyState(0x14) & 1) != 0;
-        bool num = (GetKeyState(0x90) & 1) != 0;
+        bool caps = (GetKeyState(VkCapital) & 1) != 0;
+        bool num = (GetKeyState(VkNumLock) & 1) != 0;
 
         if (caps != _lastCaps)
         {
@@ -344,7 +402,12 @@ public sealed class HotkeyService : IDisposable
 
     public void Dispose()
     {
-        _lockTimer.Stop();
+        _disposed = true;
+        if (_lockKeyHookHandle != IntPtr.Zero)
+        {
+            UnhookWindowsHookEx(_lockKeyHookHandle);
+            _lockKeyHookHandle = IntPtr.Zero;
+        }
         if (_outLog != null)
         {
             _outLog.EntryWritten -= OnOutLogEntryWritten;

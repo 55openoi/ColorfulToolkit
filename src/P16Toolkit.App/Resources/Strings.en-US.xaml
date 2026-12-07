@@ -221,7 +221,9 @@
     <sys:String x:Key="Set_LangZh">简体中文</sys:String>
     <sys:String x:Key="Set_LangEn">English</sys:String>
     <sys:String x:Key="Set_LangJa">日本語</sys:String>
-    <sys:String x:Key="Set_AiTransNotice">Notice: English &amp; Japanese localizations were translated with AI.</sys:String>
+    <sys:String x:Key="Set_LangKo">한국어</sys:String>
+    <sys:String x:Key="Set_LangRu">Русский</sys:String>
+    <sys:String x:Key="Set_AiTransNotice">Notice: English, Japanese, Korean &amp; Russian localizations were translated with AI.</sys:String>
     <sys:String x:Key="Set_AutoStart">Start silently in tray on logon</sys:String>
     <sys:String x:Key="Set_CloseToTray">Minimize to tray on close</sys:String>
     <sys:String x:Key="Set_ApplyStartup">Restore saved power limits on startup/wake</sys:String>

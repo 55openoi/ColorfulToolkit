@@ -16,6 +16,7 @@ namespace P16Toolkit.Views;
 public partial class MainWindow : FluentWindow
 {
     public static MainWindow? CurrentWindow { get; private set; }
+    public static event Action? HostDeactivating;
     private readonly SnackbarService _snackbar = new();
     private readonly DispatcherTimer _trayReleaseTimer;
     private bool _forceExit;
@@ -60,6 +61,7 @@ public partial class MainWindow : FluentWindow
         {
             if (WindowState == WindowState.Minimized && ConfigService.Current.MinimizeToTray)
             {
+                DeactivateForTray();
                 Hide();
                 _trayReleaseTimer.Stop();
                 _trayReleaseTimer.Start();
@@ -67,12 +69,17 @@ public partial class MainWindow : FluentWindow
             else if (IsVisible && WindowState != WindowState.Minimized)
             {
                 _trayReleaseTimer.Stop();
+                ToolkitRuntime.Instance.SetBackgroundSuspended(false);
             }
         };
 
         IsVisibleChanged += (_, _) =>
         {
-            if (IsVisible) _trayReleaseTimer.Stop();
+            if (IsVisible)
+            {
+                _trayReleaseTimer.Stop();
+                ToolkitRuntime.Instance.SetBackgroundSuspended(false);
+            }
         };
     }
 
@@ -145,8 +152,15 @@ public partial class MainWindow : FluentWindow
         return null;
     }
 
+    private static void DeactivateForTray()
+    {
+        ToolkitRuntime.Instance.SetBackgroundSuspended(true);
+        HostDeactivating?.Invoke();
+    }
+
     public void ForceClose()
     {
+        DeactivateForTray();
         _forceExit = true;
         Close();
     }
@@ -156,6 +170,7 @@ public partial class MainWindow : FluentWindow
         if (!_forceExit && ConfigService.Current.CloseToTray)
         {
             e.Cancel = true;
+            DeactivateForTray();
             Hide();
             Dispatcher.BeginInvoke(() => (System.Windows.Application.Current as App)?.ReleaseHiddenWindowForTray());
             return;
@@ -167,6 +182,14 @@ public partial class MainWindow : FluentWindow
     {
         IsClosed = true;
         _trayReleaseTimer.Stop();
+        P16Toolkit.Services.L.LanguageChanged -= OnLanguageChanged;
+        DeactivateForTray();
+        try
+        {
+            RootNav.MenuItems.Clear();
+            RootNav.FooterMenuItems.Clear();
+        }
+        catch { }
         if (ReferenceEquals(CurrentWindow, this)) CurrentWindow = null;
         base.OnClosed(e);
         if (!_forceExit)

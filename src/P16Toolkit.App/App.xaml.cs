@@ -30,6 +30,19 @@ public partial class App : Application
     private static extern bool GetUserObjectInformation(IntPtr hObj, int nIndex, System.Text.StringBuilder pvInfo, int nLength, out int lpnLengthNeeded);
     [DllImport("user32.dll")] private static extern bool AllowSetForegroundWindow(int dwProcessId);
     [DllImport("psapi.dll")] private static extern bool EmptyWorkingSet(IntPtr hProcess);
+    [DllImport("kernel32.dll")] private static extern IntPtr GetCurrentProcess();
+    [DllImport("kernel32.dll")] private static extern bool SetProcessInformation(IntPtr hProcess, int processInformationClass, ref PROCESS_POWER_THROTTLING_STATE processInformation, int processInformationSize);
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct PROCESS_POWER_THROTTLING_STATE
+    {
+        public uint Version;
+        public uint ControlMask;
+        public uint StateMask;
+    }
+
+    private const int ProcessPowerThrottlingClass = 4;
+    private const uint ProcessPowerThrottlingExecutionSpeed = 0x1;
 
     private string _uiDesktopName = "Default";
     private Mutex? _mutex;
@@ -103,6 +116,8 @@ public partial class App : Application
             }
             else
             {
+                ToolkitRuntime.Instance.SetBackgroundSuspended(true);
+                SetEfficiencyMode(true);
                 _ = Task.Run(async () =>
                 {
                     await Task.Delay(2500);
@@ -269,6 +284,8 @@ public partial class App : Application
 
     public void ReloadHotkeys() => _hotkeys?.ReloadHotkeys();
     public void PauseHotkeys(bool paused) => _hotkeys?.PauseHotkeys(paused);
+    public void NotifyAutomationRulesChanged() => _automation?.RefreshRulesState();
+    public void NotifyLockKeyOsdChanged() => _hotkeys?.RefreshLockKeyMonitor();
     public HotkeyService? HotkeyServiceInstance => _hotkeys;
 
     public void ShowOrActivateMainWindow()
@@ -280,6 +297,8 @@ public partial class App : Application
     {
         try
         {
+            SetEfficiencyMode(false);
+            ToolkitRuntime.Instance.SetBackgroundSuspended(false);
             if (_mainWindow == null || _mainWindow.IsClosed)
             {
                 _mainWindow = new MainWindow();
@@ -325,6 +344,7 @@ public partial class App : Application
     {
         Dispatcher.BeginInvoke(() =>
         {
+            ToolkitRuntime.Instance.SetBackgroundSuspended(true);
             try
             {
                 if (_mainWindow != null && !_mainWindow.IsClosed && !_mainWindow.IsVisible)
@@ -336,7 +356,15 @@ public partial class App : Application
             catch { _mainWindow = null; }
 
             ToolkitRuntime.Instance.ReleaseBackgroundResources();
+            SetEfficiencyMode(true);
             TrimProcessWorkingSet();
+
+            // Second settle pass after any in-flight ThreadPool hardware call finishes
+            _ = Task.Run(async () =>
+            {
+                await Task.Delay(800);
+                TrimBackgroundMemoryIfNoMainWindow();
+            });
         });
     }
 
@@ -346,10 +374,26 @@ public partial class App : Application
         {
             if (_mainWindow == null || _mainWindow.IsClosed || !_mainWindow.IsVisible)
             {
-                ToolkitRuntime.Instance.ReleaseBackgroundResources();
+                ToolkitRuntime.Instance.SetBackgroundSuspended(true);
+                SetEfficiencyMode(true);
                 TrimProcessWorkingSet();
             }
         });
+    }
+
+    private static void SetEfficiencyMode(bool enable)
+    {
+        try
+        {
+            var state = new PROCESS_POWER_THROTTLING_STATE
+            {
+                Version = 1,
+                ControlMask = ProcessPowerThrottlingExecutionSpeed,
+                StateMask = enable ? ProcessPowerThrottlingExecutionSpeed : 0
+            };
+            SetProcessInformation(GetCurrentProcess(), ProcessPowerThrottlingClass, ref state, Marshal.SizeOf<PROCESS_POWER_THROTTLING_STATE>());
+        }
+        catch { }
     }
 
     private static void TrimProcessWorkingSet()

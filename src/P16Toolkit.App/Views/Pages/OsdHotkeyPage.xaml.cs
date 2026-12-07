@@ -81,13 +81,21 @@ public partial class OsdHotkeyPage : Page
         Loaded += (_, _) =>
         {
             LoadPage();
-            L.LanguageChanged += OnExternalLanguageChanged;
-        };
-        Unloaded += (_, _) =>
-        {
             L.LanguageChanged -= OnExternalLanguageChanged;
-            CancelRecording();
+            L.LanguageChanged += OnExternalLanguageChanged;
+            MainWindow.HostDeactivating -= OnHostDeactivating;
+            MainWindow.HostDeactivating += OnHostDeactivating;
         };
+        Unloaded += (_, _) => DetachPageListeners();
+    }
+
+    private void OnHostDeactivating() => Dispatcher.BeginInvoke(DetachPageListeners);
+
+    private void DetachPageListeners()
+    {
+        L.LanguageChanged -= OnExternalLanguageChanged;
+        MainWindow.HostDeactivating -= OnHostDeactivating;
+        CancelRecording();
     }
 
     private void OnExternalLanguageChanged(AppLanguage _) => Dispatcher.BeginInvoke(RefreshLocalizedSummaryAndHotkeys);
@@ -179,7 +187,7 @@ public partial class OsdHotkeyPage : Page
             int plus = infoVer.IndexOf('+');
             return plus > 0 ? infoVer[..plus] : infoVer;
         }
-        return asm.GetName().Version?.ToString(3) ?? "1.1.1";
+        return asm.GetName().Version?.ToString(3) ?? "1.1.2";
     }
 
     private void SaveOsdFromUi()
@@ -204,6 +212,7 @@ public partial class OsdHotkeyPage : Page
         osd.ShowOnCapsNumLock = ChkOsdLockKey.IsChecked == true;
         osd.ShowOnAutomation = ChkOsdAutomation.IsChecked == true;
         ConfigService.Save();
+        (Application.Current as App)?.NotifyLockKeyOsdChanged();
     }
 
     private void OnOsdSelectAllClick(object sender, RoutedEventArgs e) => SetAllOsdTriggers(true);
@@ -231,6 +240,7 @@ public partial class OsdHotkeyPage : Page
             osd.ShowOnAutomation = enabled;
             SyncOsdCheckboxes(osd);
             ConfigService.Save();
+            (Application.Current as App)?.NotifyLockKeyOsdChanged();
         }
         finally
         {

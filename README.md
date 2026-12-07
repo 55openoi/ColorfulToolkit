@@ -1,10 +1,10 @@
 # ColorfulToolkit
 
-[简体中文](README.md) | [English](README.en.md) | [日本語](README.ja.md)
+[简体中文](README.md) | [English](README.en.md) | [日本語](README.ja.md) | [한국어](README.ko.md) | [Русский](README.ru.md) | [更新日志](CHANGELOG.md)
 
 > [!NOTE]
 > **AI 生成与兼容性声明 / AI-Generated & Compatibility Notice**
-> * 本项目（含架构设计、硬件接口封装、故障排查修复与界面重构）主要由 **AI 辅助生成与代码编写**；软件的 **英语（English）与日语（日本語）界面及对应语言 README 文档均由 AI 辅助翻译生成**。
+> * 本项目（含架构设计、硬件接口封装、故障排查修复与界面重构）主要由 **AI 辅助生成与代码编写**；软件的 **英语（English）、日语（日本語）、韩语（한국어）与俄语（Русский）界面及对应语言 README 文档均由 AI 辅助翻译生成**。
 > * **实机验证范围**：本工具目前仅在 **COLORFUL P16 23（将星/隐星系列）** 机型上完成实机验证通过；其他七彩虹机型及蓝天（Clevo）DCHU 模具机器虽提供了兼容识别与协议适配，但**均未经实机逐一验证，请自行测试**并在确认稳定后再做日常使用，使用前请务必阅读下方注意事项与免责声明。
 
 轻量、高颜值、原生高 DPI 的开源笔记本硬件控制工具箱，灵感源自 [Lenovo Legion Toolkit](https://github.com/BartoszCichecki/LenovoLegionToolkit)，专为 **七彩虹（COLORFUL）游戏本及蓝天（Clevo）DCHU 硬件接口机型** 打造，可用于完整替代原厂 Control Center / `Fn hotkeys and OSD`。
@@ -15,7 +15,7 @@
 
 * **自动机型识别 & 多语言支持**
   * 通过 SMBIOS / WMI 自动识别品牌、机型（如 `COLORFUL P16 23`、将星 `P15 / X15 / X17`、隐星 `G15 / G16 / EVOL`、橘宝 `MEOW` 及蓝天公模机）、主板、BIOS 与处理器平台（自适应 Intel / AMD 核显与 CPU）。
-  * 内置 **简体中文 / English / 日本語** 实时热切换与“跟随系统 (Auto)”检测（英语与日语为 AI 翻译）。
+  * 内置 **简体中文 / English / 日本語 / 한국어 / Русский** 实时热切换与“跟随系统 (Auto)”检测（外语翻译由 AI 生成）。
 * **首页实时监控（可选刷新频率）与分辨率 / 刷新率切换**
   * 顶部 `CPU | GPU` 实时状态面板支持 **自定义采样刷新频率**（`500 ms` / `1000 ms` / `1500 ms` / `3000 ms` / `5000 ms`）。
   * 动态枚举显示器支持的全部 **屏幕分辨率**（32 位色彩模式）与对应 **刷新率**（支持 `60 / 120 / 144 / 165 / 240 Hz` 等面板），切换分辨率时自动联动同步可用刷新率列表。
@@ -77,12 +77,13 @@
 ### 6. 设置与 OSD
 * **独立屏幕 OSD 与自定义触发项**：取代原厂 `Fn hotkeys and OSD`。总开关开启后，可通过“自定义按钮 OSD 弹出项”单独决定哪些操作弹出悬浮提示。
 * **全局快捷键录制与 `Fn + Esc` 快速呼出**：支持通过 `Fn + Esc` 快速唤出主窗口（也可改绑为任意修饰键组合）；点击热键按钮后直接按下想要的新组合键（需包含 Ctrl / Alt / Shift / Win 中的至少一个修饰键，或按下 `Fn + Esc`）；按 `Esc` 取消录制，按 `Backspace` / `Delete` 或点击 `×` 清空热键，点击“恢复默认”可重置回 `Fn + Esc` 及 `Ctrl + Alt + F1 ~ F5`。
-* **界面语言切换与版本信息**：支持简体中文、English、日本語（后两者由 AI 辅助翻译生成），立即生效并同步更新系统托盘菜单；页面右下角展示当前版本号与 GitHub 项目链接。
+* **界面语言切换与版本信息**：支持简体中文、English、日本語、한국어、Русский（后四者由 AI 辅助翻译生成），立即生效并同步更新系统托盘菜单；页面右下角展示当前版本号与 GitHub 项目链接。
 * **系统调度高级开关（HAGS / Hypervisor）**：更改“硬件加速 GPU 计划 (HAGS)”或“Hypervisor 启动类型”会写入系统图形注册表或 BCD 启动配置，**重启电脑后方可生效**。
 * **程序运行环境注意事项**：
   1. **禁止与原厂 Control Center 并存运行**：请务必卸载或彻底关闭原厂 Control Center 3.0 与 `Fn hotkeys and OSD` 前台进程，防止两个工具同时竞争读写 EC 导致风速跳变或模式错乱。
   2. **管理员权限与开机自启**：因涉及底层内核/驱动与设备节点操作，软件默认请求 UAC 管理员权限；开启“开机自启”会在 Windows 任务计划程序中创建高权限静默启动项，启动后直接驻留系统托盘（`--tray`）。
   3. **单实例唤醒**：若后台已在托盘运行，再次双击桌面图标会通过当前用户的本地命名管道直接唤醒已有主窗口，无需手动结束进程。
+  4. **托盘低占用后台优化**：最小化/关闭隐藏至托盘后自动停止页面轮询定时器、释放监控句柄并进入 Windows 效能模式（EcoQoS），按需挂载按键钩子并在无启用进程规则时停用扫描，维持后台 CPU 近乎 `0%` 且内存稳定。
 
 ---
 
@@ -108,12 +109,13 @@
 ColorfulToolkit/
 ├── P16Toolkit.sln
 ├── build.ps1
-├── README.md / README.en.md / README.ja.md
+├── CHANGELOG.md
+├── README.md / README.en.md / README.ja.md / README.ko.md / README.ru.md
 └── src/
     └── P16Toolkit.App/
-        ├── App.xaml(.cs)                 # 命名管道单实例唤醒、异常兜底、CLI 入口
+        ├── App.xaml(.cs)                 # 命名管道单实例唤醒、效能模式节流、异常兜底、CLI
         ├── Resources/
-        │   └── Strings.*.xaml            # 简体中文 / English / 日本語 多语言字典
+        │   └── Strings.*.xaml            # 简中 / English / 日本語 / 한국어 / Русский 五语字典
         ├── Hardware/
         │   ├── DeviceModelService.cs     # SMBIOS / CPU / GPU 机型识别与兼容探测
         │   ├── InsydeDchuBridge.cs       # 蓝天 InsydeDCHU 接口封装
@@ -124,7 +126,7 @@ ColorfulToolkit/
         │   ├── DisplayAndSystemBridge.cs # 分辨率/刷新率枚举切换 / WMI / 触控板
         │   └── LibreMonitorService.cs    # LibreHardwareMonitorLib 补充传感器
         ├── Services/
-        │   ├── LocalizationService.cs    # 运行时三语切换引擎
+        │   ├── LocalizationService.cs    # 运行时五语切换引擎
         │   ├── ToolkitRuntime.cs
         │   ├── OsdService.cs
         │   ├── HotkeyService.cs
@@ -135,7 +137,7 @@ ColorfulToolkit/
         └── Views/
             ├── MainWindow.xaml(.cs)
             ├── OsdWindow.xaml(.cs)
-            └── Pages/                    # 仪表盘 / 功耗 / 风扇 / 键盘设备 / 自动化 / 设置
+            └── Pages/                    # 仪表盘 / 功耗 / 风扇 / 键盘设备 / 自动化 / 设置 & PagePollingGuard
 ```
 
 ---
@@ -153,7 +155,7 @@ ColorfulToolkit/
 
 ## ⚠️ 免责声明（Disclaimer）
 
-1. **AI 辅助生成与翻译声明**：本仓库代码、文档与重构方案主要由 **AI（人工智能编程助手）生成与编写**；英语（English）及日语（日本語）UI 与文档由 **AI 自动翻译**。尽管作者尽可能进行了测试和校验，仍不能保证所有硬件型号、BIOS 版本或操作系统更新下的绝对兼容性与零缺陷。
+1. **AI 辅助生成与翻译声明**：本仓库代码、文档与重构方案主要由 **AI（人工智能编程助手）生成与编写**；英语（English）、日语（日本語）、韩语（한국어）及俄语（Русский）UI 与文档由 **AI 自动翻译**。尽管作者尽可能进行了测试和校验，仍不能保证所有硬件型号、BIOS 版本或操作系统更新下的绝对兼容性与零缺陷。
 2. **实机兼容范围与自行测试声明**：本工具目前**仅在 `COLORFUL P16 23` 机型上通过实机验证**。其余七彩虹（如将星 `X15 / X17 / P15`、隐星 `G15 / G16 / EVOL`、橘宝 `MEOW`、源系列）及其他蓝天（Clevo）公模机型虽然做了通用接口与 SMBIOS 识别适配，但由于各型号 EC 指令定义、供电设计及显卡 VBIOS 存在差异，均未经开发者实机验证，**如在其他机型上使用，请用户自行充分测试并承担兼容风险**。
 3. **硬件操作风险自担**：本软件按 **“原样”（AS IS）** 提供，不附带任何明示或暗示的担保（包括但不限于适销性、特定用途适用性及无故障运行）。软件会直接调用厂商硬件抽象层（InsydeDCHU）、底层驱动接口（PawnIO `MSR` / `NVML` / `NVAPI` / `CfgMgr32`）、Windows 电源配置与系统注册表/启动项。
 4. **发热、黑屏与损坏风险**：不恰当的参数设置（例如过高的功耗墙解锁、强制压低高负载下的风扇转速、在非混合模式下强行停用独立显卡、或与原厂控制中心混用）可能导致设备过热降频、系统蓝屏（BSOD）、画面黑屏无输出、正在运行的游戏/设计软件崩溃、未保存数据丢失，甚至在极端情况下造成电池或硬件寿命受损。**请在调节前确认自身散热与供电条件，并随时备份重要数据。**

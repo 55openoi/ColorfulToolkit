@@ -13,24 +13,28 @@ namespace P16Toolkit.Views.Pages;
 public partial class PowerControlPage : Page
 {
     private readonly DispatcherTimer _timer;
+    private readonly PagePollingGuard _pollGuard;
     private bool _loading;
 
     public PowerControlPage()
     {
         InitializeComponent();
         _timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(1500) };
+        _pollGuard = new PagePollingGuard(this, _timer);
         _timer.Tick += async (_, _) => await RefreshLiveAsync();
 
         Loaded += async (_, _) =>
         {
+            _pollGuard.OnLoaded();
             await LoadInitialAsync();
-            _timer.Start();
+            _pollGuard.StartTimerIfStillActive();
         };
-        Unloaded += (_, _) => _timer.Stop();
+        Unloaded += (_, _) => _pollGuard.StopAndDetach();
     }
 
     private async Task LoadInitialAsync()
     {
+        if (!_pollGuard.CanPoll) return;
         _loading = true;
         try
         {
@@ -44,6 +48,7 @@ public partial class PowerControlPage : Page
                 WindowsPowerBridge.GetMaxCpuFreqMhz(),
                 WindowsPowerBridge.GetEpp()
             ));
+            if (!_pollGuard.CanPoll) return;
 
             if (nv.Available && nv.MaxPowerLimitWatts > nv.MinPowerLimitWatts)
             {
@@ -100,10 +105,12 @@ public partial class PowerControlPage : Page
 
     private async Task RefreshLiveAsync()
     {
+        if (!_pollGuard.CanPoll) return;
         var (nv, msr) = await Task.Run(() => (
             ToolkitRuntime.Instance.Nvml.ReadTelemetry(),
             ToolkitRuntime.Instance.PawnIo.ReadPowerInfo()
         ));
+        if (!_pollGuard.CanPoll) return;
 
         if (nv.Available)
         {

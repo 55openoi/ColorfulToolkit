@@ -32,8 +32,9 @@ public partial class KeyboardDevicePage : Page
                 InsydeDchuBridge.GetCharger(),
                 InsydeDchuBridge.GetCamera(),
                 InsydeDchuBridge.GetKeyboard(),
-                DisplayAndSystemBridge.ReadBattery()
+                DisplayAndSystemBridge.ReadBattery(includeWmiDetails: true)
             ));
+            if (!IsLoaded) return;
 
             if (kb != null)
             {

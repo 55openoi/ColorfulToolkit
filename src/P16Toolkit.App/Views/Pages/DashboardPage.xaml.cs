@@ -30,6 +30,7 @@ public partial class DashboardPage : Page
     }
 
     private readonly DispatcherTimer _timer;
+    private readonly PagePollingGuard _pollGuard;
     private bool _sampling;
     private bool _syncingUi;
     private TelemetrySnapshot? _lastSnap;
@@ -39,52 +40,52 @@ public partial class DashboardPage : Page
         InitializeComponent();
         int refreshMs = Math.Clamp(ConfigService.Current.DashboardRefreshMs, 300, 10000);
         _timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(refreshMs) };
+        _pollGuard = new PagePollingGuard(this, _timer, DetachStaticEvents);
         _timer.Tick += async (_, _) => await RefreshAsync();
         SyncIntervalCombo(refreshMs);
 
         Loaded += async (_, _) =>
         {
+            _pollGuard.OnLoaded();
             RefreshHotkeyHints();
             SyncIntervalCombo(Math.Clamp(ConfigService.Current.DashboardRefreshMs, 300, 10000));
-            await RefreshAsync();
-            _timer.Start();
+            DetachStaticEvents();
             ToolkitRuntime.Instance.StateChanged += OnExternalStateChanged;
             HotkeyService.HotkeysChanged += OnHotkeysOrLanguageChanged;
             L.LanguageChanged += OnLanguageChanged;
-            if (Window.GetWindow(this) is { } w)
-                w.IsVisibleChanged += OnOwnerWindowVisibilityChanged;
+            await RefreshAsync();
+            _pollGuard.StartTimerIfStillActive();
         };
-        Unloaded += (_, _) =>
-        {
-            _timer.Stop();
-            ToolkitRuntime.Instance.StateChanged -= OnExternalStateChanged;
-            HotkeyService.HotkeysChanged -= OnHotkeysOrLanguageChanged;
-            L.LanguageChanged -= OnLanguageChanged;
-            if (Window.GetWindow(this) is { } w)
-                w.IsVisibleChanged -= OnOwnerWindowVisibilityChanged;
-        };
+        Unloaded += (_, _) => _pollGuard.StopAndDetach();
     }
 
-    private void OnOwnerWindowVisibilityChanged(object sender, DependencyPropertyChangedEventArgs e)
+    private void DetachStaticEvents()
     {
-        if (e.NewValue is true) _timer.Start();
-        else _timer.Stop();
+        ToolkitRuntime.Instance.StateChanged -= OnExternalStateChanged;
+        HotkeyService.HotkeysChanged -= OnHotkeysOrLanguageChanged;
+        L.LanguageChanged -= OnLanguageChanged;
     }
 
-    private void OnExternalStateChanged() => _ = Dispatcher.InvokeAsync(async () => await RefreshAsync());
+    private void OnExternalStateChanged()
+    {
+        if (!_pollGuard.CanPoll) return;
+        _ = Dispatcher.InvokeAsync(async () => await RefreshAsync());
+    }
 
     private async Task RefreshAsync()
     {
-        if (_sampling) return;
+        if (_sampling || !_pollGuard.CanPoll) return;
         _sampling = true;
         try
         {
             var snap = await Task.Run(() => ToolkitRuntime.Instance.CaptureSnapshot());
+            if (!_pollGuard.CanPoll) return;
             var kb = await Task.Run(() => InsydeDchuBridge.GetKbLight());
             var chg = await Task.Run(() => InsydeDchuBridge.GetCharger());
             int blue = await Task.Run(() => InsydeDchuBridge.GetBlueLight());
             bool cam = await Task.Run(() => InsydeDchuBridge.GetCamera());
             bool? tp = DisplayAndSystemBridge.GetTouchpadEnabled();
+            if (!_pollGuard.CanPoll) return;
 
             _lastSnap = snap;
 
@@ -601,6 +602,7 @@ public partial class DashboardPage : Page
         if (!IsLoaded || _syncingUi) return;
         ConfigService.Current.Osd.Enabled = SwOsdEnabled.IsChecked == true;
         ConfigService.Save();
+        (System.Windows.Application.Current as App)?.NotifyLockKeyOsdChanged();
     }
 
     private async void OnCamToggle(object sender, RoutedEventArgs e)

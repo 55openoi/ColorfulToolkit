@@ -56,6 +56,8 @@ public static class DisplayAndSystemBridge
     private static int _cachedRateWidth;
     private static int _cachedRateHeight;
     private static List<int>? _cachedRates;
+    private static List<(int Width, int Height)>? _cachedResolutions;
+    private static long _cachedResolutionsTicks;
 
     private static long _lastStaticBatteryTicks;
     private static int _cachedFullCapMwh;
@@ -118,6 +120,10 @@ public static class DisplayAndSystemBridge
 
     public static List<(int Width, int Height)> GetSupportedResolutions()
     {
+        long now = Environment.TickCount64;
+        if (_cachedResolutions != null && now - _cachedResolutionsTicks < 10_000)
+            return new List<(int Width, int Height)>(_cachedResolutions);
+
         var seen = new HashSet<(int Width, int Height)>();
         var list = new List<(int Width, int Height)>();
         var dm = new DEVMODE { dmSize = (short)Marshal.SizeOf<DEVMODE>() };
@@ -140,7 +146,10 @@ public static class DisplayAndSystemBridge
             list.Add((cur.Width, cur.Height));
         }
 
-        return list.OrderByDescending(x => x.Width * x.Height).ThenByDescending(x => x.Width).ToList();
+        var ordered = list.OrderByDescending(x => x.Width * x.Height).ThenByDescending(x => x.Width).ToList();
+        _cachedResolutions = ordered;
+        _cachedResolutionsTicks = now;
+        return new List<(int Width, int Height)>(ordered);
     }
 
     public static bool SetResolution(int width, int height, out int resultingHz, out string message)
@@ -258,27 +267,22 @@ public static class DisplayAndSystemBridge
         return 0;
     }
 
-    public static BatteryHealthSnapshot ReadBattery()
+    public static BatteryHealthSnapshot ReadBattery(bool includeWmiDetails = true)
     {
-        var snap = new BatteryHealthSnapshot { AcOnline = WindowsPowerBridge.IsAcOnline() };
+        var quick = WindowsPowerBridge.GetQuickBatteryStatus();
+        var snap = new BatteryHealthSnapshot
+        {
+            Present = quick.Present,
+            AcOnline = quick.AcOnline,
+            ChargePercent = quick.ChargePercent,
+            IsCharging = quick.IsCharging,
+            IsDischarging = quick.Present && !quick.AcOnline
+        };
+
+        if (!includeWmiDetails || !snap.Present) return snap;
+
         try
         {
-            using (var s = new ManagementObjectSearcher("SELECT EstimatedChargeRemaining FROM Win32_Battery"))
-            using (var col = s.Get())
-            {
-                foreach (ManagementObject o in col)
-                {
-                    using (o)
-                    {
-                        snap.Present = true;
-                        snap.ChargePercent = Math.Min(100, Convert.ToInt32(o["EstimatedChargeRemaining"]));
-                        break;
-                    }
-                }
-            }
-
-            if (!snap.Present) return snap;
-
             long nowTicks = Environment.TickCount64;
             if (_lastStaticBatteryTicks == 0 || nowTicks - _lastStaticBatteryTicks >= 60_000)
             {

@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Threading.Tasks;
 using System.Windows.Threading;
 using Microsoft.Win32;
@@ -12,6 +12,36 @@ namespace P16Toolkit.Services;
 
 public sealed class AutomationService : IDisposable
 {
+    private const uint Th32csSnapProcess = 0x00000002;
+    private static readonly IntPtr InvalidHandleValue = new(-1);
+
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+    private unsafe struct PROCESSENTRY32W
+    {
+        public uint dwSize;
+        public uint cntUsage;
+        public uint th32ProcessID;
+        public UIntPtr th32DefaultHeapID;
+        public uint th32ModuleID;
+        public uint cntThreads;
+        public uint th32ParentProcessID;
+        public int pcPriClassBase;
+        public uint dwFlags;
+        public fixed char szExeFile[260];
+    }
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    private static extern IntPtr CreateToolhelp32Snapshot(uint dwFlags, uint th32ProcessID);
+
+    [DllImport("kernel32.dll", SetLastError = true, CharSet = CharSet.Unicode)]
+    private static extern bool Process32FirstW(IntPtr hSnapshot, ref PROCESSENTRY32W lppe);
+
+    [DllImport("kernel32.dll", SetLastError = true, CharSet = CharSet.Unicode)]
+    private static extern bool Process32NextW(IntPtr hSnapshot, ref PROCESSENTRY32W lppe);
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    private static extern bool CloseHandle(IntPtr hObject);
+
     private readonly DispatcherTimer _procTimer;
     private bool _lastAc;
     private string? _activeRuleId;
@@ -20,14 +50,14 @@ public sealed class AutomationService : IDisposable
     public AutomationService()
     {
         _lastAc = WindowsPowerBridge.IsAcOnline();
-        _procTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(3) };
+        _procTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(4) };
         _procTimer.Tick += (_, _) => _ = EvaluateProcessRulesAsync();
     }
 
     public void Start()
     {
         SystemEvents.PowerModeChanged += OnPowerModeChanged;
-        _procTimer.Start();
+        RefreshRulesState();
 
         var cfg = ConfigService.Current;
         if (cfg.ApplyPowerCapsOnStartup)
@@ -38,6 +68,20 @@ public sealed class AutomationService : IDisposable
         {
             var profile = _lastAc ? cfg.OnAcProfile : cfg.OnBatteryProfile;
             Task.Run(() => ToolkitRuntime.Instance.ApplyProfile(profile, showOsd: false));
+        }
+    }
+
+    public void RefreshRulesState()
+    {
+        bool hasActiveRules = _activeRuleId != null
+            || ConfigService.Current.ProcessRules.Any(r => r.Enabled && !string.IsNullOrWhiteSpace(r.ProcessNames));
+        if (hasActiveRules)
+        {
+            if (!_procTimer.IsEnabled) _procTimer.Start();
+        }
+        else
+        {
+            _procTimer.Stop();
         }
     }
 
@@ -76,20 +120,13 @@ public sealed class AutomationService : IDisposable
     private async Task EvaluateProcessRulesAsync()
     {
         var rules = ConfigService.Current.ProcessRules.Where(r => r.Enabled && !string.IsNullOrWhiteSpace(r.ProcessNames)).ToList();
-        if (rules.Count == 0 && _activeRuleId == null) return;
-
-        var running = await Task.Run(() =>
+        if (rules.Count == 0 && _activeRuleId == null)
         {
-            var set = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-            foreach (var p in Process.GetProcesses())
-            {
-                using (p)
-                {
-                    try { set.Add(p.ProcessName); } catch { }
-                }
-            }
-            return set;
-        });
+            _procTimer.Stop();
+            return;
+        }
+
+        var running = await Task.Run(SnapshotRunningProcessNames);
 
         ProcessAutomationRule? matched = null;
         foreach (var rule in rules)
@@ -129,7 +166,35 @@ public sealed class AutomationService : IDisposable
                 _snapshotBeforeRule = null;
                 await Task.Run(() => ToolkitRuntime.Instance.ApplyProfile(restore, showOsd: true, OsdCategory.Automation));
             }
+            RefreshRulesState();
         }
+    }
+
+    private static unsafe HashSet<string> SnapshotRunningProcessNames()
+    {
+        var set = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        IntPtr snap = CreateToolhelp32Snapshot(Th32csSnapProcess, 0);
+        if (snap == IntPtr.Zero || snap == InvalidHandleValue) return set;
+        try
+        {
+            var entry = new PROCESSENTRY32W { dwSize = (uint)Marshal.SizeOf<PROCESSENTRY32W>() };
+            if (Process32FirstW(snap, ref entry))
+            {
+                do
+                {
+                    var nameSpan = MemoryMarshal.CreateReadOnlySpanFromNullTerminated(entry.szExeFile);
+                    if (nameSpan.EndsWith(".exe", StringComparison.OrdinalIgnoreCase))
+                        nameSpan = nameSpan[..^4];
+                    if (!nameSpan.IsEmpty)
+                        set.Add(nameSpan.ToString());
+                } while (Process32NextW(snap, ref entry));
+            }
+        }
+        finally
+        {
+            CloseHandle(snap);
+        }
+        return set;
     }
 
     private static PowerCapProfile CaptureCurrentAsProfile()

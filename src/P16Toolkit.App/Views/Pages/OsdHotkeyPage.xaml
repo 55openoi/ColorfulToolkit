@@ -143,6 +143,8 @@
                                 <ComboBoxItem Content="{DynamicResource Set_LangZh}" Tag="ZhCn" />
                                 <ComboBoxItem Content="{DynamicResource Set_LangEn}" Tag="EnUs" />
                                 <ComboBoxItem Content="{DynamicResource Set_LangJa}" Tag="JaJp" />
+                                <ComboBoxItem Content="{DynamicResource Set_LangKo}" Tag="KoKr" />
+                                <ComboBoxItem Content="{DynamicResource Set_LangRu}" Tag="RuRu" />
                             </ComboBox>
                         </DockPanel>
                         <TextBlock Text="{DynamicResource Set_AiTransNotice}" FontSize="11.5" Foreground="#94A3B8" Margin="0,0,0,10" TextWrapping="Wrap" />

@@ -17,7 +17,9 @@ public enum AppLanguage
     Auto,
     ZhCn,
     EnUs,
-    JaJp
+    JaJp,
+    KoKr,
+    RuRu
 }
 
 public sealed class PowerCapProfile

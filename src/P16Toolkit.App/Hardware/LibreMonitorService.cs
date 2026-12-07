@@ -55,13 +55,13 @@ public sealed class LibreMonitorService : IDisposable
         }
     }
 
-    public LiveHardwareTelemetry Sample()
+    public LiveHardwareTelemetry Sample(bool allowOpen = true)
     {
         var result = new LiveHardwareTelemetry();
         lock (_gate)
         {
-            if (!_opened) EnsureOpen();
-            if (_computer == null) return result;
+            if (!_opened && allowOpen) EnsureOpen();
+            if (!_opened || _computer == null) return result;
             try
             {
                 double totalMemUsed = 0, totalMemFree = 0;

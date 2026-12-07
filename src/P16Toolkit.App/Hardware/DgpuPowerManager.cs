@@ -62,20 +62,29 @@ public static class DgpuPowerManager
 
     private static string? _cachedNvidiaId;
     private static string? _cachedIgpuId;
+    private static long _lastDiscoveryTickMs;
 
     private static void DiscoverDisplayIds()
     {
-        if (_cachedNvidiaId != null && _cachedIgpuId != null) return;
+        long now = Environment.TickCount64;
+        if ((_cachedNvidiaId != null && _cachedIgpuId != null)
+            || (_lastDiscoveryTickMs != 0 && now - _lastDiscoveryTickMs < 30_000))
+            return;
+        _lastDiscoveryTickMs = now;
         try
         {
             using var s = new ManagementObjectSearcher("SELECT PNPDeviceID FROM Win32_VideoController");
-            foreach (ManagementObject o in s.Get())
+            using var col = s.Get();
+            foreach (ManagementObject o in col)
             {
-                var id = o["PNPDeviceID"]?.ToString();
-                if (string.IsNullOrEmpty(id)) continue;
-                if (id.Contains("VEN_10DE", StringComparison.OrdinalIgnoreCase)) _cachedNvidiaId ??= id;
-                else if (id.Contains("VEN_8086", StringComparison.OrdinalIgnoreCase) || id.Contains("VEN_1002", StringComparison.OrdinalIgnoreCase))
-                    _cachedIgpuId ??= id;
+                using (o)
+                {
+                    var id = o["PNPDeviceID"]?.ToString();
+                    if (string.IsNullOrEmpty(id)) continue;
+                    if (id.Contains("VEN_10DE", StringComparison.OrdinalIgnoreCase)) _cachedNvidiaId ??= id;
+                    else if (id.Contains("VEN_8086", StringComparison.OrdinalIgnoreCase) || id.Contains("VEN_1002", StringComparison.OrdinalIgnoreCase))
+                        _cachedIgpuId ??= id;
+                }
             }
         }
         catch { }
@@ -85,13 +94,17 @@ public static class DgpuPowerManager
             try
             {
                 using var s = new ManagementObjectSearcher("SELECT DeviceID FROM Win32_PnPEntity WHERE PNPClass='Display'");
-                foreach (ManagementObject o in s.Get())
+                using var col = s.Get();
+                foreach (ManagementObject o in col)
                 {
-                    var id = o["DeviceID"]?.ToString();
-                    if (string.IsNullOrEmpty(id)) continue;
-                    if (id.Contains("VEN_10DE", StringComparison.OrdinalIgnoreCase)) _cachedNvidiaId ??= id;
-                    else if (id.Contains("VEN_8086", StringComparison.OrdinalIgnoreCase) || id.Contains("VEN_1002", StringComparison.OrdinalIgnoreCase))
-                        _cachedIgpuId ??= id;
+                    using (o)
+                    {
+                        var id = o["DeviceID"]?.ToString();
+                        if (string.IsNullOrEmpty(id)) continue;
+                        if (id.Contains("VEN_10DE", StringComparison.OrdinalIgnoreCase)) _cachedNvidiaId ??= id;
+                        else if (id.Contains("VEN_8086", StringComparison.OrdinalIgnoreCase) || id.Contains("VEN_1002", StringComparison.OrdinalIgnoreCase))
+                            _cachedIgpuId ??= id;
+                    }
                 }
             }
             catch { }

@@ -1,0 +1,48 @@
+# 更新日志 / Changelog
+
+[简体中文](README.md) | [English](README.en.md) | [日本語](README.ja.md) | [한국어](README.ko.md) | [Русский](README.ru.md)
+
+---
+
+## v1.1.2 (2026-12-07)
+
+### ⚡ 后台 CPU 与内存占用深度优化（Background CPU & Memory Optimization）
+* **托盘驻留挂起与 Windows 效能模式（EcoQoS）**：
+  * 当以 `--tray` 静默启动、最小化到托盘或关闭主窗口隐藏至托盘时（`App` / `MainWindow` / `ToolkitRuntime`），自动启用 `IsBackgroundSuspended` 并调用 `SetProcessInformation(ProcessPowerThrottlingClass)` 开启 Windows 效能模式；同时释放 `LibreHardwareMonitor` 与 `NVML` 后台句柄，并在采样收尾后执行两阶段 Working Set 内存整理。
+  * 从托盘或 `Fn + Esc` 再次呼出主窗口时自动解除效能模式与挂起状态，恢复实时监控。
+* **修复隐藏/关闭主窗口后的“僵尸”轮询与事件泄漏**：
+  * 新增 `PagePollingGuard`，统一管控 `DashboardPage`、`FanControlPage`、`PowerControlPage` 的 `DispatcherTimer` 生命周期，修复“页面尚在异步采样即切页或隐藏窗口导致定时器在后台继续空转”的竞态问题。
+  * 在主窗口隐藏或关闭时，主动解除页面对静态事件（`StateChanged`、`HotkeysChanged`、`LanguageChanged`、`HostDeactivating`）的订阅并清理 `RootNav` 菜单缓存，确保关闭后的 `MainWindow` 实例可被 GC 及时回收。
+* **Caps / Num Lock OSD 改用按需系统钩子（零定时唤醒）**：
+  * `HotkeyService` 移除原有的每 `160 ms` 轮询 `GetKeyState` 定时器，改为仅在开启 OSD 与大小写/数字锁提醒时挂载底层键盘钩子 `WH_KEYBOARD_LL`，只在按下/松开 `Caps Lock` 或 `Num Lock` 时按需触发检测。
+* **进程自动化改用 Win32 原生快照与按需启停**：
+  * `AutomationService` 在未配置任何启用的进程联动规则时完全停止后台检测定时器；启用规则时改用 `CreateToolhelp32Snapshot` / `Process32FirstW` / `Process32NextW` 原生快照（`4 s` 周期）取代 `Process.GetProcesses()`，消除周期性大量托管 `Process` 对象与句柄分配，并在保存/删除规则后立即刷新监控状态。
+* **硬件桥接 WMI 释放与轻量读取**：
+  * 为 `DgpuPowerManager` 中的 `ManagementObject` 补齐 `using` 显式释放，并对未命中 GPU 时的全量枚举增加 30 秒节流；
+  * `DisplayAndSystemBridge.ReadBattery(includeWmiDetails: false)` 在首页高频刷新路径改用零分配 `GetSystemPowerStatus`（`WindowsPowerBridge.GetQuickBatteryStatus`），仅在“键盘与设备”页按需查询 WMI 电池健康详情，同时为分辨率列表增加 10 秒缓存；
+  * `LibreMonitorService.Sample(allowOpen: false)` 避免在后台挂起态意外重新打开硬件句柄。
+* **本地压测结果**：在 3 轮窗口开关压测与 8 秒后台静置观测中，所有关闭的 `MainWindow` 实例均可被 GC 正常回收，后台静置 8 秒累计 CPU 时间约 `0.0312 s`（接近 `0%`），私有内存不再持续增长（`-88 KB / 8s` 稳态）。
+
+### 🌐 新增多语言支持（Korean & Russian）
+* 新增 **韩语（`한국어` / `ko-KR`）** 与 **俄语（`Русский` / `ru-RU`）** 完整本地化：
+  * 新增 `Strings.ko-KR.xaml` 与 `Strings.ru-RU.xaml`（各 225 项界面键）以及 `LocalizationService` 运行时字典 `KoStrings` 与 `RuStrings`（各 364 项文本），并与中/英/日严格对齐。
+  * 支持 `跟随系统 (Auto)` 自动识别韩语与俄语系统环境，并在「设置与 OSD -> 界面语言」中实时热切换（同步更新托盘菜单）。
+  * 更新多语言文档并新增 [README.ko.md](README.ko.md) 与 [README.ru.md](README.ru.md)（非中文界面及文档均由 AI 辅助翻译）。
+
+---
+
+## v1.1.1 (2026-12-07)
+* **应用正式更名为 `ColorfulToolkit`**：统一可执行文件、窗口标题、托盘提示、开机计划任务、单实例命名管道与配置目录（`%LOCALAPPDATA%\ColorfulToolkit`，自动迁移旧版 `P16Toolkit` 配置）。
+* **修复 NVIDIA NVML 启动与唤醒崩溃**：加固 `NvidiaNvmlBridge` 与 `DgpuPowerManager` 原生调用异常保护，修复混显休眠或部分 VBIOS 调用 `nvmlDeviceGetMaxClockInfo` 等接口触发的崩溃退出。
+* **默认 `Fn + Esc` 快速呼出主界面（支持自定义）**：通过监听 Clevo DCHU `OutLog` (`Arg001^149`) 默认支持原厂 **`Fn + Esc`** 快速呼出窗口，并支持在设置页自由改绑或清空。
+* **设置界面优化与关于卡片**：修复快捷键长文本裁剪问题与录制事件，新增版本与 GitHub 仓库信息卡片。
+
+---
+
+## v1.1.0 (2026-12-06)
+* 新增全局快捷键录制（含 `Ctrl+Alt+F1~F5` 预设与冲突检查）、分辨率动态枚举与联动刷新率切换、14 项独立 OSD 过滤开关、首页自定义刷新间隔（`500 ms` ~ `5000 ms`）及中/英/日三语切换。
+
+---
+
+## v1.0.0 (2026-12-06)
+* 初始版本发布：支持 Clevo DCHU 性能模式/双风扇 3 点曲线/充电阈值/键盘背光、独显零唤醒休眠、NVAPI DRS 帧率上限、PawnIO Intel `MSR 0x610` 功耗调节、Win11 `powrprof` 调度及自动化/CLI。

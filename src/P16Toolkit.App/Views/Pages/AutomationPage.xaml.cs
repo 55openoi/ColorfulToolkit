@@ -36,9 +36,20 @@ public partial class AutomationPage : Page
         Loaded += (_, _) =>
         {
             LoadFromConfig();
+            L.LanguageChanged -= OnLanguageChanged;
             L.LanguageChanged += OnLanguageChanged;
+            MainWindow.HostDeactivating -= OnHostDeactivating;
+            MainWindow.HostDeactivating += OnHostDeactivating;
         };
-        Unloaded += (_, _) => L.LanguageChanged -= OnLanguageChanged;
+        Unloaded += (_, _) => DetachEvents();
+    }
+
+    private void OnHostDeactivating() => Dispatcher.BeginInvoke(DetachEvents);
+
+    private void DetachEvents()
+    {
+        L.LanguageChanged -= OnLanguageChanged;
+        MainWindow.HostDeactivating -= OnHostDeactivating;
     }
 
     private void OnLanguageChanged(AppLanguage _) => Dispatcher.BeginInvoke(LoadFromConfig);
@@ -158,6 +169,7 @@ public partial class AutomationPage : Page
         {
             ConfigService.Current.ProcessRules.RemoveAll(r => r.Id == id);
             ConfigService.Save();
+            (System.Windows.Application.Current as App)?.NotifyAutomationRulesChanged();
             RulesList.ItemsSource = null;
             RulesList.ItemsSource = ConfigService.Current.ProcessRules;
         }
@@ -166,6 +178,7 @@ public partial class AutomationPage : Page
     private void OnSaveRulesClick(object sender, RoutedEventArgs e)
     {
         ConfigService.Save();
+        (System.Windows.Application.Current as App)?.NotifyAutomationRulesChanged();
         MainWindow.CurrentWindow?.Notify(L.T("Auto_RulesSavedTitle"), L.T("Auto_RulesSavedMsg"), ControlAppearance.Success);
     }
 }

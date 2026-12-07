@@ -33,19 +33,33 @@ public sealed class ToolkitRuntime : IDisposable
     public LibreMonitorService Libre { get; } = new();
     public OsdService Osd { get; } = new();
 
+    private volatile bool _backgroundSuspended;
+    public bool IsBackgroundSuspended => _backgroundSuspended;
+
     public event Action? StateChanged;
 
     private ToolkitRuntime() { }
 
+    public void SetBackgroundSuspended(bool suspended)
+    {
+        _backgroundSuspended = suspended;
+        if (suspended)
+        {
+            ReleaseBackgroundResources();
+        }
+    }
+
     public TelemetrySnapshot CaptureSnapshot()
     {
+        if (_backgroundSuspended) return new TelemetrySnapshot();
+
         var mux = InsydeDchuBridge.GetGpu();
         var muxMode = mux?.Current ?? GpuMode.Unknown;
         var dgpu = DgpuPowerManager.GetStatus(muxMode);
 
         // CRITICAL: Only poll NVML when dGPU is active (D0) or DiscreteOnly so we NEVER wake up a sleeping GPU in Hybrid mode!
         NvidiaTelemetry nv;
-        if (dgpu.State is DgpuSleepState.PoweredOff or DgpuSleepState.Disabled)
+        if (_backgroundSuspended || dgpu.State is DgpuSleepState.PoweredOff or DgpuSleepState.Disabled)
         {
             Nvml.ReleaseNvmlHandle();
             nv = new NvidiaTelemetry
@@ -68,9 +82,9 @@ public sealed class ToolkitRuntime : IDisposable
             DgpuState = dgpu,
             ClevoSensors = InsydeDchuBridge.GetSensors(),
             CpuMsr = PawnIo.ReadPowerInfo(),
-            Lhm = Libre.Sample(),
+            Lhm = Libre.Sample(allowOpen: !_backgroundSuspended),
             Nvidia = nv,
-            Battery = DisplayAndSystemBridge.ReadBattery(),
+            Battery = DisplayAndSystemBridge.ReadBattery(includeWmiDetails: false),
             DisplayMode = DisplayAndSystemBridge.GetCurrentDisplayMode(),
             WinBoostMode = WindowsPowerBridge.GetBoostMode(),
             WinMaxCpuPct = WindowsPowerBridge.GetMaxCpuStatePct(),
