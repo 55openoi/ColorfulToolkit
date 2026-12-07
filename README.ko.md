@@ -1,6 +1,6 @@
 # ColorfulToolkit
 
-[简体中文](README.md) | [English](README.en.md) | [日本語](README.ja.md) | [한국어](README.ko.md) | [Русский](README.ru.md) | [변경 내역](CHANGELOG.md)
+[简体中文](README.md) | [English](README.en.md) | [日本語](README.ja.md) | [한국어](README.ko.md) | [Русский](README.ru.md) | [변경 내역](CHANGELOG.ko.md)
 
 > [!NOTE]
 > **AI 생성 · AI 번역 및 실기 검증 범위 안내**
@@ -8,6 +8,8 @@
 > * **하드웨어 검증 범위**: 본 도구는 현재 **`COLORFUL P16 23` 모델에서만 실기 테스트 및 검증이 완료**되었습니다. 다른 COLORFUL 시리즈 및 Clevo DCHU 호환 노트북은 범용 인터페이스 지원만 포함되어 있으며 개발자가 직접 실기 테스트를 진행하지 않았습니다. **타 기종에서는 사용자 본인의 책임하에 충분히 테스트한 후 사용하시기 바랍니다.**
 
 [Lenovo Legion Toolkit](https://github.com/BartoszCichecki/LenovoLegionToolkit)에서 영감을 받아 **COLORFUL(칠무지개) 게이밍 노트북 및 Clevo DCHU 플랫폼**을 위해 제작된 가볍고 고해상도(High-DPI)를 지원하는 오픈소스 하드웨어 제어 유틸리티입니다. 순정 Control Center 및 `Fn hotkeys and OSD`를 대체합니다.
+
+![ColorfulToolkit 대시보드 미리보기 — 실시간 모니터링, 전원, 그래픽 및 디스플레이 제어](docs/dashboard-preview.jpg)
 
 ---
 

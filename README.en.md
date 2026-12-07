@@ -1,6 +1,6 @@
 # ColorfulToolkit
 
-[简体中文](README.md) | [English](README.en.md) | [日本語](README.ja.md) | [한국어](README.ko.md) | [Русский](README.ru.md) | [Changelog](CHANGELOG.md)
+[简体中文](README.md) | [English](README.en.md) | [日本語](README.ja.md) | [한국어](README.ko.md) | [Русский](README.ru.md) | [Changelog](CHANGELOG.en.md)
 
 > [!NOTE]
 > **AI-Generated & Compatibility Notice**
@@ -8,6 +8,8 @@
 > * **Hardware Verification Scope**: This tool has **only been physically tested and verified on the `COLORFUL P16 23` laptop**. Other COLORFUL series and Clevo DCHU platforms have not been individually tested on real hardware—please test at your own discretion and review the disclaimer below carefully before use.
 
 A lightweight, native-DPI, open-source laptop control utility inspired by [Lenovo Legion Toolkit](https://github.com/BartoszCichecki/LenovoLegionToolkit), built for **COLORFUL gaming/creator laptops and Clevo DCHU platforms** as a clean replacement for OEM Control Center and `Fn hotkeys and OSD`.
+
+![ColorfulToolkit Dashboard — Live Telemetry, Power, Graphics & Display](docs/dashboard-preview.jpg)
 
 ---
 

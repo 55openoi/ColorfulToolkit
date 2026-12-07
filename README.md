@@ -9,6 +9,8 @@
 
 轻量、高颜值、原生高 DPI 的开源笔记本硬件控制工具箱，灵感源自 [Lenovo Legion Toolkit](https://github.com/BartoszCichecki/LenovoLegionToolkit)，专为 **七彩虹（COLORFUL）游戏本及蓝天（Clevo）DCHU 硬件接口机型** 打造，可用于完整替代原厂 Control Center / `Fn hotkeys and OSD`。
 
+![ColorfulToolkit 界面预览 — 实时监控、性能模式、显卡控制与显示设置](docs/dashboard-preview.jpg)
+
 ---
 
 ## ✨ 核心功能总览
@@ -109,8 +111,10 @@
 ColorfulToolkit/
 ├── P16Toolkit.sln
 ├── build.ps1
-├── CHANGELOG.md
+├── CHANGELOG.md / CHANGELOG.en.md / CHANGELOG.ja.md / CHANGELOG.ko.md / CHANGELOG.ru.md
 ├── README.md / README.en.md / README.ja.md / README.ko.md / README.ru.md
+├── docs/
+│   └── dashboard-preview.jpg
 └── src/
     └── P16Toolkit.App/
         ├── App.xaml(.cs)                 # 命名管道单实例唤醒、效能模式节流、异常兜底、CLI

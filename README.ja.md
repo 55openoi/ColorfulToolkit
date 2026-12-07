@@ -1,6 +1,6 @@
 # ColorfulToolkit
 
-[简体中文](README.md) | [English](README.en.md) | [日本語](README.ja.md) | [한국어](README.ko.md) | [Русский](README.ru.md) | [更新履歴](CHANGELOG.md)
+[简体中文](README.md) | [English](README.en.md) | [日本語](README.ja.md) | [한국어](README.ko.md) | [Русский](README.ru.md) | [更新履歴](CHANGELOG.ja.md)
 
 > [!NOTE]
 > **AI 生成・AI 翻訳・実機検証範囲に関するお知らせ**
@@ -8,6 +8,8 @@
 > * **実機検証範囲**：本ツールは **`COLORFUL P16 23` でのみ実機動作確認済み** です。その他の COLORFUL 製機種および Clevo DCHU 互換ノートPC については、汎用認識のみ対応しており実機での個別テストは行っておりません。**他機種ではご自身の責任で動作確認を行った上でご使用ください**。
 
 [Lenovo Legion Toolkit](https://github.com/BartoszCichecki/LenovoLegionToolkit) に着想を得た、軽量・高 DPI 対応のオープンソースハードウェア制御ツールです。**COLORFUL（七彩虹）製ノートPC および Clevo DCHU 対応機種** 向けに設計されており、純正 Control Center / `Fn hotkeys and OSD` の代替として動作します。
+
+![ColorfulToolkit メイン画面 — ライブモニタリング・電源・GPU・ディスプレイ管理](docs/dashboard-preview.jpg)
 
 ---
 

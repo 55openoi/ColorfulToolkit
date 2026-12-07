@@ -1,12 +1,17 @@
-# 更新日志 / Changelog
+# 更新日志
 
-[简体中文](README.md) | [English](README.en.md) | [日本語](README.ja.md) | [한국어](README.ko.md) | [Русский](README.ru.md)
+[简体中文](CHANGELOG.md) | [English](CHANGELOG.en.md) | [日本語](CHANGELOG.ja.md) | [한국어](CHANGELOG.ko.md) | [Русский](CHANGELOG.ru.md) | [返回项目说明](README.md)
+
+> [!NOTE]
+> **AI 生成、AI 翻译与实机验证声明**
+> * 本项目及更新日志内容主要由 **AI 辅助生成与整理**；**英语（`CHANGELOG.en.md`）、日语（`CHANGELOG.ja.md`）、韩语（`CHANGELOG.ko.md`）与俄语（`CHANGELOG.ru.md`）更新日志以及对应多语言界面和 README 文档均由 AI 辅助翻译生成**，细节表述如存在细微偏差请以实际代码与简体中文版本为准。
+> * **实机验证范围**：本工具目前仅在 **`COLORFUL P16 23`** 机型上完成实机验证；其他七彩虹及蓝天（Clevo）DCHU 机型未经过作者逐一实机测试，使用前请自行测试并自担风险。
 
 ---
 
 ## v1.1.2 (2026-12-07)
 
-### ⚡ 后台 CPU 与内存占用深度优化（Background CPU & Memory Optimization）
+### ⚡ 后台 CPU 与内存占用深度优化
 * **托盘驻留挂起与 Windows 效能模式（EcoQoS）**：
   * 当以 `--tray` 静默启动、最小化到托盘或关闭主窗口隐藏至托盘时（`App` / `MainWindow` / `ToolkitRuntime`），自动启用 `IsBackgroundSuspended` 并调用 `SetProcessInformation(ProcessPowerThrottlingClass)` 开启 Windows 效能模式；同时释放 `LibreHardwareMonitor` 与 `NVML` 后台句柄，并在采样收尾后执行两阶段 Working Set 内存整理。
   * 从托盘或 `Fn + Esc` 再次呼出主窗口时自动解除效能模式与挂起状态，恢复实时监控。
@@ -23,11 +28,11 @@
   * `LibreMonitorService.Sample(allowOpen: false)` 避免在后台挂起态意外重新打开硬件句柄。
 * **本地压测结果**：在 3 轮窗口开关压测与 8 秒后台静置观测中，所有关闭的 `MainWindow` 实例均可被 GC 正常回收，后台静置 8 秒累计 CPU 时间约 `0.0312 s`（接近 `0%`），私有内存不再持续增长（`-88 KB / 8s` 稳态）。
 
-### 🌐 新增多语言支持（Korean & Russian）
-* 新增 **韩语（`한국어` / `ko-KR`）** 与 **俄语（`Русский` / `ru-RU`）** 完整本地化：
+### 🌐 新增韩语与俄语多语言支持
+* 新增 **韩语（`한국어` / `ko-KR`）** 与 **俄语（`Русский` / `ru-RU`）** 完整本地化（UI 与文档由 AI 辅助翻译生成）：
   * 新增 `Strings.ko-KR.xaml` 与 `Strings.ru-RU.xaml`（各 225 项界面键）以及 `LocalizationService` 运行时字典 `KoStrings` 与 `RuStrings`（各 364 项文本），并与中/英/日严格对齐。
   * 支持 `跟随系统 (Auto)` 自动识别韩语与俄语系统环境，并在「设置与 OSD -> 界面语言」中实时热切换（同步更新托盘菜单）。
-  * 更新多语言文档并新增 [README.ko.md](README.ko.md) 与 [README.ru.md](README.ru.md)（非中文界面及文档均由 AI 辅助翻译）。
+  * 更新多语言文档，新增 [README.ko.md](README.ko.md)、[README.ru.md](README.ru.md) 与多语言更新日志。
 
 ---
 
@@ -40,7 +45,7 @@
 ---
 
 ## v1.1.0 (2026-12-06)
-* 新增全局快捷键录制（含 `Ctrl+Alt+F1~F5` 预设与冲突检查）、分辨率动态枚举与联动刷新率切换、14 项独立 OSD 过滤开关、首页自定义刷新间隔（`500 ms` ~ `5000 ms`）及中/英/日三语切换。
+* 新增全局快捷键录制（含 `Ctrl+Alt+F1~F5` 预设与冲突检查）、分辨率动态枚举与联动刷新率切换、14 项独立 OSD 过滤开关、首页自定义刷新间隔（`500 ms` ~ `5000 ms`）及中/英/日三语切换（英语与日语界面及文档由 AI 辅助翻译生成）。
 
 ---
 

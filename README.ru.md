@@ -1,6 +1,6 @@
 # ColorfulToolkit
 
-[简体中文](README.md) | [English](README.en.md) | [日本語](README.ja.md) | [한국어](README.ko.md) | [Русский](README.ru.md) | [История изменений](CHANGELOG.md)
+[简体中文](README.md) | [English](README.en.md) | [日本語](README.ja.md) | [한국어](README.ko.md) | [Русский](README.ru.md) | [История изменений](CHANGELOG.ru.md)
 
 > [!NOTE]
 > **Уведомление об ИИ-генерации, переводе и совместимости**
@@ -8,6 +8,8 @@
 > * **Область проверки на реальном железе**: программа **проверена только на ноутбуке `COLORFUL P16 23`**. Для других моделей COLORFUL и платформ Clevo DCHU реализовано общее определение через SMBIOS, однако реальное тестирование на них автором не проводилось — **используйте на других устройствах на свой страх и риск**.
 
 Лёгкая открытая утилита с поддержкой High-DPI для управления аппаратным обеспечением ноутбуков **COLORFUL и платформ Clevo DCHU**, вдохновлённая [Lenovo Legion Toolkit](https://github.com/BartoszCichecki/LenovoLegionToolkit) и предназначенная для замены штатного Control Center и `Fn hotkeys and OSD`.
+
+![Обзор интерфейса ColorfulToolkit — мониторинг, питание, графика и дисплей](docs/dashboard-preview.jpg)
 
 ---
 

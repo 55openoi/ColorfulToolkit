@@ -1,0 +1,53 @@
+# Changelog
+
+[简体中文](CHANGELOG.md) | [English](CHANGELOG.en.md) | [日本語](CHANGELOG.ja.md) | [한국어](CHANGELOG.ko.md) | [Русский](CHANGELOG.ru.md) | [Back to README](README.en.md)
+
+> [!NOTE]
+> **AI-Generated & AI-Translated Notice**
+> * This project and its release notes were primarily authored with **AI assistance**. **All non-Chinese localizations and documentation—including this English changelog (`CHANGELOG.en.md`), as well as Japanese, Korean, and Russian UI strings, READMEs, and changelogs—were translated with AI assistance** and may contain minor wording inaccuracies.
+> * **Hardware Verification Scope**: Tested on physical hardware **only on `COLORFUL P16 23`**. Other COLORFUL and Clevo DCHU laptops have not been individually tested by the author; please verify on your own hardware at your own risk.
+
+---
+
+## v1.1.2 (2026-12-07)
+
+### ⚡ Background CPU & Memory Optimization
+* **Tray Suspension & Windows Efficiency Mode (`EcoQoS`)**:
+  * When launched silently with `--tray`, minimized to tray, or closed to tray (`App` / `MainWindow` / `ToolkitRuntime`), automatically enables `IsBackgroundSuspended` and switches the process into Windows Efficiency Mode via `SetProcessInformation(ProcessPowerThrottlingClass)`. Releases `LibreHardwareMonitor` and `NVML` handles and performs a two-pass Working Set trim after in-flight polling settles.
+  * Automatically exits Efficiency Mode and resumes monitoring when the main window is restored from the tray or via `Fn + Esc`.
+* **Eliminated Orphaned Page Timers & Window/Event Leaks**:
+  * Added `PagePollingGuard` to coordinate `DispatcherTimer` lifecycles across `DashboardPage`, `FanControlPage`, and `PowerControlPage`, fixing race conditions where navigating away or hiding the window mid-poll left timers ticking in the background.
+  * Detached page subscriptions to static events (`StateChanged`, `HotkeysChanged`, `LanguageChanged`, `HostDeactivating`) and cleared `RootNav` navigation caches on window hide/close so closed `MainWindow` instances are promptly reclaimed by the garbage collector.
+* **Event-Driven Lock-Key Hook Replacing 160 ms Polling**:
+  * Removed the `160 ms` `GetKeyState` polling timer in `HotkeyService`; replaced it with an on-demand `WH_KEYBOARD_LL` low-level keyboard hook that is installed only when both OSD and Caps/Num Lock OSD notifications are enabled, reacting strictly to `Caps Lock` / `Num Lock` key events with zero periodic wakeups.
+* **Zero-Allocation Process Snapshots & On-Demand Rule Monitoring**:
+  * `AutomationService` now stops its background scan timer completely when no process automation rules are enabled. When rules are active (`4 s` interval), replaced `Process.GetProcesses()` with native Win32 `CreateToolhelp32Snapshot` / `Process32FirstW` / `Process32NextW`, eliminating periodic managed `Process` object and handle allocations and refreshing monitor state immediately when rules are saved or deleted.
+* **Hardware Bridge WMI Disposal & Lightweight Reads**:
+  * Added explicit `using` disposal for `ManagementObject` instances in `DgpuPowerManager` and added a 30-second throttle when repeated GPU discovery misses;
+  * Switched high-frequency dashboard battery polling (`DisplayAndSystemBridge.ReadBattery(includeWmiDetails: false)`) to zero-allocation `GetSystemPowerStatus` (`WindowsPowerBridge.GetQuickBatteryStatus`), deferring WMI battery health queries to `KeyboardDevicePage`, and added a 10-second cache for display resolution enumeration;
+  * Guarded `LibreMonitorService.Sample(allowOpen: false)` against reopening hardware handles while suspended.
+* **Local Soak Test Results**: Across 3 open/close window cycles and an 8-second background idle observation, all closed `MainWindow` instances were collected by GC, background CPU usage measured ~`0.0312 s` over 8 s (`~0%` CPU), and private memory remained steady (`-88 KB / 8s`).
+
+### 🌐 Korean & Russian Localization
+* Added full **Korean (`한국어` / `ko-KR`)** and **Russian (`Русский` / `ru-RU`)** localization (**UI strings and documentation translated with AI assistance**):
+  * Added `Strings.ko-KR.xaml` and `Strings.ru-RU.xaml` (225 XAML keys each) plus `LocalizationService` runtime dictionaries `KoStrings` and `RuStrings` (364 entries each), verified in strict parity with Chinese, English, and Japanese.
+  * Added `ko-KR` / `ru-RU` OS locale detection for `Auto` mode and instant runtime switching in `Settings & OSD -> UI Language` (updating tray menus immediately).
+  * Updated multilingual documentation and added [README.ko.md](README.ko.md), [README.ru.md](README.ru.md), and translated changelogs.
+
+---
+
+## v1.1.1 (2026-12-07)
+* **Renamed to `ColorfulToolkit`**: Unified executable (`ColorfulToolkit.exe`), window title, tray tooltip, startup scheduled task, single-instance named pipe, and data folder (`%LOCALAPPDATA%\ColorfulToolkit`, with automatic migration from legacy `P16Toolkit` configs).
+* **Fixed NVIDIA NVML Startup & Wake Crash**: Hardened native exception guards in `NvidiaNvmlBridge` and `DgpuPowerManager` when the dGPU sleeps in hybrid mode or a mobile VBIOS rejects calls such as `nvmlDeviceGetMaxClockInfo`.
+* **Default `Fn + Esc` Quick Show Hotkey (Customizable)**: Listens to Clevo DCHU `OutLog` (`Arg001^149`) so pressing hardware **`Fn + Esc`** quickly brings up the window by default, customizable or clearable in Settings.
+* **Settings UI Fixes & About Card**: Fixed right-edge clipping on long hotkey labels, wired `PreviewKeyDown` recording, and added a Version & GitHub info card.
+
+---
+
+## v1.1.0 (2026-12-06)
+* Added global hotkey recording (`Ctrl+Alt+F1~F5` presets & conflict checks), dynamic resolution enumeration with synced refresh rates, 14 per-control OSD filters, configurable dashboard polling interval (`500 ms` ~ `5000 ms`), and runtime Chinese/English/Japanese switching (English & Japanese UI/docs AI-translated).
+
+---
+
+## v1.0.0 (2026-12-06)
+* Initial release: Clevo DCHU performance modes, dual-fan 3-point curves, battery charge thresholds, keyboard backlight, zero-wake dGPU sleep management, NVAPI DRS FPS limit, PawnIO Intel `MSR 0x610` power caps, Windows `powrprof` tuning, automation rules, and CLI support.
