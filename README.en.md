@@ -39,7 +39,7 @@ A lightweight, native-DPI, open-source laptop control utility inspired by [Lenov
 * **Automation, Low-Overhead Tray Idle & CLI**
   * AC/DC power rules and per-game process automation (via native `CreateToolhelp32Snapshot`, idle-stopped when no rules are active) with automatic restore on exit.
   * Hiding to tray suspends page timers (`PagePollingGuard`), releases background sensor handles, enters Windows Efficiency Mode (`EcoQoS`), and trims working set (~`0%` idle CPU with steady memory).
-  * CLI flags: `--tray`, `--mode quiet|powersaving|performance|entertainment`, `--gpu-pl <W>`, `--cpu-pl <PL1> <PL2>`, `--refresh <Hz>`.
+  * CLI flags: `--tray`, `--mode quiet|powersaving|performance|entertainment`, `--gpu-pl <W>`, `--cpu-pl <PL1> <PL2>`, `--cpu-freq <MHz>`, `--refresh <Hz>`.
 
 ---
 

@@ -109,6 +109,7 @@
     <sys:String x:Key="Power_Boost6">6 - 효율적 적극적 보장</sys:String>
     <sys:String x:Key="Power_MaxState">최대 프로세서 상태</sys:String>
     <sys:String x:Key="Power_MaxFreq">최대 주파수 제한</sys:String>
+    <sys:String x:Key="Power_ApplyFreq">주파수 적용</sys:String>
     <sys:String x:Key="Power_Epp">에너지 효율 선호도 (EPP)</sys:String>
     <sys:String x:Key="Power_ApplyWin">정책 적용</sys:String>
     <sys:String x:Key="Power_ResetDefault">기본값 복원</sys:String>
@@ -171,6 +172,7 @@
     <sys:String x:Key="Auto_DcTitle">배터리 프로필</sys:String>
     <sys:String x:Key="Auto_Test">테스트</sys:String>
     <sys:String x:Key="Auto_PerfMode">성능 모드</sys:String>
+    <sys:String x:Key="Auto_CpuFreq">CPU 최대 주파수 (MHz)</sys:String>
     <sys:String x:Key="Auto_GpuW">GPU 전력 (W)</sys:String>
     <sys:String x:Key="Auto_Refresh">주사율</sys:String>
     <sys:String x:Key="Auto_SaveAcDc">AC/DC 정책 저장</sys:String>
@@ -180,6 +182,7 @@
     <sys:String x:Key="Auto_RestoreOnExit">종료 시 복원</sys:String>
     <sys:String x:Key="Auto_Delete">삭제</sys:String>
     <sys:String x:Key="Auto_ProcNames">프로세스 이름 (쉼표로 구분)</sys:String>
+    <sys:String x:Key="Auto_CpuFreqShort">CPU 주파수</sys:String>
     <sys:String x:Key="Auto_GpuWattsShort">GPU 전력</sys:String>
     <sys:String x:Key="Auto_HzShort">주사율 Hz</sys:String>
 

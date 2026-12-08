@@ -151,6 +151,7 @@ public sealed class AutomationService : IDisposable
                 ClevoMode = matched.ClevoMode,
                 CpuPl1Watts = matched.CpuPl1Watts,
                 CpuPl2Watts = matched.CpuPl2Watts,
+                WindowsMaxFreqMhz = matched.WindowsMaxFreqMhz,
                 GpuPowerLimitWatts = matched.GpuPowerLimitWatts,
                 GpuMaxClockMhz = matched.GpuMaxClockMhz,
                 RefreshRateHz = matched.RefreshRateHz
@@ -202,12 +203,14 @@ public sealed class AutomationService : IDisposable
         var msr = ToolkitRuntime.Instance.PawnIo.ReadPowerInfo();
         var nv = ToolkitRuntime.Instance.Nvml.ReadTelemetry();
         var disp = DisplayAndSystemBridge.GetCurrentDisplayMode();
+        int maxFreq = WindowsPowerBridge.GetMaxCpuFreqMhz();
         return new PowerCapProfile
         {
             Name = L.T("Auto_GameRestored"),
             ClevoMode = (int)InsydeDchuBridge.GetPowerMode(),
             CpuPl1Watts = msr.Available && msr.CanWrite ? (int)Math.Round(msr.Pl1Watts) : null,
             CpuPl2Watts = msr.Available && msr.CanWrite ? (int)Math.Round(msr.Pl2Watts) : null,
+            WindowsMaxFreqMhz = maxFreq,
             GpuPowerLimitWatts = nv.Available ? (int)Math.Round(nv.CurrentPowerLimitWatts) : null,
             GpuMaxClockMhz = nv.Available ? nv.ActiveLockedClockCapMHz : null,
             RefreshRateHz = disp.RefreshHz > 0 ? disp.RefreshHz : null

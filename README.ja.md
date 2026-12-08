@@ -39,7 +39,7 @@
 * **自動連携・省電力トレイ待機・CLI**
   * AC / バッテリー切替時の自動プロファイル適用、ゲーム/アプリ起動中の自動適用＆終了時復元（未設定時はスキャン停止、有効時はネイティブ `CreateToolhelp32Snapshot` を使用）。
   * トレイ格納時はページタイマー停止・センサーハンドル解放・Windows 効率モード（EcoQoS）移行とメモリ整理を行い、待機 CPU 約 `0%` を維持します。
-  * CLI オプション：`--tray`、`--mode quiet|powersaving|performance|entertainment`、`--gpu-pl <W>`、`--cpu-pl <PL1> <PL2>`、`--refresh <Hz>`。
+  * CLI オプション：`--tray`、`--mode quiet|powersaving|performance|entertainment`、`--gpu-pl <W>`、`--cpu-pl <PL1> <PL2>`、`--cpu-freq <MHz>`、`--refresh <Hz>`。
 
 ---
 

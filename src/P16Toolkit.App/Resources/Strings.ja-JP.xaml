@@ -109,6 +109,7 @@
     <sys:String x:Key="Power_Boost6">6 - 効率アグレッシブ保証</sys:String>
     <sys:String x:Key="Power_MaxState">最大プロセッサ状態</sys:String>
     <sys:String x:Key="Power_MaxFreq">最大周波数上限</sys:String>
+    <sys:String x:Key="Power_ApplyFreq">上限を適用</sys:String>
     <sys:String x:Key="Power_Epp">省電力優先度 (EPP)</sys:String>
     <sys:String x:Key="Power_ApplyWin">制御を適用</sys:String>
     <sys:String x:Key="Power_ResetDefault">既定に戻す</sys:String>
@@ -171,6 +172,7 @@
     <sys:String x:Key="Auto_DcTitle">バッテリーモード</sys:String>
     <sys:String x:Key="Auto_Test">テスト</sys:String>
     <sys:String x:Key="Auto_PerfMode">動作モード</sys:String>
+    <sys:String x:Key="Auto_CpuFreq">CPU 最大周波数 (MHz)</sys:String>
     <sys:String x:Key="Auto_GpuW">GPU 上限 (W)</sys:String>
     <sys:String x:Key="Auto_Refresh">リフレッシュ</sys:String>
     <sys:String x:Key="Auto_SaveAcDc">AC/DC 設定を保存</sys:String>
@@ -180,6 +182,7 @@
     <sys:String x:Key="Auto_RestoreOnExit">終了時に復元</sys:String>
     <sys:String x:Key="Auto_Delete">削除</sys:String>
     <sys:String x:Key="Auto_ProcNames">プロセス名（カンマ区切り）</sys:String>
+    <sys:String x:Key="Auto_CpuFreqShort">CPU 上限 MHz</sys:String>
     <sys:String x:Key="Auto_GpuWattsShort">GPU 電力</sys:String>
     <sys:String x:Key="Auto_HzShort">Hz</sys:String>
 

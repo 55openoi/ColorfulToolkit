@@ -12,6 +12,16 @@ namespace P16Toolkit.Views.Pages;
 
 public partial class PowerControlPage : Page
 {
+    private static readonly System.Windows.Media.SolidColorBrush BrushCapActive = FreezeBrush(251, 191, 36);
+    private static readonly System.Windows.Media.SolidColorBrush BrushCapNormal = FreezeBrush(147, 197, 253);
+
+    private static System.Windows.Media.SolidColorBrush FreezeBrush(byte r, byte g, byte b)
+    {
+        var brush = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(r, g, b));
+        brush.Freeze();
+        return brush;
+    }
+
     private readonly DispatcherTimer _timer;
     private readonly PagePollingGuard _pollGuard;
     private bool _loading;
@@ -92,7 +102,7 @@ public partial class PowerControlPage : Page
             }
 
             WinMaxPctSlider.Value = Math.Clamp(maxPct, 30, 100);
-            WinMaxFreqSlider.Value = maxFreq == 0 ? 0 : Math.Clamp(maxFreq, 1000, 4500);
+            WinMaxFreqSlider.Value = maxFreq <= 0 ? 700 : Math.Clamp(maxFreq, 800, 6000);
             WinEppSlider.Value = Math.Clamp(epp, 0, 100);
             UpdateSliderLabels();
             await RefreshLiveAsync();
@@ -106,9 +116,11 @@ public partial class PowerControlPage : Page
     private async Task RefreshLiveAsync()
     {
         if (!_pollGuard.CanPoll) return;
-        var (nv, msr) = await Task.Run(() => (
+        var (nv, msr, lhm, activeFreqCap) = await Task.Run(() => (
             ToolkitRuntime.Instance.Nvml.ReadTelemetry(),
-            ToolkitRuntime.Instance.PawnIo.ReadPowerInfo()
+            ToolkitRuntime.Instance.PawnIo.ReadPowerInfo(),
+            ToolkitRuntime.Instance.Libre.Sample(allowOpen: true),
+            WindowsPowerBridge.GetMaxCpuFreqMhz()
         ));
         if (!_pollGuard.CanPoll) return;
 
@@ -142,6 +154,20 @@ public partial class PowerControlPage : Page
             CpuLiveReadout.Text = L.T("Power_MsrUnavailable");
             CpuMsrStatusText.Text = msr.StatusText;
         }
+
+        if (lhm.CpuAvgClockMhz > 0)
+        {
+            WinLiveReadout.Text = activeFreqCap > 0
+                ? L.F("Power_WinLiveClockCapFmt", lhm.CpuAvgClockMhz / 1000.0, WindowsPowerBridge.FormatFreqGhz(activeFreqCap))
+                : L.F("Power_WinLiveClockNoCapFmt", lhm.CpuAvgClockMhz / 1000.0);
+        }
+        else
+        {
+            WinLiveReadout.Text = activeFreqCap > 0
+                ? L.F("Power_WinLiveCapOnlyFmt", WindowsPowerBridge.FormatFreqGhz(activeFreqCap))
+                : L.T("Power_WinLiveNoCapOnly");
+        }
+        WinLiveReadout.Foreground = activeFreqCap > 0 ? BrushCapActive : BrushCapNormal;
     }
 
     private void UpdateSliderLabels()
@@ -153,7 +179,7 @@ public partial class PowerControlPage : Page
         if (CpuPl2ValueText != null && CpuPl2Slider != null) CpuPl2ValueText.Text = $"{CpuPl2Slider.Value:F0} W";
         if (CpuTauValueText != null && CpuTauSlider != null) CpuTauValueText.Text = $"{CpuTauSlider.Value:F0} s";
         if (WinMaxPctText != null && WinMaxPctSlider != null) WinMaxPctText.Text = $"{WinMaxPctSlider.Value:F0}%";
-        if (WinMaxFreqText != null && WinMaxFreqSlider != null) WinMaxFreqText.Text = WinMaxFreqSlider.Value < 100 ? L.T("Power_UnlimitedShort") : $"{WinMaxFreqSlider.Value:F0} MHz";
+        if (WinMaxFreqText != null && WinMaxFreqSlider != null) WinMaxFreqText.Text = WinMaxFreqSlider.Value < 800 ? L.T("Power_UnlimitedShort") : WindowsPowerBridge.FormatFreqGhz((int)Math.Round(WinMaxFreqSlider.Value));
         if (WinEppText != null && WinEppSlider != null) WinEppText.Text = $"{WinEppSlider.Value:F0}";
     }
 
@@ -285,7 +311,7 @@ public partial class PowerControlPage : Page
             GpuPowerLimitWatts = (int)Math.Round(GpuWattSlider.Value),
             WindowsBoostMode = BoostModeBox.SelectedItem is ComboBoxItem ci && int.TryParse(ci.Tag?.ToString(), out int b) ? b : null,
             WindowsMaxCpuPct = (int)Math.Round(WinMaxPctSlider.Value),
-            WindowsMaxFreqMhz = (int)Math.Round(WinMaxFreqSlider.Value),
+            WindowsMaxFreqMhz = WinMaxFreqSlider.Value < 800 ? 0 : (int)Math.Round(WinMaxFreqSlider.Value),
             WindowsEpp = (int)Math.Round(WinEppSlider.Value)
         };
         ConfigService.Save();
@@ -302,11 +328,37 @@ public partial class PowerControlPage : Page
         }
     }
 
+    private async void OnWinFreqPreset(object sender, RoutedEventArgs e)
+    {
+        if (sender is FrameworkElement { Tag: string tag } && int.TryParse(tag, out int mhz))
+        {
+            WinMaxFreqSlider.Value = mhz <= 0 ? 700 : Math.Clamp(mhz, 800, 6000);
+            await ApplyWinMaxFreqCoreAsync(mhz <= 0 ? 0 : mhz);
+        }
+    }
+
+    private async void OnApplyWinMaxFreq(object sender, RoutedEventArgs e)
+    {
+        int freq = WinMaxFreqSlider.Value < 800 ? 0 : (int)Math.Round(WinMaxFreqSlider.Value);
+        await ApplyWinMaxFreqCoreAsync(freq);
+    }
+
+    private async Task ApplyWinMaxFreqCoreAsync(int freqMhz)
+    {
+        var (ok, msg) = await Task.Run(() =>
+        {
+            bool s = ToolkitRuntime.Instance.SetCpuMaxFreqMhz(freqMhz, showOsd: true, out string m);
+            return (s, m);
+        });
+        MainWindow.CurrentWindow?.Notify(L.T("Power_NotifyCpuFreq"), msg, ok ? ControlAppearance.Success : ControlAppearance.Danger);
+        await RefreshLiveAsync();
+    }
+
     private async void OnApplyWinPower(object sender, RoutedEventArgs e)
     {
         int boost = BoostModeBox.SelectedItem is ComboBoxItem ci && int.TryParse(ci.Tag?.ToString(), out int b) ? b : 2;
         int pct = (int)Math.Round(WinMaxPctSlider.Value);
-        int freq = WinMaxFreqSlider.Value < 100 ? 0 : (int)Math.Round(WinMaxFreqSlider.Value);
+        int freq = WinMaxFreqSlider.Value < 800 ? 0 : (int)Math.Round(WinMaxFreqSlider.Value);
         int epp = (int)Math.Round(WinEppSlider.Value);
 
         await Task.Run(() =>
@@ -316,10 +368,12 @@ public partial class PowerControlPage : Page
             WindowsPowerBridge.SetMaxCpuFreqMhz(freq);
             WindowsPowerBridge.SetEpp(epp);
         });
+        int readFreq = await Task.Run(WindowsPowerBridge.GetMaxCpuFreqMhz);
 
-        string freqStr = freq == 0 ? L.T("Power_NoFreq") : $"{freq} MHz";
+        string freqStr = readFreq <= 0 ? L.T("Power_NoFreq") : WindowsPowerBridge.FormatFreqGhz(readFreq);
         ToolkitRuntime.Instance.Osd.Show(OsdCategory.PowerLimit, L.T("Power_OsdWinSys"), L.F("Power_OsdWinSysSubFmt", boost, pct, freqStr), "\uE950", null, pct / 100.0);
         MainWindow.CurrentWindow?.Notify(L.T("Power_NotifyWinTitle"), L.F("Power_NotifyWinSubFmt", boost, pct, freqStr, epp), ControlAppearance.Success);
+        await RefreshLiveAsync();
     }
 
     private async void OnResetWinPower(object sender, RoutedEventArgs e)
@@ -327,7 +381,7 @@ public partial class PowerControlPage : Page
         _loading = true;
         BoostModeBox.SelectedIndex = 2;
         WinMaxPctSlider.Value = 100;
-        WinMaxFreqSlider.Value = 0;
+        WinMaxFreqSlider.Value = 700;
         WinEppSlider.Value = 50;
         UpdateSliderLabels();
         _loading = false;
@@ -340,5 +394,6 @@ public partial class PowerControlPage : Page
             WindowsPowerBridge.SetEpp(50);
         });
         MainWindow.CurrentWindow?.Notify(L.T("Power_ResetTitle"), L.T("Power_ResetMsg"), ControlAppearance.Info);
+        await RefreshLiveAsync();
     }
 }

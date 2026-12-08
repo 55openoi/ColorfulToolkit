@@ -9,6 +9,17 @@
 
 ---
 
+## v1.1.3 (2026-12-08)
+
+### 🚀 CPU Max Frequency Cap & UI Improvements
+* **Fixed Windows `PROCFREQMAX` GUIDs**: Fixed typoed GUIDs in `WindowsPowerBridge` so frequency caps properly apply across `PROCFREQMAX` (P-Core/Global), `PROCFREQMAX1` (E-Core), and `PROCFREQMAX2` (AC/DC) with immediate scheme reactivation, active-plan verification, and safe fallback on non-hybrid CPUs.
+* **Power & Clocks UX Upgrade**:
+  * Expanded `Max Frequency Cap` to **`Unlimited` + `0.8 ~ 6.0 GHz`**, unified slider, header telemetry, OSD, and Dashboard tooltip displays in **`GHz`**, and widened label columns to prevent text clipping.
+  * Added quick presets (`2.3 / 3.0 / 3.5 / 4.0 GHz` / `Off`) and a standalone **Apply Freq** button.
+* **Automation, CLI & Version**: Added **Max CPU Freq (MHz)** to AC/DC profiles and process rules (with restore on exit), added CLI `--cpu-freq <MHz>`, and bumped version to `v1.1.3`.
+
+---
+
 ## v1.1.2 (2026-12-07)
 
 ### ⚡ Background CPU & Memory Optimization

@@ -6,7 +6,7 @@ namespace P16Toolkit.Services;
 public static class CliHandler
 {
     /// <summary>
-    /// Handles one-shot CLI switches (`--mode`, `--gpu-pl`, `--cpu-pl`, `--refresh`, `--osd`) without launching GUI.
+    /// Handles one-shot CLI switches (`--mode`, `--gpu-pl`, `--cpu-pl`, `--cpu-freq`, `--refresh`, `--osd`) without launching GUI.
     /// Returns true if execution should terminate after CLI work.
     /// </summary>
     public static bool TryRunOneShot(string[] args, out int exitCode)
@@ -44,6 +44,11 @@ public static class CliHandler
                         || !double.TryParse(args[++i], out double pl2)
                         || !rt.SetCpuMsrLimits(pl1, pl2, null, showOsd: false, out _))
                         exitCode = 4;
+                    break;
+
+                case "--cpu-freq" when i + 1 < args.Length:
+                    hasAction = true;
+                    if (!int.TryParse(args[++i], out int mhz) || !rt.SetCpuMaxFreqMhz(mhz, showOsd: false, out _)) exitCode = 6;
                     break;
 
                 case "--refresh" when i + 1 < args.Length:

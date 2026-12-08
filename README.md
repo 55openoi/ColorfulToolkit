@@ -38,7 +38,7 @@
   * **全局快捷键点击录制（含 `Fn + Esc` 快速呼出）**：默认支持按下原厂控制中心键 **`Fn + Esc`** 快速呼出 ColorfulToolkit 主窗口，也可在设置页点击任意快捷键按钮录制自定义组合键（Ctrl / Alt / Shift / Win + 按键，支持直接录制 `Fn + Esc`），并支持冲突检查、单独清除与恢复默认（默认 `Fn + Esc` + `Ctrl + Alt + F1 ~ F5`）。
 * **自动化联动 & CLI**
   * 插电 / 离电自动切换完整硬件与功耗方案；游戏/软件进程触发与退出自动还原。
-  * 命令行参数：`--tray`、`--mode quiet|powersaving|performance|entertainment`、`--gpu-pl <W>`、`--cpu-pl <PL1> <PL2>`、`--refresh <Hz>`。
+  * 命令行参数：`--tray`、`--mode quiet|powersaving|performance|entertainment`、`--gpu-pl <W>`、`--cpu-pl <PL1> <PL2>`、`--cpu-freq <MHz>`、`--refresh <Hz>`。
 
 ---
 

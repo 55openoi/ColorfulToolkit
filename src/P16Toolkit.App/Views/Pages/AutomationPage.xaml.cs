@@ -71,12 +71,14 @@ public partial class AutomationPage : Page
             AcModeBox.SelectedValue = cfg.OnAcProfile.ClevoMode;
             AcCpuPl1.Text = (cfg.OnAcProfile.CpuPl1Watts ?? 55).ToString();
             AcCpuPl2.Text = (cfg.OnAcProfile.CpuPl2Watts ?? 90).ToString();
+            AcCpuFreq.Text = (cfg.OnAcProfile.WindowsMaxFreqMhz ?? 0).ToString();
             AcGpuPl.Text = (cfg.OnAcProfile.GpuPowerLimitWatts ?? 115).ToString();
             SelectHz(AcHzBox, cfg.OnAcProfile.RefreshRateHz ?? 165);
 
             DcModeBox.SelectedValue = cfg.OnBatteryProfile.ClevoMode;
             DcCpuPl1.Text = (cfg.OnBatteryProfile.CpuPl1Watts ?? 20).ToString();
             DcCpuPl2.Text = (cfg.OnBatteryProfile.CpuPl2Watts ?? 30).ToString();
+            DcCpuFreq.Text = (cfg.OnBatteryProfile.WindowsMaxFreqMhz ?? 2400).ToString();
             DcGpuPl.Text = (cfg.OnBatteryProfile.GpuPowerLimitWatts ?? 35).ToString();
             SelectHz(DcHzBox, cfg.OnBatteryProfile.RefreshRateHz ?? 60);
 
@@ -106,12 +108,14 @@ public partial class AutomationPage : Page
         cfg.OnAcProfile.ClevoMode = AcModeBox.SelectedValue is int m1 ? m1 : 2;
         if (int.TryParse(AcCpuPl1.Text, out int ap1)) cfg.OnAcProfile.CpuPl1Watts = ap1;
         if (int.TryParse(AcCpuPl2.Text, out int ap2)) cfg.OnAcProfile.CpuPl2Watts = ap2;
+        if (int.TryParse(AcCpuFreq.Text, out int afreq)) cfg.OnAcProfile.WindowsMaxFreqMhz = Math.Max(0, afreq);
         if (int.TryParse(AcGpuPl.Text, out int agp)) cfg.OnAcProfile.GpuPowerLimitWatts = agp;
         if (AcHzBox.SelectedItem is ComboBoxItem ahz && int.TryParse(ahz.Tag?.ToString(), out int hz1)) cfg.OnAcProfile.RefreshRateHz = hz1;
 
         cfg.OnBatteryProfile.ClevoMode = DcModeBox.SelectedValue is int m2 ? m2 : 1;
         if (int.TryParse(DcCpuPl1.Text, out int dp1)) cfg.OnBatteryProfile.CpuPl1Watts = dp1;
         if (int.TryParse(DcCpuPl2.Text, out int dp2)) cfg.OnBatteryProfile.CpuPl2Watts = dp2;
+        if (int.TryParse(DcCpuFreq.Text, out int dfreq)) cfg.OnBatteryProfile.WindowsMaxFreqMhz = Math.Max(0, dfreq);
         if (int.TryParse(DcGpuPl.Text, out int dgp)) cfg.OnBatteryProfile.GpuPowerLimitWatts = dgp;
         if (DcHzBox.SelectedItem is ComboBoxItem dhz && int.TryParse(dhz.Tag?.ToString(), out int hz2)) cfg.OnBatteryProfile.RefreshRateHz = hz2;
 

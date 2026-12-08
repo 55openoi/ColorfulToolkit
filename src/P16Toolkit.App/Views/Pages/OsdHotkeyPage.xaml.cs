@@ -187,7 +187,7 @@ public partial class OsdHotkeyPage : Page
             int plus = infoVer.IndexOf('+');
             return plus > 0 ? infoVer[..plus] : infoVer;
         }
-        return asm.GetName().Version?.ToString(3) ?? "1.1.2";
+        return asm.GetName().Version?.ToString(3) ?? "1.1.3";
     }
 
     private void SaveOsdFromUi()

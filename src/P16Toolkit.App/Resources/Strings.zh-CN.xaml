@@ -109,6 +109,7 @@
     <sys:String x:Key="Power_Boost6">6 - 高效积极保证</sys:String>
     <sys:String x:Key="Power_MaxState">最大处理器状态</sys:String>
     <sys:String x:Key="Power_MaxFreq">最高频率封顶</sys:String>
+    <sys:String x:Key="Power_ApplyFreq">应用限频</sys:String>
     <sys:String x:Key="Power_Epp">能效偏好 (EPP)</sys:String>
     <sys:String x:Key="Power_ApplyWin">应用调度</sys:String>
     <sys:String x:Key="Power_ResetDefault">恢复默认</sys:String>
@@ -171,6 +172,7 @@
     <sys:String x:Key="Auto_DcTitle">电池模式 (DC)</sys:String>
     <sys:String x:Key="Auto_Test">测试</sys:String>
     <sys:String x:Key="Auto_PerfMode">性能模式</sys:String>
+    <sys:String x:Key="Auto_CpuFreq">CPU 频率上限 (MHz)</sys:String>
     <sys:String x:Key="Auto_GpuW">GPU 瓦数 (W)</sys:String>
     <sys:String x:Key="Auto_Refresh">刷新率</sys:String>
     <sys:String x:Key="Auto_SaveAcDc">保存插拔电策略</sys:String>
@@ -180,6 +182,7 @@
     <sys:String x:Key="Auto_RestoreOnExit">退出还原</sys:String>
     <sys:String x:Key="Auto_Delete">删除</sys:String>
     <sys:String x:Key="Auto_ProcNames">进程名（逗号分隔）</sys:String>
+    <sys:String x:Key="Auto_CpuFreqShort">CPU 频率 (MHz)</sys:String>
     <sys:String x:Key="Auto_GpuWattsShort">GPU 瓦数</sys:String>
     <sys:String x:Key="Auto_HzShort">刷新率 Hz</sys:String>
 

@@ -47,8 +47,9 @@ public static class WindowsPowerBridge
     private static readonly Guid ProcMaxPct = new("bc5038f7-23e0-4960-96da-33abaf5935ec");
     private static readonly Guid ProcBoostMode = new("be337238-0d82-4146-a960-4f3749d470c7");
     private static readonly Guid ProcEpp = new("36687f9e-e3a5-4dbf-b1dc-15eb381c6863");
-    private static readonly Guid ProcMaxFreq = new("75b0ae3f-bce9-45a7-8c89-c9611c20e100");
-    private static readonly Guid ProcMaxFreq1 = new("75b0ae3f-bce9-45a7-8c89-c9611c20e101");
+    private static readonly Guid ProcMaxFreq = new("75b0ae3f-bce0-45a7-8c89-c9611c25e100");
+    private static readonly Guid ProcMaxFreq1 = new("75b0ae3f-bce0-45a7-8c89-c9611c25e101");
+    private static readonly Guid ProcMaxFreq2 = new("75b0ae3f-bce0-45a7-8c89-c9611c25e102");
 
     private static readonly Guid SubButtons = new("4f971e89-eebd-4455-a8de-9e59040e7347");
     private static readonly Guid LidAction = new("5ca83367-6e45-459f-a27b-476b1d01c936");
@@ -111,18 +112,40 @@ public static class WindowsPowerBridge
         return r == 0 ? v : uint.MaxValue;
     }
 
-    private static bool WriteAllPlansIndex(Guid sub, Guid setting, uint value, bool bothAcDc = true)
+    private static bool WriteAllPlansIndex(Guid sub, Guid setting, uint value, bool bothAcDc = true, bool reactivate = true)
     {
-        bool ok = true;
-        foreach (var p in GetPowerPlans())
+        var active = GetActivePlan();
+        bool anyOk = false;
+        bool activeOk = false;
+        var plans = GetPowerPlans();
+        if (plans.Count == 0 && active != Guid.Empty)
+            plans.Add(new PowerPlanItem { Id = active });
+
+        foreach (var p in plans)
         {
             var id = p.Id;
-            if (PowerWriteACValueIndex(IntPtr.Zero, ref id, ref sub, ref setting, value) != 0) ok = false;
-            if (bothAcDc && PowerWriteDCValueIndex(IntPtr.Zero, ref id, ref sub, ref setting, value) != 0) ok = false;
+            bool acOk = PowerWriteACValueIndex(IntPtr.Zero, ref id, ref sub, ref setting, value) == 0;
+            bool dcOk = !bothAcDc || PowerWriteDCValueIndex(IntPtr.Zero, ref id, ref sub, ref setting, value) == 0;
+            if (acOk && dcOk)
+            {
+                anyOk = true;
+                if (id == active) activeOk = true;
+            }
         }
+        if (reactivate && active != Guid.Empty) PowerSetActiveScheme(IntPtr.Zero, ref active);
+        return active != Guid.Empty ? activeOk : anyOk;
+    }
+
+    private static bool TryWriteAllPlansIfSupported(Guid sub, Guid setting, uint value, bool bothAcDc = true)
+    {
         var active = GetActivePlan();
-        if (active != Guid.Empty) PowerSetActiveScheme(IntPtr.Zero, ref active);
-        return ok;
+        if (active == Guid.Empty) return false;
+        if (PowerReadACValueIndex(IntPtr.Zero, ref active, ref sub, ref setting, out _) != 0
+            && PowerReadDCValueIndex(IntPtr.Zero, ref active, ref sub, ref setting, out _) != 0)
+        {
+            return false;
+        }
+        return WriteAllPlansIndex(sub, setting, value, bothAcDc, reactivate: false);
     }
 
     public static int GetBoostMode()
@@ -144,15 +167,24 @@ public static class WindowsPowerBridge
     public static int GetMaxCpuFreqMhz()
     {
         uint v = ReadIndex(SubProc, ProcMaxFreq, IsAcOnline());
-        return v == uint.MaxValue ? 0 : (int)v;
+        return v == uint.MaxValue || v > 10000 ? 0 : (int)v;
     }
+
+    public static string FormatFreqGhz(int mhz) => mhz <= 0
+        ? "0 GHz"
+        : (mhz % 100 == 0
+            ? (mhz / 1000.0).ToString("F1", System.Globalization.CultureInfo.InvariantCulture) + " GHz"
+            : (mhz / 1000.0).ToString("F2", System.Globalization.CultureInfo.InvariantCulture) + " GHz");
 
     public static bool SetMaxCpuFreqMhz(int mhz)
     {
-        uint v = mhz <= 0 ? 0u : (uint)Math.Clamp(mhz, 800, 6000);
-        bool ok1 = WriteAllPlansIndex(SubProc, ProcMaxFreq, v);
-        WriteAllPlansIndex(SubProc, ProcMaxFreq1, v);
-        return ok1;
+        uint v = mhz <= 0 ? 0u : (uint)Math.Clamp(mhz, 800, 6500);
+        bool okPrimary = WriteAllPlansIndex(SubProc, ProcMaxFreq, v, bothAcDc: true, reactivate: false);
+        TryWriteAllPlansIfSupported(SubProc, ProcMaxFreq1, v);
+        TryWriteAllPlansIfSupported(SubProc, ProcMaxFreq2, v);
+        var active = GetActivePlan();
+        if (active != Guid.Empty) PowerSetActiveScheme(IntPtr.Zero, ref active);
+        return okPrimary;
     }
 
     public static int GetEpp()

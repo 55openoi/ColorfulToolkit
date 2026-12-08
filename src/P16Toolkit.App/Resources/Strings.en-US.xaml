@@ -109,6 +109,7 @@
     <sys:String x:Key="Power_Boost6">6 - Efficient Aggressive Guaranteed</sys:String>
     <sys:String x:Key="Power_MaxState">Max Processor State</sys:String>
     <sys:String x:Key="Power_MaxFreq">Max Frequency Cap</sys:String>
+    <sys:String x:Key="Power_ApplyFreq">Apply Freq</sys:String>
     <sys:String x:Key="Power_Epp">Energy Preference (EPP)</sys:String>
     <sys:String x:Key="Power_ApplyWin">Apply Policy</sys:String>
     <sys:String x:Key="Power_ResetDefault">Reset Default</sys:String>
@@ -171,6 +172,7 @@
     <sys:String x:Key="Auto_DcTitle">Battery Profile</sys:String>
     <sys:String x:Key="Auto_Test">Test</sys:String>
     <sys:String x:Key="Auto_PerfMode">Power Mode</sys:String>
+    <sys:String x:Key="Auto_CpuFreq">Max CPU Freq (MHz)</sys:String>
     <sys:String x:Key="Auto_GpuW">GPU Limit (W)</sys:String>
     <sys:String x:Key="Auto_Refresh">Refresh Rate</sys:String>
     <sys:String x:Key="Auto_SaveAcDc">Save AC/DC Profiles</sys:String>
@@ -180,6 +182,7 @@
     <sys:String x:Key="Auto_RestoreOnExit">Restore on Exit</sys:String>
     <sys:String x:Key="Auto_Delete">Delete</sys:String>
     <sys:String x:Key="Auto_ProcNames">Process Names (comma-separated)</sys:String>
+    <sys:String x:Key="Auto_CpuFreqShort">CPU Freq (MHz)</sys:String>
     <sys:String x:Key="Auto_GpuWattsShort">GPU Watts</sys:String>
     <sys:String x:Key="Auto_HzShort">Refresh Hz</sys:String>
 

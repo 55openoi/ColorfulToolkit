@@ -71,7 +71,10 @@
 
                 <Border Style="{StaticResource PowerCardStyle}">
                     <StackPanel>
-                        <TextBlock Text="{DynamicResource Power_WinTitle}" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,10" />
+                        <DockPanel Margin="0,0,0,10">
+                            <TextBlock Text="{DynamicResource Power_WinTitle}" FontSize="15" FontWeight="SemiBold" />
+                            <TextBlock x:Name="WinLiveReadout" DockPanel.Dock="Right" HorizontalAlignment="Right" Foreground="#94A3B8" FontSize="12" FontWeight="SemiBold" Text="" />
+                        </DockPanel>
 
                         <Grid Margin="0,0,0,8">
                             <Grid.ColumnDefinitions><ColumnDefinition Width="110" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
@@ -94,21 +97,30 @@
                         </Grid>
 
                         <Grid Margin="0,0,0,8">
-                            <Grid.ColumnDefinitions><ColumnDefinition Width="110" /><ColumnDefinition Width="*" /><ColumnDefinition Width="64" /></Grid.ColumnDefinitions>
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="110" /><ColumnDefinition Width="*" /><ColumnDefinition Width="82" /></Grid.ColumnDefinitions>
                             <TextBlock Grid.Column="0" Text="{DynamicResource Power_MaxState}" FontSize="12.5" VerticalAlignment="Center" />
                             <Slider x:Name="WinMaxPctSlider" Grid.Column="1" Minimum="30" Maximum="100" Value="100" Margin="6,0" VerticalAlignment="Center" ValueChanged="OnWinSlidersChanged" />
                             <TextBlock x:Name="WinMaxPctText" Grid.Column="2" Text="100%" FontWeight="SemiBold" HorizontalAlignment="Right" VerticalAlignment="Center" />
                         </Grid>
 
-                        <Grid Margin="0,0,0,8">
-                            <Grid.ColumnDefinitions><ColumnDefinition Width="110" /><ColumnDefinition Width="*" /><ColumnDefinition Width="64" /></Grid.ColumnDefinitions>
+                        <Grid Margin="0,0,0,6">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="110" /><ColumnDefinition Width="*" /><ColumnDefinition Width="82" /></Grid.ColumnDefinitions>
                             <TextBlock Grid.Column="0" Text="{DynamicResource Power_MaxFreq}" FontSize="12.5" VerticalAlignment="Center" />
-                            <Slider x:Name="WinMaxFreqSlider" Grid.Column="1" Minimum="0" Maximum="4500" Value="0" TickFrequency="100" IsSnapToTickEnabled="True" Margin="6,0" VerticalAlignment="Center" ValueChanged="OnWinSlidersChanged" />
+                            <Slider x:Name="WinMaxFreqSlider" Grid.Column="1" Minimum="700" Maximum="6000" Value="700" TickFrequency="100" IsSnapToTickEnabled="True" Margin="6,0" VerticalAlignment="Center" ValueChanged="OnWinSlidersChanged" />
                             <TextBlock x:Name="WinMaxFreqText" Grid.Column="2" Text="{DynamicResource Power_UnlimitedShort}" FontWeight="SemiBold" HorizontalAlignment="Right" VerticalAlignment="Center" />
                         </Grid>
 
+                        <WrapPanel Margin="0,0,0,10">
+                            <ui:Button Content="2.3 GHz" Margin="0,0,6,4" Padding="8,4" FontSize="12" Click="OnWinFreqPreset" Tag="2300" />
+                            <ui:Button Content="3.0 GHz" Margin="0,0,6,4" Padding="8,4" FontSize="12" Click="OnWinFreqPreset" Tag="3000" />
+                            <ui:Button Content="3.5 GHz" Margin="0,0,6,4" Padding="8,4" FontSize="12" Click="OnWinFreqPreset" Tag="3500" />
+                            <ui:Button Content="4.0 GHz" Margin="0,0,6,4" Padding="8,4" FontSize="12" Click="OnWinFreqPreset" Tag="4000" />
+                            <ui:Button Content="{DynamicResource Power_NoCap}" Margin="0,0,6,4" Padding="8,4" FontSize="12" Appearance="Secondary" Click="OnWinFreqPreset" Tag="0" />
+                            <ui:Button Content="{DynamicResource Power_ApplyFreq}" Margin="0,0,0,4" Padding="10,4" FontSize="12" Appearance="Primary" Click="OnApplyWinMaxFreq" />
+                        </WrapPanel>
+
                         <Grid Margin="0,0,0,12">
-                            <Grid.ColumnDefinitions><ColumnDefinition Width="110" /><ColumnDefinition Width="*" /><ColumnDefinition Width="64" /></Grid.ColumnDefinitions>
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="110" /><ColumnDefinition Width="*" /><ColumnDefinition Width="82" /></Grid.ColumnDefinitions>
                             <TextBlock Grid.Column="0" Text="{DynamicResource Power_Epp}" FontSize="12.5" VerticalAlignment="Center" />
                             <Slider x:Name="WinEppSlider" Grid.Column="1" Minimum="0" Maximum="100" Value="30" Margin="6,0" VerticalAlignment="Center" ValueChanged="OnWinSlidersChanged" />
                             <TextBlock x:Name="WinEppText" Grid.Column="2" Text="30" FontWeight="SemiBold" HorizontalAlignment="Right" VerticalAlignment="Center" />

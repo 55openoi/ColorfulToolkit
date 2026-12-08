@@ -39,7 +39,7 @@
 * **Автоматизация, низкое потребление в трее и CLI**
   * Автопрофили при подключении/отключении питания (AC/DC) и при запуске/завершении выбранных игр.
   * При закрытии окна в трей все таймеры страниц останавливаются, датчики выгружаются и включается режим эффективности Windows (`EcoQoS`) с нагрузкой CPU ~`0%`.
-  * Флаги CLI: `--tray`, `--mode quiet|powersaving|performance|entertainment`, `--gpu-pl <W>`, `--cpu-pl <PL1> <PL2>`, `--refresh <Hz>`.
+  * Флаги CLI: `--tray`, `--mode quiet|powersaving|performance|entertainment`, `--gpu-pl <W>`, `--cpu-pl <PL1> <PL2>`, `--cpu-freq <MHz>`, `--refresh <Hz>`.
 
 ---
 

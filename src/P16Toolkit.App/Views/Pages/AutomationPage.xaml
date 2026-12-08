@@ -27,10 +27,11 @@
                         <ui:Button DockPanel.Dock="Right" HorizontalAlignment="Right" Content="{DynamicResource Auto_Test}" Padding="10,4" Click="OnTestAcProfile" />
                     </DockPanel>
                     <DockPanel Margin="0,0,0,8"><TextBlock Text="{DynamicResource Auto_PerfMode}" Width="115" VerticalAlignment="Center" /><ComboBox x:Name="AcModeBox" /></DockPanel>
-                    <DockPanel Margin="0,0,0,8"><TextBlock Text="CPU PL1 (W)" Width="115" VerticalAlignment="Center" /><TextBox x:Name="AcCpuPl1" Text="55" /></DockPanel>
-                    <DockPanel Margin="0,0,0,8"><TextBlock Text="CPU PL2 (W)" Width="115" VerticalAlignment="Center" /><TextBox x:Name="AcCpuPl2" Text="90" /></DockPanel>
-                    <DockPanel Margin="0,0,0,8"><TextBlock Text="{DynamicResource Auto_GpuW}" Width="115" VerticalAlignment="Center" /><TextBox x:Name="AcGpuPl" Text="115" /></DockPanel>
-                    <DockPanel><TextBlock Text="{DynamicResource Auto_Refresh}" Width="115" VerticalAlignment="Center" /><ComboBox x:Name="AcHzBox"><ComboBoxItem Content="165 Hz" Tag="165" /><ComboBoxItem Content="60 Hz" Tag="60" /></ComboBox></DockPanel>
+                    <DockPanel Margin="0,0,0,8"><TextBlock Text="CPU PL1 (W)" Width="125" VerticalAlignment="Center" /><TextBox x:Name="AcCpuPl1" Text="55" /></DockPanel>
+                    <DockPanel Margin="0,0,0,8"><TextBlock Text="CPU PL2 (W)" Width="125" VerticalAlignment="Center" /><TextBox x:Name="AcCpuPl2" Text="90" /></DockPanel>
+                    <DockPanel Margin="0,0,0,8"><TextBlock Text="{DynamicResource Auto_CpuFreq}" Width="125" VerticalAlignment="Center" /><TextBox x:Name="AcCpuFreq" Text="0" /></DockPanel>
+                    <DockPanel Margin="0,0,0,8"><TextBlock Text="{DynamicResource Auto_GpuW}" Width="125" VerticalAlignment="Center" /><TextBox x:Name="AcGpuPl" Text="115" /></DockPanel>
+                    <DockPanel><TextBlock Text="{DynamicResource Auto_Refresh}" Width="125" VerticalAlignment="Center" /><ComboBox x:Name="AcHzBox"><ComboBoxItem Content="165 Hz" Tag="165" /><ComboBoxItem Content="60 Hz" Tag="60" /></ComboBox></DockPanel>
                 </StackPanel>
             </Border>
 
@@ -40,11 +41,12 @@
                         <TextBlock Text="{DynamicResource Auto_DcTitle}" FontSize="15" FontWeight="SemiBold" Foreground="#4ADE80" VerticalAlignment="Center" />
                         <ui:Button DockPanel.Dock="Right" HorizontalAlignment="Right" Content="{DynamicResource Auto_Test}" Padding="10,4" Click="OnTestDcProfile" />
                     </DockPanel>
-                    <DockPanel Margin="0,0,0,8"><TextBlock Text="{DynamicResource Auto_PerfMode}" Width="115" VerticalAlignment="Center" /><ComboBox x:Name="DcModeBox" /></DockPanel>
-                    <DockPanel Margin="0,0,0,8"><TextBlock Text="CPU PL1 (W)" Width="115" VerticalAlignment="Center" /><TextBox x:Name="DcCpuPl1" Text="20" /></DockPanel>
-                    <DockPanel Margin="0,0,0,8"><TextBlock Text="CPU PL2 (W)" Width="115" VerticalAlignment="Center" /><TextBox x:Name="DcCpuPl2" Text="30" /></DockPanel>
-                    <DockPanel Margin="0,0,0,8"><TextBlock Text="{DynamicResource Auto_GpuW}" Width="115" VerticalAlignment="Center" /><TextBox x:Name="DcGpuPl" Text="35" /></DockPanel>
-                    <DockPanel><TextBlock Text="{DynamicResource Auto_Refresh}" Width="115" VerticalAlignment="Center" /><ComboBox x:Name="DcHzBox"><ComboBoxItem Content="165 Hz" Tag="165" /><ComboBoxItem Content="60 Hz" Tag="60" /></ComboBox></DockPanel>
+                    <DockPanel Margin="0,0,0,8"><TextBlock Text="{DynamicResource Auto_PerfMode}" Width="125" VerticalAlignment="Center" /><ComboBox x:Name="DcModeBox" /></DockPanel>
+                    <DockPanel Margin="0,0,0,8"><TextBlock Text="CPU PL1 (W)" Width="125" VerticalAlignment="Center" /><TextBox x:Name="DcCpuPl1" Text="20" /></DockPanel>
+                    <DockPanel Margin="0,0,0,8"><TextBlock Text="CPU PL2 (W)" Width="125" VerticalAlignment="Center" /><TextBox x:Name="DcCpuPl2" Text="30" /></DockPanel>
+                    <DockPanel Margin="0,0,0,8"><TextBlock Text="{DynamicResource Auto_CpuFreq}" Width="125" VerticalAlignment="Center" /><TextBox x:Name="DcCpuFreq" Text="2400" /></DockPanel>
+                    <DockPanel Margin="0,0,0,8"><TextBlock Text="{DynamicResource Auto_GpuW}" Width="125" VerticalAlignment="Center" /><TextBox x:Name="DcGpuPl" Text="35" /></DockPanel>
+                    <DockPanel><TextBlock Text="{DynamicResource Auto_Refresh}" Width="125" VerticalAlignment="Center" /><ComboBox x:Name="DcHzBox"><ComboBoxItem Content="165 Hz" Tag="165" /><ComboBoxItem Content="60 Hz" Tag="60" /></ComboBox></DockPanel>
                 </StackPanel>
             </Border>
         </Grid>
@@ -77,6 +79,7 @@
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
                                 </Grid.ColumnDefinitions>
                                 <StackPanel Grid.Column="0" Margin="0,0,8,0">
                                     <TextBlock Text="{DynamicResource Auto_ProcNames}" FontSize="11.5" Foreground="#94A3B8" Margin="0,0,0,3" />
@@ -91,10 +94,14 @@
                                     <TextBox Text="{Binding CpuPl2Watts}" />
                                 </StackPanel>
                                 <StackPanel Grid.Column="3" Margin="0,0,8,0">
+                                    <TextBlock Text="{DynamicResource Auto_CpuFreqShort}" FontSize="11.5" Foreground="#94A3B8" Margin="0,0,0,3" />
+                                    <TextBox Text="{Binding WindowsMaxFreqMhz}" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="4" Margin="0,0,8,0">
                                     <TextBlock Text="{DynamicResource Auto_GpuWattsShort}" FontSize="11.5" Foreground="#94A3B8" Margin="0,0,0,3" />
                                     <TextBox Text="{Binding GpuPowerLimitWatts}" />
                                 </StackPanel>
-                                <StackPanel Grid.Column="4">
+                                <StackPanel Grid.Column="5">
                                     <TextBlock Text="{DynamicResource Auto_HzShort}" FontSize="11.5" Foreground="#94A3B8" Margin="0,0,0,3" />
                                     <TextBox Text="{Binding RefreshRateHz}" />
                                 </StackPanel>

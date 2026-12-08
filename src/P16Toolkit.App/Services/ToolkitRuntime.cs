@@ -174,6 +174,28 @@ public sealed class ToolkitRuntime : IDisposable
         return ok;
     }
 
+    public bool SetCpuMaxFreqMhz(int maxMhz, bool showOsd, out string msg)
+    {
+        int target = maxMhz <= 0 ? 0 : Math.Clamp(maxMhz, 800, 6500);
+        bool ok = WindowsPowerBridge.SetMaxCpuFreqMhz(target);
+        int readBack = WindowsPowerBridge.GetMaxCpuFreqMhz();
+        int effective = ok ? readBack : target;
+        msg = ok
+            ? (effective <= 0 ? L.T("Power_CpuFreqReset") : L.F("Power_CpuFreqAppliedFmt", WindowsPowerBridge.FormatFreqGhz(effective)))
+            : L.T("Power_CpuFreqFail");
+        if (ok)
+        {
+            if (showOsd)
+            {
+                string val = effective <= 0 ? L.T("Power_NoFreq") : $"≤ {WindowsPowerBridge.FormatFreqGhz(effective)}";
+                Osd.Show(OsdCategory.PowerLimit, L.T("Rt_CpuFreqTitle"), val, "\uE950", Color.FromRgb(76, 194, 255),
+                    effective <= 0 ? 1.0 : Math.Clamp(effective / 6000.0, 0.1, 1.0));
+            }
+            StateChanged?.Invoke();
+        }
+        return ok;
+    }
+
     public bool SetRefreshRate(int hz, bool showOsd, out string msg)
     {
         bool ok = DisplayAndSystemBridge.SetRefreshRate(hz, out msg);
@@ -221,7 +243,11 @@ public sealed class ToolkitRuntime : IDisposable
 
         if (profile.WindowsBoostMode.HasValue) WindowsPowerBridge.SetBoostMode(profile.WindowsBoostMode.Value);
         if (profile.WindowsMaxCpuPct.HasValue) WindowsPowerBridge.SetMaxCpuStatePct(profile.WindowsMaxCpuPct.Value);
-        if (profile.WindowsMaxFreqMhz.HasValue) WindowsPowerBridge.SetMaxCpuFreqMhz(profile.WindowsMaxFreqMhz.Value);
+        if (profile.WindowsMaxFreqMhz.HasValue && WindowsPowerBridge.SetMaxCpuFreqMhz(profile.WindowsMaxFreqMhz.Value))
+        {
+            if (profile.WindowsMaxFreqMhz.Value > 0)
+                summary.Add($"CPU≤{WindowsPowerBridge.FormatFreqGhz(profile.WindowsMaxFreqMhz.Value)}");
+        }
         if (profile.WindowsEpp.HasValue) WindowsPowerBridge.SetEpp(profile.WindowsEpp.Value);
 
         if (profile.GpuPowerLimitWatts.HasValue || profile.GpuMaxClockMhz.HasValue)

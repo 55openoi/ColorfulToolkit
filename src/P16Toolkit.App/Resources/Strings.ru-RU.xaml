@@ -109,6 +109,7 @@
     <sys:String x:Key="Power_Boost6">6 - Эффект. гарантир.</sys:String>
     <sys:String x:Key="Power_MaxState">Макс. состояние CPU</sys:String>
     <sys:String x:Key="Power_MaxFreq">Лимит частоты CPU</sys:String>
+    <sys:String x:Key="Power_ApplyFreq">Применить</sys:String>
     <sys:String x:Key="Power_Epp">Энергоэффективность (EPP)</sys:String>
     <sys:String x:Key="Power_ApplyWin">Применить политику</sys:String>
     <sys:String x:Key="Power_ResetDefault">Сбросить</sys:String>
@@ -171,6 +172,7 @@
     <sys:String x:Key="Auto_DcTitle">Профиль от батареи (DC)</sys:String>
     <sys:String x:Key="Auto_Test">Тест</sys:String>
     <sys:String x:Key="Auto_PerfMode">Режим</sys:String>
+    <sys:String x:Key="Auto_CpuFreq">Лимит CPU (МГц)</sys:String>
     <sys:String x:Key="Auto_GpuW">Лимит GPU (W)</sys:String>
     <sys:String x:Key="Auto_Refresh">Частота</sys:String>
     <sys:String x:Key="Auto_SaveAcDc">Сохранить AC/DC</sys:String>
@@ -180,6 +182,7 @@
     <sys:String x:Key="Auto_RestoreOnExit">Восстановить по выходу</sys:String>
     <sys:String x:Key="Auto_Delete">Удалить</sys:String>
     <sys:String x:Key="Auto_ProcNames">Имена процессов (через запятую)</sys:String>
+    <sys:String x:Key="Auto_CpuFreqShort">Частота CPU</sys:String>
     <sys:String x:Key="Auto_GpuWattsShort">Ватты GPU</sys:String>
     <sys:String x:Key="Auto_HzShort">Частота Гц</sys:String>
 

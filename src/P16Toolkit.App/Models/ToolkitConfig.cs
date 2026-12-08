@@ -48,6 +48,7 @@ public sealed class ProcessAutomationRule
     public int ClevoMode { get; set; } = 2; // Performance
     public int? CpuPl1Watts { get; set; } = 55;
     public int? CpuPl2Watts { get; set; } = 85;
+    public int? WindowsMaxFreqMhz { get; set; } = 0; // 0 = 不限
     public int? GpuPowerLimitWatts { get; set; } = 115;
     public int? GpuMaxClockMhz { get; set; } = 0;
     public int? RefreshRateHz { get; set; } = 165;

@@ -39,7 +39,7 @@
 * **자동화, 트레이 절전 최적화 및 CLI**
   * 전원(AC/배터리) 전환 및 게임/프로세스 실행 감지에 따른 자동 프로필 전환·복원.
   * 트레이 최소화 시 페이지 타이머 완전 정지 및 Windows 효율성 모드(EcoQoS) 자동 진입으로 백그라운드 CPU `~0%` 유지.
-  * CLI 옵션: `--tray`, `--mode quiet|powersaving|performance|entertainment`, `--gpu-pl <W>`, `--cpu-pl <PL1> <PL2>`, `--refresh <Hz>`.
+  * CLI 옵션: `--tray`, `--mode quiet|powersaving|performance|entertainment`, `--gpu-pl <W>`, `--cpu-pl <PL1> <PL2>`, `--cpu-freq <MHz>`, `--refresh <Hz>`.
 
 ---
 

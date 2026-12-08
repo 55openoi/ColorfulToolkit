@@ -100,6 +100,7 @@ public partial class DashboardPage : Page
 
             BarCpuClock.Value = Math.Clamp(cpuGhz * 1000.0 / DeviceModelService.Current.CpuMaxClockMhz * 100.0, 0, 100);
             ValCpuClock.Text = cpuGhz > 0 ? $"{cpuGhz:F1} GHz" : "-";
+            ValCpuClock.ToolTip = snap.WinMaxFreqMhz > 0 ? L.F("Dash_CpuCapTipFmt", WindowsPowerBridge.FormatFreqGhz(snap.WinMaxFreqMhz)) : null;
 
             BarCpuTemp.Value = Math.Clamp(cpuTemp, 0, 100);
             ValCpuTemp.Text = cpuTemp > 0 ? $"{cpuTemp:F0} °C" : "-";
