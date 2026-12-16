@@ -68,8 +68,11 @@ public partial class DashboardPage : Page
 
     private void OnExternalStateChanged()
     {
-        if (!_pollGuard.CanPoll) return;
-        _ = Dispatcher.InvokeAsync(async () => await RefreshAsync());
+        _ = Dispatcher.InvokeAsync(async () =>
+        {
+            if (_pollGuard.CanPoll)
+                await RefreshAsync();
+        });
     }
 
     private async Task RefreshAsync()

@@ -9,6 +9,18 @@
 
 ---
 
+## v1.2.0 (2026-12-16)
+
+### 📦 New Graphical Installer & Hotkey Wakeup Fix
+* **Upgraded from Portable Zip to One-Click Installer**: Replaced manual archive extraction with a lightweight ~`6.9 MB` setup wizard featuring Start Menu / optional desktop shortcuts and one-click `--tray` startup setup.
+* **Runtime Detection & On-Demand Install**: Automatically detects installed **`.NET 10.0 Desktop Runtime (x64)`** and **`PawnIO` driver** versions (with live re-check), downloading and silently installing only selected missing runtimes.
+* **Fixed Unresponsive Hotkey Activation & Stability Bugs**:
+  * Upgraded `Fn + Esc` listening to recover automatically after sleep/resume and session unlock, and hardened foreground window activation so hotkeys reliably summon ColorfulToolkit to the front.
+  * Fixed a cross-thread `DashboardPage` exception and a tray-hide race condition.
+* **Hardware Compatibility Prompt**: Warns on non-COLORFUL / non-Clevo PCs without `InsydeDCHU`, with options to continue, remember preference, or exit.
+
+---
+
 ## v1.1.3 (2026-12-08)
 
 ### 🚀 CPU Max Frequency Cap & UI Improvements

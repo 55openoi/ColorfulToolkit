@@ -16,6 +16,7 @@ public sealed class DeviceModelInfo
     public bool IsIntelCpu { get; set; }
     public bool IsAmdCpu { get; set; }
     public bool IsColorfulBrand { get; set; }
+    public bool IsClevoBrand { get; set; }
     public string GpuSummary { get; set; } = "";
     public string BadgeText => DeviceModelService.BuildBadgeText(this);
     public string DetailSummary => DeviceModelService.BuildDetailSummary(this);
@@ -160,6 +161,7 @@ public static class DeviceModelService
             || fullVendorCheck.Contains("COLORFIRE")
             || fullVendorCheck.Contains("COLO")
             || fullVendorCheck.Contains("IGAME");
+        info.IsClevoBrand = fullVendorCheck.Contains("CLEVO");
 
         string cpuUpper = $"{info.CpuVendor} {info.CpuName}".ToUpperInvariant();
         info.IsIntelCpu = cpuUpper.Contains("INTEL") || cpuUpper.Contains("GENUINEINTEL");

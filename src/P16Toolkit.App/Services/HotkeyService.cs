@@ -1,12 +1,15 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Diagnostics.Eventing.Reader;
 using System.Runtime.InteropServices;
 using System.Threading;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Forms;
 using System.Windows.Interop;
 using System.Windows.Threading;
+using Microsoft.Win32;
 using P16Toolkit.Hardware;
 using P16Toolkit.Models;
 using Application = System.Windows.Application;
@@ -38,11 +41,16 @@ public sealed class HotkeyService : IDisposable
     private HwndSource? _source;
     private readonly List<int> _registeredIds = new();
     private readonly Dictionary<int, string> _idToAction = new();
+    private readonly object _watcherGate = new();
     private LowLevelKeyboardProc? _lockKeyHookProc;
     private IntPtr _lockKeyHookHandle;
     private int _lockCheckQueued;
-    private EventLog? _outLog;
+    private EventLogWatcher? _outLogWatcher;
+    private EventLog? _fallbackOutLog;
     private long _lastFnEscTickMs;
+    private long _lastFnEscRecordId = -1;
+    private int _watcherInitScheduled;
+    private bool _systemEventsHooked;
     private bool _lastCaps;
     private bool _lastNum;
     private bool _paused;
@@ -80,9 +88,65 @@ public sealed class HotkeyService : IDisposable
             _source = new HwndSource(p);
             _source.AddHook(WndProc);
         }
+        HookSystemEvents();
         StartHardwareFnEscListener();
         ReloadHotkeys();
         RefreshLockKeyMonitor();
+    }
+
+    private void HookSystemEvents()
+    {
+        if (_systemEventsHooked) return;
+        _systemEventsHooked = true;
+        try
+        {
+            SystemEvents.PowerModeChanged += OnPowerModeChanged;
+            SystemEvents.SessionSwitch += OnSessionSwitch;
+        }
+        catch (Exception ex)
+        {
+            ConfigService.Log("SystemEvents hook failed: " + ex.Message);
+        }
+    }
+
+    private void OnPowerModeChanged(object sender, PowerModeChangedEventArgs e)
+    {
+        if (_disposed) return;
+        if (e.Mode == PowerModes.Resume)
+        {
+            ConfigService.Log("[Hotkey] System resumed from sleep; re-arming Fn+Esc watcher and global hotkeys.");
+            RestartFnEscAndHotkeys(checkRecentOutLog: true);
+        }
+    }
+
+    private void OnSessionSwitch(object sender, SessionSwitchEventArgs e)
+    {
+        if (_disposed) return;
+        if (e.Reason is SessionSwitchReason.SessionUnlock or SessionSwitchReason.ConsoleConnect or SessionSwitchReason.RemoteConnect)
+        {
+            RestartFnEscAndHotkeys(checkRecentOutLog: true);
+        }
+    }
+
+    private void RestartFnEscAndHotkeys(bool checkRecentOutLog)
+    {
+        Task.Run(() =>
+        {
+            if (_disposed) return;
+            RecreateOutLogWatcher();
+            if (checkRecentOutLog)
+            {
+                InspectRecentOutLogForMissedFnEsc();
+            }
+        });
+
+        Application.Current?.Dispatcher.BeginInvoke(DispatcherPriority.Normal, () =>
+        {
+            if (!_disposed && !_paused)
+            {
+                ReloadHotkeys();
+            }
+        });
     }
 
     public void RefreshLockKeyMonitor()
@@ -131,60 +195,229 @@ public sealed class HotkeyService : IDisposable
 
     private void StartHardwareFnEscListener()
     {
-        if (_outLog != null) return;
-        try
+        if (_disposed) return;
+        if (!RecreateOutLogWatcher())
         {
-            if (EventLog.Exists("OutLog"))
-            {
-                _outLog = new EventLog("OutLog") { EnableRaisingEvents = true };
-                _outLog.EntryWritten += OnOutLogEntryWritten;
-            }
-        }
-        catch (Exception ex)
-        {
-            ConfigService.Log("OutLog listener init failed: " + ex.Message);
+            ScheduleOutLogRetry(attempt: 1);
         }
     }
 
-    private void OnOutLogEntryWritten(object sender, EntryWrittenEventArgs e)
+    private bool RecreateOutLogWatcher()
+    {
+        lock (_watcherGate)
+        {
+            if (_disposed) return false;
+            DisposeOutLogListenersLocked();
+
+            if (!IsHardwareFnEscAvailable)
+                return false;
+
+            try
+            {
+                var query = new EventLogQuery("OutLog", PathType.LogName);
+                var watcher = new EventLogWatcher(query);
+                watcher.EventRecordWritten += OnOutLogWatcherRecordWritten;
+                watcher.Enabled = true;
+                _outLogWatcher = watcher;
+                return true;
+            }
+            catch (Exception ex)
+            {
+                ConfigService.Log("EventLogWatcher init failed, falling back to EventLog: " + ex.Message);
+            }
+
+            try
+            {
+                var log = new EventLog("OutLog") { EnableRaisingEvents = true };
+                log.EntryWritten += OnFallbackOutLogEntryWritten;
+                _fallbackOutLog = log;
+                return true;
+            }
+            catch (Exception ex2)
+            {
+                ConfigService.Log("OutLog fallback listener init failed: " + ex2.Message);
+                return false;
+            }
+        }
+    }
+
+    private void DisposeOutLogListenersLocked()
+    {
+        if (_outLogWatcher != null)
+        {
+            try
+            {
+                _outLogWatcher.Enabled = false;
+                _outLogWatcher.EventRecordWritten -= OnOutLogWatcherRecordWritten;
+                _outLogWatcher.Dispose();
+            }
+            catch { }
+            _outLogWatcher = null;
+        }
+        if (_fallbackOutLog != null)
+        {
+            try
+            {
+                _fallbackOutLog.EnableRaisingEvents = false;
+                _fallbackOutLog.EntryWritten -= OnFallbackOutLogEntryWritten;
+                _fallbackOutLog.Dispose();
+            }
+            catch { }
+            _fallbackOutLog = null;
+        }
+    }
+
+    private void ScheduleOutLogRetry(int attempt)
+    {
+        if (_disposed || attempt > 4) return;
+        if (Interlocked.CompareExchange(ref _watcherInitScheduled, 1, 0) != 0) return;
+
+        int delayMs = attempt switch { 1 => 2500, 2 => 5000, 3 => 10000, _ => 15000 };
+        Task.Run(async () =>
+        {
+            try
+            {
+                await Task.Delay(delayMs);
+                if (_disposed) return;
+                bool ok = RecreateOutLogWatcher();
+                if (!ok)
+                {
+                    Interlocked.Exchange(ref _watcherInitScheduled, 0);
+                    ScheduleOutLogRetry(attempt + 1);
+                    return;
+                }
+                Application.Current?.Dispatcher.BeginInvoke(() =>
+                {
+                    if (!_disposed && !_paused) ReloadHotkeys();
+                });
+            }
+            finally
+            {
+                Interlocked.Exchange(ref _watcherInitScheduled, 0);
+            }
+        });
+    }
+
+    private void InspectRecentOutLogForMissedFnEsc()
     {
         try
         {
-            string? msg = e.Entry?.Message;
-            if (string.IsNullOrEmpty(msg) || !msg.StartsWith("Arg001^", StringComparison.OrdinalIgnoreCase))
-                return;
-
-            if (!int.TryParse(msg.AsSpan(7).Trim(), out int rawCode))
-                return;
-
-            if ((rawCode & 0xFF) != ClevoLaunchAppArg001Event)
-                return;
-
-            long now = Environment.TickCount64;
-            long prev = Interlocked.Read(ref _lastFnEscTickMs);
-            if (now - prev < 450)
-                return;
-            Interlocked.Exchange(ref _lastFnEscTickMs, now);
-
-            Application.Current?.Dispatcher.BeginInvoke(() =>
+            if (!IsHardwareFnEscAvailable) return;
+            var query = new EventLogQuery("OutLog", PathType.LogName) { ReverseDirection = true };
+            using var reader = new EventLogReader(query);
+            var cutoff = DateTime.UtcNow.AddSeconds(-3);
+            for (int i = 0; i < 4; i++)
             {
-                if (_paused)
-                {
-                    HardwareFnEscPressed?.Invoke();
-                    return;
-                }
+                using var rec = reader.ReadEvent();
+                if (rec == null) break;
+                if (rec.TimeCreated.HasValue && rec.TimeCreated.Value.ToUniversalTime() < cutoff) break;
+                string? rawText = ExtractEventText(rec);
+                ProcessOutLogText(rawText, rec.RecordId, "Fn+Esc-Recovery");
+            }
+        }
+        catch { }
+    }
 
-                var binding = ConfigService.Current.Hotkeys.Find(h => h.Enabled && h.UseFnEsc);
-                if (binding != null)
-                {
-                    ExecuteAction(binding.ActionId);
-                }
-            });
+    private void OnOutLogWatcherRecordWritten(object? sender, EventRecordWrittenEventArgs e)
+    {
+        if (_disposed) return;
+        if (e.EventException != null)
+        {
+            ConfigService.Log("EventLogWatcher error, scheduling reconnect: " + e.EventException.Message);
+            ScheduleOutLogRetry(1);
+            return;
+        }
+
+        try
+        {
+            using var rec = e.EventRecord;
+            if (rec == null) return;
+            string? msg = ExtractEventText(rec);
+            ProcessOutLogText(msg, rec.RecordId, "Fn+Esc");
         }
         catch (Exception ex)
         {
-            ConfigService.Log("OutLog event dispatch error: " + ex.Message);
+            ConfigService.Log("OutLog watcher dispatch error: " + ex.Message);
         }
+    }
+
+    private void OnFallbackOutLogEntryWritten(object sender, EntryWrittenEventArgs e)
+    {
+        try
+        {
+            ProcessOutLogText(e.Entry?.Message, null, "Fn+Esc-Fallback");
+        }
+        catch (Exception ex)
+        {
+            ConfigService.Log("OutLog fallback dispatch error: " + ex.Message);
+        }
+    }
+
+    private static string? ExtractEventText(EventRecord rec)
+    {
+        try
+        {
+            if (rec.Properties is { Count: > 0 })
+            {
+                var p = rec.Properties[0]?.Value?.ToString();
+                if (!string.IsNullOrWhiteSpace(p)) return p;
+            }
+        }
+        catch { }
+
+        try
+        {
+            return rec.FormatDescription();
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
+    private void ProcessOutLogText(string? msg, long? recordId, string source)
+    {
+        if (string.IsNullOrEmpty(msg)) return;
+        var span = msg.AsSpan().Trim();
+        if (!span.StartsWith("Arg001^".AsSpan(), StringComparison.OrdinalIgnoreCase))
+            return;
+
+        if (!int.TryParse(span.Slice(7).Trim(), out int rawCode))
+            return;
+
+        if ((rawCode & 0xFF) != ClevoLaunchAppArg001Event)
+            return;
+
+        if (recordId.HasValue)
+        {
+            long prevRec = Interlocked.Read(ref _lastFnEscRecordId);
+            if (prevRec == recordId.Value) return;
+            Interlocked.Exchange(ref _lastFnEscRecordId, recordId.Value);
+        }
+
+        long now = Environment.TickCount64;
+        long prev = Interlocked.Read(ref _lastFnEscTickMs);
+        if (now - prev < 350)
+            return;
+        Interlocked.Exchange(ref _lastFnEscTickMs, now);
+
+        var app = Application.Current;
+        if (app == null) return;
+        app.Dispatcher.InvokeAsync(() =>
+        {
+            if (_disposed) return;
+            if (_paused)
+            {
+                HardwareFnEscPressed?.Invoke();
+                return;
+            }
+
+            var binding = ConfigService.Current.Hotkeys.Find(h => h.Enabled && h.UseFnEsc);
+            if (binding != null)
+            {
+                ExecuteAction(binding.ActionId, source);
+            }
+        }, DispatcherPriority.Send);
     }
 
     public void ReloadHotkeys()
@@ -205,7 +438,12 @@ public sealed class HotkeyService : IDisposable
             if (!hk.Enabled) continue;
             if (hk.UseFnEsc)
             {
-                if (_outLog != null) ok++;
+                bool listenerReady;
+                lock (_watcherGate)
+                {
+                    listenerReady = _outLogWatcher != null || _fallbackOutLog != null;
+                }
+                if (listenerReady) ok++;
                 else
                 {
                     fail++;
@@ -263,21 +501,25 @@ public sealed class HotkeyService : IDisposable
             int id = wParam.ToInt32();
             if (_idToAction.TryGetValue(id, out var actionId))
             {
-                ExecuteAction(actionId);
+                ExecuteAction(actionId, "WM_HOTKEY");
                 handled = true;
             }
         }
         return IntPtr.Zero;
     }
 
-    private void ExecuteAction(string actionId)
+    private void ExecuteAction(string actionId, string source = "Hotkey")
     {
         var rt = ToolkitRuntime.Instance;
         switch (actionId)
         {
             case "ShowMainWindow":
                 {
-                    (Application.Current as App)?.ShowOrActivateMainWindow();
+                    bool ok = (Application.Current as App)?.ShowOrActivateMainWindowImmediate() ?? false;
+                    if (!ok)
+                    {
+                        ConfigService.Log($"[Hotkey] ShowMainWindow via {source} failed to verify visible window.");
+                    }
                     break;
                 }
             case "CyclePowerMode":
@@ -403,17 +645,24 @@ public sealed class HotkeyService : IDisposable
     public void Dispose()
     {
         _disposed = true;
+        if (_systemEventsHooked)
+        {
+            _systemEventsHooked = false;
+            try
+            {
+                SystemEvents.PowerModeChanged -= OnPowerModeChanged;
+                SystemEvents.SessionSwitch -= OnSessionSwitch;
+            }
+            catch { }
+        }
         if (_lockKeyHookHandle != IntPtr.Zero)
         {
             UnhookWindowsHookEx(_lockKeyHookHandle);
             _lockKeyHookHandle = IntPtr.Zero;
         }
-        if (_outLog != null)
+        lock (_watcherGate)
         {
-            _outLog.EntryWritten -= OnOutLogEntryWritten;
-            _outLog.EnableRaisingEvents = false;
-            _outLog.Dispose();
-            _outLog = null;
+            DisposeOutLogListenersLocked();
         }
         if (_source != null)
         {

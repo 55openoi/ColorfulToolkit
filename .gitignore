@@ -6,6 +6,9 @@ dist_stage/
 out/
 publish/
 artifacts/
+installer/cache/
+installer/out/
+installer/stage/
 
 ## Visual Studio / Rider / VS Code
 .vs/

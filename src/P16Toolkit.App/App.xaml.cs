@@ -82,6 +82,16 @@ public partial class App : Application
             return;
         }
 
+        if (e.Args.Any(a => a.Equals("--test-compat-dialog", StringComparison.OrdinalIgnoreCase)))
+        {
+            ApplicationThemeManager.Apply(ApplicationTheme.Dark);
+            _ = ConfigService.Load();
+            L.Apply(ConfigService.Current.Language);
+            _ = new CompatibilityWindow(Hardware.DeviceModelService.Current).ShowDialog();
+            Shutdown(0);
+            return;
+        }
+
         _uiDesktopName = GetCurrentDesktopName();
 
         if (!AcquireSingleInstanceOrWake())
@@ -96,11 +106,33 @@ public partial class App : Application
             _ = ConfigService.Load();
             L.Apply(ConfigService.Current.Language);
 
-            // Start IPC immediately after mutex acquisition so rapid second clicks never wait on subsystem init.
-            StartIpcServer();
-
             bool startTray = e.Args.Any(a => a.Equals("--tray", StringComparison.OrdinalIgnoreCase))
                              || ConfigService.Current.StartMinimized;
+            bool ignoreCompat = e.Args.Any(a => a.Equals("--ignore-compatibility", StringComparison.OrdinalIgnoreCase));
+
+            if (!startTray && !ignoreCompat && !ConfigService.Current.SkipCompatibilityWarning)
+            {
+                var dev = Hardware.DeviceModelService.Current;
+                bool compatible = dev.IsColorfulBrand || dev.IsClevoBrand || Hardware.InsydeDchuBridge.Available;
+                if (!compatible)
+                {
+                    var compatDlg = new CompatibilityWindow(dev);
+                    bool? proceed = compatDlg.ShowDialog();
+                    if (proceed != true)
+                    {
+                        ExitToolkit();
+                        return;
+                    }
+                    if (compatDlg.DontShowAgain)
+                    {
+                        ConfigService.Current.SkipCompatibilityWarning = true;
+                        ConfigService.Save();
+                    }
+                }
+            }
+
+            // Start IPC immediately after mutex acquisition so rapid second clicks never wait on subsystem init.
+            StartIpcServer();
 
             _hotkeys = new HotkeyService();
             _hotkeys.Start();
@@ -290,13 +322,28 @@ public partial class App : Application
 
     public void ShowOrActivateMainWindow()
     {
-        Dispatcher.BeginInvoke(() => ShowOrActivateMainWindowSync());
+        if (Dispatcher.CheckAccess())
+        {
+            ShowOrActivateMainWindowSync();
+            return;
+        }
+        Dispatcher.InvokeAsync(ShowOrActivateMainWindowSync, System.Windows.Threading.DispatcherPriority.Send);
+    }
+
+    public bool ShowOrActivateMainWindowImmediate()
+    {
+        if (Dispatcher.CheckAccess())
+        {
+            return ShowOrActivateMainWindowSync();
+        }
+        return ShowOrActivateMainWindowAndVerifyAsync(2000).GetAwaiter().GetResult();
     }
 
     private bool ShowOrActivateMainWindowSync()
     {
         try
         {
+            AllowSetForegroundWindow(-1);
             SetEfficiencyMode(false);
             ToolkitRuntime.Instance.SetBackgroundSuspended(false);
             if (_mainWindow == null || _mainWindow.IsClosed)
@@ -344,9 +391,13 @@ public partial class App : Application
     {
         Dispatcher.BeginInvoke(() =>
         {
-            ToolkitRuntime.Instance.SetBackgroundSuspended(true);
             try
             {
+                if (_mainWindow != null && !_mainWindow.IsClosed && _mainWindow.IsVisible)
+                {
+                    return;
+                }
+                ToolkitRuntime.Instance.SetBackgroundSuspended(true);
                 if (_mainWindow != null && !_mainWindow.IsClosed && !_mainWindow.IsVisible)
                 {
                     _mainWindow.ForceClose();

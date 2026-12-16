@@ -1,0 +1,40 @@
+﻿MIT 开源许可证（简体中文参考译文，法律效力以文末英文原版为准）
+
+Copyright (c) 2026 ColorfulToolkit Contributors
+
+特此免费授予任何获得本软件及相关文档文件（下称“本软件”）副本的人不受限制地处置本软件的权利，包括但不限于使用、复制、修改、合并、发布、分发、再许可及/或销售本软件副本的权利，并允许获得本软件的人员在满足以下条件的前提下享有上述权利：
+
+上述版权声明和本许可声明应包含在本软件的所有副本或实质性部分中。
+
+本软件按“原样”提供，不作任何明示或暗示的担保，包括但不限于对适销性、特定用途适用性和非侵权性的担保。在任何情况下，作者或版权持有人均不对因本软件或使用本软件等引起的任何索赔、损害或其他责任承担任何责任，无论是在合同诉讼、侵权诉讼还是其他诉讼中。
+
+------------------------------------------------------------
+重要说明与兼容性声明：
+1. 本项目源代码、界面与文档包含 AI 辅助编写及 AI 多语言翻译内容。
+2. 当前版本仅在 COLORFUL P16 23 机型完成实机验证；其他七彩虹或蓝天（Clevo）DCHU 兼容机型请自行测试后使用。
+3. 使用硬件功耗/频率封顶、风扇曲线及独立显卡控制前，请确认已理解相应风险，并避免与原厂 Control Center 同时运行。
+
+------------------------------------------------------------
+[MIT License Official English Text]
+
+MIT License
+
+Copyright (c) 2026 ColorfulToolkit Contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
