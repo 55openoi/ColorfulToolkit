@@ -11,15 +11,23 @@
 
 ![ColorfulToolkit 대시보드 미리보기 — 실시간 모니터링, 전원, 그래픽 및 디스플레이 제어](docs/dashboard-preview.jpg)
 
+## 📑 목차
+* [✨ 주요 기능](#-주요-기능)
+* [📥 설치 및 빌드](#-설치-및-빌드)
+* [📄 라이선스 및 면책 조항](#-라이선스-및-면책-조항)
+
 ---
 
 ## ✨ 주요 기능
 
-* **자동 기종 감지 및 5개 언어 실시간 전환**
+* **원클릭 설치 마법사 및 런타임/DCHU 자동 감지 (v1.2.0+)**
+  * 약 `6.9 MB` 경량 설치 프로그램(`ColorfulToolkit-v*-Setup.exe`)을 제공하며, 바로 가기 및 `--tray` 시작 프로그램 등록을 지원합니다.
+  * **`.NET 10.0 Desktop Runtime (x64)`**, **`PawnIO` 드라이버**, **`DCHU` 서비스** 상태를 자동 감지(다시 검사 지원)하고, 누락된 런타임만 온라인으로 다운로드해 자동 설치합니다.
+  * **「공식 Control Center GUI 제거 (DCHU 서비스 및 드라이버 유지)」** 옵션을 통해 중복 UI만 정리하고 `CCDCHUService` / `InsydeDCHU.dll`은 그대로 보존하여 팬 속도·GPU 모드·충전 모드가 비활성화되는 문제를 예방합니다.
+* **자동 기종 감지**
   * SMBIOS / WMI를 통해 제조사, 모델명, 메인보드, BIOS, CPU(Intel / AMD), GPU 자동 인식(`COLORFUL P16`, `P15 / X15 / X17`, `G15 / G16 / EVOL`, `MEOW` 및 Clevo ODM).
-  * 재시작 없이 **简体中文 / English / 日本語 / 한국어 / Русский** 및 **시스템 기본값(Auto)** 즉시 전환.
-* **대시보드 실시간 모니터링(주기 조절 가능) 및 해상도 / 주사율 전환**
-  * 상단 `CPU | GPU` 상태 카드의 폴링 주기를 **500 ms ~ 5000 ms** 범위에서 선택 가능.
+* **대시보드 실시간 모니터링(CPU 코어 전압 포함) 및 해상도 / 주사율 전환**
+  * 상단 `CPU | GPU` 상태 카드의 폴링 주기를 **500 ms ~ 5000 ms** 범위에서 선택 가능하며, CPU 사용률·클럭·온도·전력·**코어 전압**(`MSR 0x198` / 센서) 및 팬 속도를 표시합니다.
   * 디스플레이가 지원하는 모든 32비트 **화면 해상도** 및 **주사율**(`60 / 120 / 144 / 165 / 240 Hz` 등)을 동적으로 나열하며 해상도 변경 시 주사율 목록을 자동 동기화합니다.
 * **성능 모드 및 듀얼 팬 온도 곡선**
   * Clevo EC 4단계 성능 모드(조용함 / 절전 / 성능 / 엔터테인먼트).
@@ -43,16 +51,25 @@
 
 ---
 
-## 💻 요구 사항 및 빌드
+## 📥 설치 및 빌드
 
+### 방법 1: 원클릭 설치 마법사 (권장)
+1. [Releases](https://github.com/55openoi/ColorfulToolkit/releases)에서 최신 **`ColorfulToolkit-v*-Setup.exe`**(약 `6.9 MB`)를 다운로드합니다.
+2. 설치 마법사가 **`.NET 10.0 Desktop Runtime (x64)`**, **`PawnIO`**, **`DCHU`** 상태를 자동 검사하며 누락된 항목만 선택해 설치합니다.
+3. 공식 Control Center가 설치되어 있다면 **「공식 Control Center GUI 제거 (DCHU 서비스 및 드라이버 유지)」** 체크를 유지하여 기반 드라이버 손실 없이 UI만 안전하게 정리할 수 있습니다.
+
+### 방법 2: 무설치 포터블 / 소스 빌드
 1. **OS**: Windows 10 / Windows 11 (x64), 관리자 권한 필요.
-2. **제조사 드라이버**: Clevo `AcpiBridge`(`ACPI\CLV0001` / `CLV0002`) 및 `CCDCHUService`가 설치되어 있어야 합니다. 순정 Control Center / `Fn hotkeys and OSD`와의 동시 실행은 피하세요.
-3. **선택 드라이버(CPU MSR)**: Intel `MSR 0x610` 제어에는 서명된 [PawnIO](https://pawnio.eu/)(HVCI 호환)가 필요합니다.
-4. **SDK**: [.NET 10 SDK (Windows x64)](https://dotnet.microsoft.com/download/dotnet/10.0).
+2. **제조사 드라이버**: Clevo `AcpiBridge`(`ACPI\CLV0001` / `CLV0002`), `InsydeDCHU.dll`, `CCDCHUService`가 설치되어 있어야 합니다(Windows 설정에서 Control Center를 통째로 제거하면 DCHU 서비스도 삭제되므로 주의하세요).
+3. **선택 드라이버(CPU MSR)**: Intel `MSR 0x610` 전력 및 `0x198` 전압 읽기에는 서명된 [PawnIO](https://pawnio.eu/)(HVCI 호환)가 필요합니다.
+4. **SDK**: [.NET 10 SDK (Windows x64)](https://dotnet.microsoft.com/download/dotnet/10.0) (설치 파일 빌드 시 Inno Setup 7 필요).
 
 ```powershell
 # .\dist\ 로 Release 빌드 생성
 .\build.ps1
+
+# .\installer\out\ 로 설치 마법사 빌드
+.\installer\build-installer.ps1
 ```
 
 ---

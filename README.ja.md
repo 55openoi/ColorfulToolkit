@@ -11,15 +11,23 @@
 
 ![ColorfulToolkit メイン画面 — ライブモニタリング・電源・GPU・ディスプレイ管理](docs/dashboard-preview.jpg)
 
+## 📑 目次
+* [✨ 主な機能](#-主な機能)
+* [📥 インストールとビルド方法](#-インストールとビルド方法)
+* [📄 ライセンスと免責事項](#-ライセンスと免責事項)
+
 ---
 
 ## ✨ 主な機能
 
-* **自動機種判別 & 5言語リアルタイム切替**
+* **ワンクリックインストーラー & ランタイム/DCHU 自動検出 (v1.2.0+)**
+  * 約 `6.9 MB` の軽量セットアップウィザード（`ColorfulToolkit-v*-Setup.exe`）を提供。ショートカット作成および `--tray` 自動起動設定に対応しています。
+  * **`.NET 10.0 Desktop Runtime (x64)`**、**`PawnIO`**、**`DCHU` サービス**の導入状況を自動検出し（再検出対応）、不足している必須ランタイムのみオンデマンドで取得・インストールします。
+  * **「公式 Control Center GUI を削除する（DCHU サービス・ドライバーは保持）」** オプションを搭載し、純正の重複画面を除去しつつ `CCDCHUService` / `InsydeDCHU.dll` を安全に温存します（手動アンインストールによるファン回転数ゼロ・GPU/充電モード無効化を防止）。
+* **自動機種判別**
   * SMBIOS / WMI からメーカー・機種・マザーボード・BIOS・CPU（Intel / AMD）・GPU を自動検出（`COLORFUL P16`、将星 `P15 / X15 / X17`、隠星 `G15 / G16 / EVOL`、`MEOW`、Clevo 互換プラットフォーム）。
-  * **简体中文 / English / 日本語 / 한국어 / Русский** および **システム言語に合わせる (Auto)** を再起動なしで切り替え可能（中国語以外は AI 翻訳）。
-* **ホーム画面ライブモニタリング（更新間隔設定可）＆ 解像度 / リフレッシュレート切替**
-  * 上部 `CPU | GPU` パネルの **更新間隔**（`500 ms` / `1000 ms` / `1500 ms` / `3000 ms` / `5000 ms`）を選択可能。
+* **ホーム画面ライブモニタリング（CPU コア電圧含む）＆ 解像度 / リフレッシュレート切替**
+  * 上部 `CPU | GPU` パネルの **更新間隔**（`500 ms` / `1000 ms` / `1500 ms` / `3000 ms` / `5000 ms`）を選択可能。CPU 使用率・クロック・温度・電力・**コア電圧**（`MSR 0x198` / センサー）およびファン回転数をリアルタイム表示します。
   * ディスプレイがサポートする全32ビット **画面解像度** と **リフレッシュレート**（`60 / 120 / 144 / 165 / 240 Hz` 等）を動的に列挙し、解像度変更時に選択可能な Hz リストも自動更新します。
 * **電源モード & デュアルファンカーブ**
   * Clevo EC 4段階パフォーマンスモード（静音 / 省電力 / パフォーマンス / エンタメ）。
@@ -43,16 +51,25 @@
 
 ---
 
-## 💻 動作要件とビルド方法
+## 📥 インストールとビルド方法
 
+### 方法 1：ワンクリックインストーラー（推奨）
+1. [Releases](https://github.com/55openoi/ColorfulToolkit/releases) から最新の **`ColorfulToolkit-v*-Setup.exe`**（約 `6.9 MB`）をダウンロードします。
+2. **`.NET 10.0 Desktop Runtime (x64)`**・**`PawnIO`**・**`DCHU`** が自動検出され、不足ランタイムのみ選択してオンライン導入できます。
+3. 公式 Control Center 導入済みの場合は、**「公式 Control Center GUI を削除する（DCHU サービス・ドライバーは保持）」** にチェックを入れたまま進めることで、下層サービスを壊さず競合画面のみを除去できます。
+
+### 方法 2：ポータブル版 / ソースからビルド
 1. **OS**：Windows 10 / Windows 11 (x64)、管理者権限が必要。
-2. **純正ドライバ**：Clevo `AcpiBridge`（`ACPI\CLV0001` / `CLV0002`）および `CCDCHUService` が必要です。純正 Control Center / `Fn hotkeys and OSD` との同時起動は競合を防ぐためお控えください。
-3. **任意ドライバ**：Intel `MSR 0x610` 操作には署名済み [PawnIO](https://pawnio.eu/)（HVCI 対応）が必要です。
-4. **SDK**：[.NET 10 SDK (Windows x64)](https://dotnet.microsoft.com/download/dotnet/10.0)。
+2. **純正ドライバ**：Clevo `AcpiBridge`（`ACPI\CLV0001` / `CLV0002`）、`InsydeDCHU.dll`、`CCDCHUService` が必要です（Windows 設定から Control Center を丸ごとアンインストールすると DCHU も消えるためご注意ください）。
+3. **任意ドライバ**：Intel `MSR 0x610`（電力）と `0x198`（電圧）操作には署名済み [PawnIO](https://pawnio.eu/)（HVCI 対応）が必要です。
+4. **SDK**：[.NET 10 SDK (Windows x64)](https://dotnet.microsoft.com/download/dotnet/10.0)（インストーラー再ビルド時は Inno Setup 7 も必要）。
 
 ```powershell
 # リポジトリルートで Release ビルドを .\dist\ へ出力
 .\build.ps1
+
+# インストーラーを .\installer\out\ へビルド
+.\installer\build-installer.ps1
 ```
 
 ---

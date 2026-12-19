@@ -11,15 +11,23 @@ A lightweight, native-DPI, open-source laptop control utility inspired by [Lenov
 
 ![ColorfulToolkit Dashboard — Live Telemetry, Power, Graphics & Display](docs/dashboard-preview.jpg)
 
+## 📑 Table of Contents
+* [✨ Key Features](#-key-features)
+* [📥 Installation & Build](#-installation--build)
+* [📄 License & Disclaimer](#-license--disclaimer)
+
 ---
 
 ## ✨ Key Features
 
-* **Automatic Device Identification & 5-Language UI**
+* **One-Click Installer & Smart Runtime/Driver Check (v1.2.0+)**
+  * Lightweight ~`6.9 MB` setup wizard (`ColorfulToolkit-v*-Setup.exe`) with optional desktop shortcut and `--tray` startup task.
+  * Automatically detects **`.NET 10.0 Desktop Runtime (x64)`**, **`PawnIO` kernel driver**, and **`DCHU` service** (with live re-check), downloading and silently installing only selected missing runtimes.
+  * Includes **"Uninstall official Control Center GUI (keep DCHU service & drivers)"** to remove duplicate OEM UWP apps while preserving `CCDCHUService` / `InsydeDCHU.dll` so fan RPM, GPU MUX, and battery charge mode keep working.
+* **Automatic Device Identification**
   * Detects laptop vendor, series, motherboard, BIOS, CPU platform (Intel / AMD), and GPUs via SMBIOS/WMI (`COLORFUL P16`, `P15 / X15 / X17`, `G15 / G16 / EVOL`, `MEOW`, and compatible Clevo ODMs).
-  * Instant runtime switching across **简体中文**, **English**, **日本語**, **한국어**, and **Русский** (or `Auto` following OS UI language).
-* **Dashboard Live Telemetry & Resolution / Refresh Switching**
-  * Live `CPU | GPU` telemetry card with configurable **polling interval** (`500 ms` / `1000 ms` / `1500 ms` / `3000 ms` / `5000 ms`).
+* **Dashboard Live Telemetry (incl. CPU Core Voltage) & Resolution / Refresh Switching**
+  * Live `CPU | GPU` telemetry card with configurable **polling interval** (`500 ms` / `1000 ms` / `1500 ms` / `3000 ms` / `5000 ms`), showing CPU utilization, clock, temperature, package power, **core voltage** (`MSR 0x198` / sensor fallback), and fan RPM.
   * Dynamically enumerates all 32-bit **display resolutions** and supported **refresh rates** (`60 / 120 / 144 / 165 / 240 Hz`, etc.), syncing refresh choices automatically when resolution changes.
 * **Power Modes & Dual-Fan Curves**
   * Four Clevo EC performance modes (Quiet / Power Saving / Performance / Entertainment).
@@ -43,16 +51,25 @@ A lightweight, native-DPI, open-source laptop control utility inspired by [Lenov
 
 ---
 
-## 💻 Requirements & Build
+## 📥 Installation & Build
 
+### Option 1: One-Click Installer (Recommended)
+1. Download the latest **`ColorfulToolkit-v*-Setup.exe`** (~`6.9 MB`) from [Releases](https://github.com/55openoi/ColorfulToolkit/releases).
+2. The wizard checks **`.NET 10.0 Desktop Runtime (x64)`**, **`PawnIO`**, and **`DCHU`** status automatically and downloads missing runtimes on demand.
+3. Keep **"Uninstall official Control Center GUI (keep DCHU service & drivers)"** checked if you want to remove the OEM Control Center UI without breaking `CCDCHUService` / `InsydeDCHU.dll`.
+
+### Option 2: Portable / Build from Source
 1. **OS**: Windows 10 / Windows 11 (x64), Administrator privileges required.
-2. **OEM Services**: Keep Clevo `AcpiBridge` (`ACPI\CLV0001` / `CLV0002`) and `CCDCHUService` drivers installed; do not run OEM Control Center or `Fn hotkeys and OSD` simultaneously.
-3. **Optional CPU MSR Driver**: [PawnIO](https://pawnio.eu/) (signed, HVCI-compatible) for Intel MSR `0x610`.
-4. **SDK**: [.NET 10 SDK (Windows x64)](https://dotnet.microsoft.com/download/dotnet/10.0).
+2. **OEM Services**: Keep Clevo `AcpiBridge` (`ACPI\CLV0001` / `CLV0002`), `InsydeDCHU.dll`, and `CCDCHUService` installed (do not uninstall the full OEM Control Center package from Windows Settings, as that removes `CCDCHUService`).
+3. **Optional CPU MSR Driver**: [PawnIO](https://pawnio.eu/) (signed, HVCI-compatible) for Intel `MSR 0x610` power limits and `MSR 0x198` core voltage.
+4. **SDK**: [.NET 10 SDK (Windows x64)](https://dotnet.microsoft.com/download/dotnet/10.0) (plus Inno Setup 7 for `.\installer\build-installer.ps1`).
 
 ```powershell
 # Publish Release binaries to .\dist\
 .\build.ps1
+
+# Build lightweight online installer to .\installer\out\
+.\installer\build-installer.ps1
 ```
 
 ---
