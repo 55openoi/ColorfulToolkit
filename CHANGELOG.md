@@ -1,6 +1,6 @@
 # 更新日志
 
-[简体中文](CHANGELOG.md) | [English](CHANGELOG.en.md) | [日本語](CHANGELOG.ja.md) | [한국어](CHANGELOG.ko.md) | [Русский](CHANGELOG.ru.md) | [返回项目说明](README.md)
+[简体中文](CHANGELOG.md) | [English](CHANGELOG.en.md) | [日本語](CHANGELOG.ja.md) | [한국어](CHANGELOG.ko.md) | [Русский](CHANGELOG.ru.md) | [返回项目说明](README.zh-CN.md)
 
 > [!NOTE]
 > **AI 生成、AI 翻译与实机验证声明**

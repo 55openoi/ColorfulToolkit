@@ -1,6 +1,6 @@
 # Changelog
 
-[简体中文](CHANGELOG.md) | [English](CHANGELOG.en.md) | [日本語](CHANGELOG.ja.md) | [한국어](CHANGELOG.ko.md) | [Русский](CHANGELOG.ru.md) | [Back to README](README.en.md)
+[简体中文](CHANGELOG.md) | [English](CHANGELOG.en.md) | [日本語](CHANGELOG.ja.md) | [한국어](CHANGELOG.ko.md) | [Русский](CHANGELOG.ru.md) | [Back to README](README.md)
 
 > [!NOTE]
 > **AI-Generated & AI-Translated Notice**

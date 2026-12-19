@@ -1,6 +1,6 @@
 # ColorfulToolkit
 
-[简体中文](README.md) | [English](README.en.md) | [日本語](README.ja.md) | [한국어](README.ko.md) | [Русский](README.ru.md) | [변경 내역](CHANGELOG.ko.md)
+[English](README.md) | [简体中文](README.zh-CN.md) | [日本語](README.ja.md) | [한국어](README.ko.md) | [Русский](README.ru.md) | [변경 내역](CHANGELOG.ko.md)
 
 > [!NOTE]
 > **AI 생성 · AI 번역 및 실기 검증 범위 안내**
@@ -13,8 +13,11 @@
 
 ## 📑 목차
 * [✨ 주요 기능](#-주요-기능)
+* [📖 페이지별 기능 안내 및 주의사항](#-페이지별-기능-안내-및-주의사항)
 * [📥 설치 및 빌드](#-설치-및-빌드)
-* [📄 라이선스 및 면책 조항](#-라이선스-및-면책-조항)
+* [📂 디렉터리 구조](#-디렉터리-구조)
+* [📄 라이선스 및 감사](#-라이선스-및-감사)
+* [⚠️ 면책 조항 (Disclaimer)](#-면책-조항-disclaimer)
 
 ---
 
@@ -51,6 +54,33 @@
 
 ---
 
+## 📖 페이지별 기능 안내 및 주의사항
+
+### 1. 대시보드 (홈)
+* **실시간 모니터링 및 주기**: CPU / GPU 사용률, 클럭, 온도, 전력, **CPU 코어 전압**, 팬 속도를 표시하며 우측 상단에서 폴링 주기를 조절할 수 있습니다(기본 `1500 ms`). 하이브리드 모드에서 dGPU가 `D3` 절전 상태일 때는 NVML 폴링을 자동 일시 중지합니다.
+* **디스플레이 설정**: 홈 화면에서 내장 디스플레이 해상도와 지원 주사율을 즉시 전환할 수 있습니다.
+* **GPU 동작 모드 및 dGPU 절전/비활성화**: 하이브리드와 dGPU 직결 전환 후에는 재부팅이 필요합니다. **dGPU 절전/비활성화는 하이브리드(MSHybrid) 모드에서만 사용하세요.** dGPU 직결 모드에서 비활성화하면 화면이 검은색으로 변할 수 있습니다.
+
+### 2. 전력 및 주파수
+* **CPU PL1 / PL2 (`PawnIO` `MSR 0x610`)**: Win11 HVCI가 켜진 상태에서도 안전하게 전력 제한을 읽고 씁니다. BIOS에서 Lock 비트가 설정되었거나 AMD Ryzen 플랫폼인 경우 아래 **Windows 프로세서 스케줄링**을 사용하세요.
+* **Windows 프로세서 스케줄링**: Intel / AMD 모두 지원하는 `powrprof` 제어(터보 부스트, 최대 CPU 상태 %, 최대 주파수 제한 MHz, EPP)를 제공합니다.
+* **NVIDIA FPS 제한 (`NVAPI DRS`)**: vBIOS에서 `NVML` 전력 제한이 잠긴 노트북에서도 전역 FPS 상한으로 발열과 팬 소음을 효과적으로 낮출 수 있습니다.
+
+### 3. 팬 및 곡선
+* CPU / GPU 각각 **자동 제어**, **최대 속도**, **사용자 지정 3포인트 온도 곡선**을 지원하며, 고온에서는 Clevo EC 안전 보호 로직이 우선 동작합니다.
+
+### 4. 키보드 및 배터리
+* 키보드 백라이트 밝기·효과·RGB 프리셋·자동 소등 타이머, 배터리 충전 보호 임계값(`InsydeDCHU`), 하드웨어 스위치(카메라, Fn 잠금, Win 키, Win/Fn 전환)를 제어합니다.
+
+### 5. 자동화
+* AC / 배터리 전원 전환 또는 게임·앱 실행/종료 시 프로필을 자동으로 전환하고 복원합니다.
+
+### 6. 설정 및 OSD
+* 순정 `Fn hotkeys and OSD`를 대체하는 항목별 OSD 필터, 전역 단축키 녹음(기본 `Fn + Esc`, 절전 복귀·잠금 해제 후 자동 재연결), HAGS / Hypervisor 전환(재부팅 필요)을 지원합니다.
+* **순정 Control Center GUI 충돌 방지**: 설치 마법사의 **「공식 Control Center GUI 제거 (DCHU 서비스 및 드라이버 유지)」** 옵션을 사용하거나 순정 앱을 완전히 종료하세요. **Windows 설정에서 Control Center를 통째로 제거하면 `CCDCHUService` / `InsydeDCHU.dll`도 함께 삭제되어 팬 속도, GPU 모드, 충전 모드가 비활성화됩니다.**
+
+---
+
 ## 📥 설치 및 빌드
 
 ### 방법 1: 원클릭 설치 마법사 (권장)
@@ -74,11 +104,44 @@
 
 ---
 
-## 📄 라이선스 및 면책 조항
+## 📂 디렉터리 구조
+
+```text
+ColorfulToolkit/
+├── P16Toolkit.sln
+├── build.ps1
+├── installer/
+│   ├── ColorfulToolkit.iss               # Inno Setup 7 경량 온라인 설치 스크립트
+│   ├── build-installer.ps1               # 설치 파일 빌드 스크립트
+│   └── licenses/                         # 다국어 MIT 라이선스 파일
+├── CHANGELOG*.md / README*.md
+├── docs/
+│   └── dashboard-preview.jpg
+└── src/
+    └── P16Toolkit.App/
+        ├── App.xaml(.cs)                 # 단일 인스턴스 IPC, EcoQoS 절전, CLI
+        ├── Resources/Strings.*.xaml      # 다국어 사전
+        ├── Hardware/                     # SMBIOS, InsydeDCHU, CfgMgr32, NVML/NVAPI, PawnIO, powrprof, LHM
+        ├── Services/                     # Runtime, OSD, Hotkey, Automation, Tray, Config, CLI
+        └── Views/                        # MainWindow, CompatibilityWindow, OsdWindow, Pages/
+```
+
+---
+
+## 📄 라이선스 및 감사
 
 본 프로젝트는 [MIT License](LICENSE)를 따릅니다.
 
-1. **AI 생성 및 번역 고지**: 코드와 문서는 주로 AI 지원으로 작성되었으며, 영어·일본어·한국어·러시아어 UI와 문서는 AI 번역 결과물입니다.
-2. **검증 범위 및 자체 테스트 안내**: **`COLORFUL P16 23`** 외 기종은 실기 테스트가 이루어지지 않았으므로 타 기종 사용 시 모든 위험은 사용자 본인이 부담합니다.
-3. **무보증 ("AS IS")**: EC / DCHU, MSR, NVML / NVAPI 및 Windows 전원/레지스트리를 직접 제어하므로 열 관리 및 데이터 백업에 유의하시기 바랍니다.
-4. **비제휴 선언**: 본 도구는 독립 오픈소스 프로젝트이며 COLORFUL, Clevo, NVIDIA, Intel, AMD, Microsoft 또는 Lenovo Legion Toolkit 개발자와 공식적인 관련이 없습니다.
+* UI 프레임워크: [WPF-UI](https://github.com/lepoco/wpfui)
+* 하드웨어 모니터링: [LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor)
+* 커널 하드웨어 접근: [PawnIO](https://pawnio.eu/) & [PawnIO.Modules](https://github.com/namazso/PawnIO.Modules)
+* Clevo DCHU 오픈소스 연구 참고([p15-control](https://github.com/yctfjsdjb/p15-control) 등)
+
+---
+
+## ⚠️ 면책 조항 (Disclaimer)
+
+1. **AI 생성 및 번역 안내**: 본 저장소의 코드와 문서는 주로 AI의 도움을 받아 작성되었으며, 한국어를 포함한 비중국어 번역은 AI 자동 번역으로 일부 어색한 표현이 포함될 수 있습니다.
+2. **실기 검증 범위 및 자체 테스트 안내**: 본 프로그램은 **`COLORFUL P16 23` 모델에서만 실기 테스트가 완료**되었습니다. 다른 COLORFUL(`X15 / X17 / P15 / G15 / G16 / EVOL / MEOW`) 및 Clevo ODM 기종은 범용 호환 코드만 포함되어 있으므로 **타 기종에서는 사용자 본인의 책임하에 충분히 테스트한 후 사용하시기 바랍니다**.
+3. **하드웨어 조작 위험("AS IS")**: 본 소프트웨어는 어떠한 보증 없이 "있는 그대로" 제공됩니다. EC/DCHU, PawnIO MSR, NVML/NVAPI, 장치 노드 및 전원/부팅 설정을 직접 수정하므로 과열, 블루스크린(BSOD), 화면 무출력, 데이터 손실 등에 대해 개발자는 책임지지 않습니다. 작업 전 중요 데이터를 백업하세요.
+4. **비공식 오픈소스 안내**: 본 도구는 독립적인 커뮤니티 오픈소스 프로젝트이며 COLORFUL, Clevo, NVIDIA, Intel, AMD, Microsoft 또는 Lenovo Legion Toolkit 제작자와 무관합니다.

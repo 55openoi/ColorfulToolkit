@@ -1,6 +1,6 @@
 # ColorfulToolkit
 
-[简体中文](README.md) | [English](README.en.md) | [日本語](README.ja.md) | [한국어](README.ko.md) | [Русский](README.ru.md) | [更新履歴](CHANGELOG.ja.md)
+[English](README.md) | [简体中文](README.zh-CN.md) | [日本語](README.ja.md) | [한국어](README.ko.md) | [Русский](README.ru.md) | [更新履歴](CHANGELOG.ja.md)
 
 > [!NOTE]
 > **AI 生成・AI 翻訳・実機検証範囲に関するお知らせ**
@@ -13,8 +13,11 @@
 
 ## 📑 目次
 * [✨ 主な機能](#-主な機能)
+* [📖 各画面の説明と注意事項](#-各画面の説明と注意事項)
 * [📥 インストールとビルド方法](#-インストールとビルド方法)
-* [📄 ライセンスと免責事項](#-ライセンスと免責事項)
+* [📂 ディレクトリ構成](#-ディレクトリ構成)
+* [📄 ライセンスと謝辞](#-ライセンスと謝辞)
+* [⚠️ 免責事項（Disclaimer）](#-免責事項disclaimer)
 
 ---
 
@@ -51,6 +54,33 @@
 
 ---
 
+## 📖 各画面の説明と注意事項
+
+### 1. ダッシュボード（ホーム）
+* **ライブモニタリング & 更新間隔**：CPU / GPU 使用率、クロック、温度、電力、**CPU コア電圧**、ファン回転数を表示し、右上で更新間隔を選択できます（既定 `1500 ms`）。ハイブリッドモード時に dGPU が `D3` 休止中の場合は NVML ポーリングを自動停止します。
+* **ディスプレイ設定**：ホーム画面から内蔵ディスプレイの解像度とリフレッシュレートを直接切り替えられます。
+* **GPU 動作モード & dGPU 休止/無効化**：ハイブリッドと dGPU 直結の切り替えには再起動が必要です。**dGPU 休止・無効化はハイブリッド（MSHybrid）モード専用**です。dGPU 直結モード中に無効化すると画面が映らなくなるためご注意ください。
+
+### 2. 電力とクロック
+* **CPU PL1 / PL2（`PawnIO` `MSR 0x610`）**：Win11 HVCI 有効環境でも安全に電力制限を読み書きできます。BIOS で Lock ビットが有効な場合や AMD Ryzen 環境では下部の **Windows プロセッサースケジューリング** をご使用ください。
+* **Windows プロセッサースケジューリング**：Intel / AMD 共通の `powrprof` 制御（ブーストモード、最大プロセッサ状態 %、最大周波数上限 MHz、EPP）を提供します。
+* **NVIDIA FPS 上限（`NVAPI DRS`）**：vBIOS で `NVML` 電力制限がロックされている環境でも、グローバル FPS 上限により発熱とファン騒音を効果的に抑えられます。
+
+### 3. ファンとカーブ
+* CPU / GPU それぞれ **自動制御**・**最大風速**・**カスタム 3 点温度カーブ** に対応しています。高温時は Clevo EC 側の安全保護制御が優先されます。
+
+### 4. キーボードとバッテリー
+* キーボードバックライトの輝度・発光パターン・RGB プリセット・自動消灯タイマー、バッテリー充電保護しきい値（`InsydeDCHU`）、ハードウェアトグル（カメラ、Fn ロック、Win キー、Win/Fn 入替）を設定できます。
+
+### 5. 自動連携
+* AC / バッテリー切替や指定ゲーム・アプリの起動/終了に合わせてプロファイルを自動適用・復元します。
+
+### 6. 設定と OSD
+* 純正 `Fn hotkeys and OSD` に代わる項目別 OSD フィルタ、グローバルホットキー録音（既定 `Fn + Esc`、スリープ復帰・ロック解除後も自動再接続）、HAGS / Hypervisor 切替（再起動で反映）を搭載しています。
+* **純正 Control Center GUI との競合回避**：インストーラーの **「公式 Control Center GUI を削除する（DCHU サービス・ドライバーは保持）」** を使うか、純正アプリの常駐を終了してください。**Windows 設定から Control Center を丸ごとアンインストールすると `CCDCHUService` / `InsydeDCHU.dll` も消え、ファン回転数表示や GPU / 充電モードが利用できなくなるためご注意ください。**
+
+---
+
 ## 📥 インストールとビルド方法
 
 ### 方法 1：ワンクリックインストーラー（推奨）
@@ -74,11 +104,44 @@
 
 ---
 
-## 📄 ライセンスと免責事項
+## 📂 ディレクトリ構成
 
-本プロジェクトは [MIT License](LICENSE) で公開されています。
+```text
+ColorfulToolkit/
+├── P16Toolkit.sln
+├── build.ps1
+├── installer/
+│   ├── ColorfulToolkit.iss               # Inno Setup 7 軽量オンラインインストーラー定義
+│   ├── build-installer.ps1               # インストーラー生成スクリプト
+│   └── licenses/                         # 多言語 MIT ライセンスファイル
+├── CHANGELOG*.md / README*.md
+├── docs/
+│   └── dashboard-preview.jpg
+└── src/
+    └── P16Toolkit.App/
+        ├── App.xaml(.cs)                 # 単一インスタンス IPC・EcoQoS 制御・CLI
+        ├── Resources/Strings.*.xaml      # ローカライズ辞書
+        ├── Hardware/                     # SMBIOS / InsydeDCHU / CfgMgr32 / NVML / PawnIO / powrprof / LHM
+        ├── Services/                     # Runtime / OSD / Hotkey / Automation / Tray / Config / CLI
+        └── Views/                        # MainWindow / CompatibilityWindow / OsdWindow / Pages/
+```
 
-1. **AI 生成・AI 翻訳の明記**：コード・ドキュメントは主に AI 支援で生成され、英語・日本語・韓国語・ロシア語 UI・ドキュメントは AI により翻訳されています。
-2. **実機検証範囲と自己責任テスト**：本ソフトウェアが実機で検証されているのは **`COLORFUL P16 23` モデルのみ** です。他の COLORFUL シリーズ（`X15 / X17 / P15 / G15 / G16 / EVOL / MEOW` 等）や他社 Clevo OEM 機種では EC 仕様・VBIOS・電源制御が異なる場合があり、作者による実機テストは行われていません。**対象外機種での動作はユーザーご自身でテスト・検証してください**。
-3. **無保証（AS IS）**：本ソフトウェアは「現状のまま」提供され、明示・黙示を問わず一切の保証を行いません。EC / DCHU・MSR・NVML / NVAPI・デバイスノード・レジストリを直接操作するため、温度管理やデータバックアップはご自身の責任で実施してください。
-4. **非提携声明**：独立したオープンソースツールであり、COLORFUL・Clevo・NVIDIA・Intel・AMD・Microsoft・Lenovo Legion Toolkit 開発元とは公式な関連・承認関係にありません。
+---
+
+## 📄 ライセンスと謝辞
+
+本プロジェクトは [MIT License](LICENSE) の下で公開されています。
+
+* UI フレームワーク：[WPF-UI](https://github.com/lepoco/wpfui)
+* ハードウェア監視：[LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor)
+* カーネル空間ハードウェアアクセス：[PawnIO](https://pawnio.eu/) & [PawnIO.Modules](https://github.com/namazso/PawnIO.Modules)
+* Clevo DCHU 互換プロトコル調査（[p15-control](https://github.com/yctfjsdjb/p15-control) 等）
+
+---
+
+## ⚠️ 免責事項（Disclaimer）
+
+1. **AI 生成・翻訳に関する注記**：本リポジトリのコードおよびドキュメントは主に AI アシスタントの支援により生成されており、日本語を含む非中国語リソースは AI 翻訳のため一部不自然な表現を含む場合があります。
+2. **実機検証範囲と自己責任について**：実機動作確認は **`COLORFUL P16 23` のみ** で実施しています。その他の COLORFUL 製ノートPC（将星 `X15 / X17 / P15`、隠星 `G15 / G16 / EVOL`、`MEOW` 等）および Clevo ODM 機種でも汎用識別・通信には対応していますが未検証のため、**他機種では必ずご自身の責任で動作確認の上ご使用ください**。
+3. **ハードウェア操作リスク（無保証）**：本ソフトウェアは「現状のまま（AS IS）」提供され、いかなる保証もありません。EC/DCHU、PawnIO MSR、NVML/NVAPI、デバイスノード、電源・ブート設定を直接操作するため、不適切な設定による発熱・ブルースクリーン・画面ブラックアウト・データ損失等について作者は責任を負いません。事前に重要データのバックアップを行ってください。
+4. **非公式ツールについて**：本ツールは独立したコミュニティ製のオープンソースプロジェクトであり、COLORFUL、Clevo、NVIDIA、Intel、AMD、Microsoft、および Lenovo Legion Toolkit 開発元とは無関係です。
