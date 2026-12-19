@@ -263,6 +263,30 @@ public partial class PowerControlPage : Page
         await RefreshLiveAsync();
     }
 
+    private async void OnResetVbiosDefaults(object sender, RoutedEventArgs e)
+    {
+        var (ok, msg, defWatt) = await Task.Run(() =>
+        {
+            bool clkOk = ToolkitRuntime.Instance.SetGpuClockCap(0, true, out string clkMsg);
+            var nvml = ToolkitRuntime.Instance.Nvml.ReadTelemetry();
+            double targetW = nvml.DefaultPowerLimitWatts > 0 ? nvml.DefaultPowerLimitWatts : 85;
+            bool wattOk = true;
+            string wattMsg = "";
+            if (nvml.DefaultPowerLimitWatts > 0)
+                wattOk = ToolkitRuntime.Instance.SetGpuPowerLimit((int)Math.Round(targetW), false, out wattMsg);
+
+            string combined = string.IsNullOrWhiteSpace(wattMsg) ? clkMsg : $"{clkMsg} | {wattMsg}";
+            return (clkOk || wattOk, combined, targetW);
+        });
+
+        GpuWattSlider.Value = Math.Clamp(defWatt, GpuWattSlider.Minimum, GpuWattSlider.Maximum);
+        GpuClockSlider.Value = 1800;
+        UpdateSliderLabels();
+
+        MainWindow.CurrentWindow?.Notify(L.T("Power_VbiosTitle"), msg, ok ? ControlAppearance.Info : ControlAppearance.Caution);
+        await RefreshLiveAsync();
+    }
+
     private async void OnCpuPreset(object sender, RoutedEventArgs e)
     {
         if (sender is FrameworkElement { Tag: string tag })

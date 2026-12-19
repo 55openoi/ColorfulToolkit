@@ -15,6 +15,7 @@
 * **CPU 코어 전압 실시간 표시 추가**: 대시보드 CPU 모니터링 패널에 코어 전압 항목을 추가했습니다(`PawnIO`를 통해 Intel `MSR 0x198` `IA32_PERF_STATUS`를 읽으며, 미지원 환경에서는 `LibreHardwareMonitor` 전압 센서로 대체됩니다).
 * **설치 마법사에 공식 Control Center GUI 제거 옵션 추가**:
   * 설치 마법사에 **DCHU 서비스·드라이버 감지 표시**를 추가하고, 공식 Control Center UWP 그래픽 인터페이스만 제거하면서 **`CCDCHUService` / `DCHUService` 및 `InsydeDCHU.dll` 드라이버는 그대로 유지**하는 옵션을 제공합니다. 사용자가 제어 센터를 직접 삭제할 때 DCHU 기반 서비스까지 함께 지워져 팬 속도·GPU 모드·충전 모드가 비활성화되는 문제를 방지합니다.
+* **vBIOS 전력 / 코어 클럭 잠금에 「기본값 복원」 버튼 추가**: 「전력 및 주파수」 페이지의 GPU vBIOS 카드에 **기본값 복원** 버튼을 추가하여 원클릭으로 GPU 클럭 잠금 해제 및 기본 NVML 전력 상한과 슬라이더 기본값을 복구할 수 있습니다.
 
 ---
 

@@ -191,7 +191,8 @@
                         </Grid>
                         <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
                             <ui:Button Content="{DynamicResource Power_TryLock}" Appearance="Secondary" Margin="0,0,8,0" Click="OnApplyGpuClock" />
-                            <ui:Button Content="{DynamicResource Power_Unlock}" Appearance="Caution" Click="OnResetGpuClock" />
+                            <ui:Button Content="{DynamicResource Power_Unlock}" Appearance="Caution" Margin="0,0,8,0" Click="OnResetGpuClock" />
+                            <ui:Button Content="{DynamicResource Power_ResetDefault}" Appearance="Secondary" Click="OnResetVbiosDefaults" />
                         </StackPanel>
                     </StackPanel>
                 </Border>

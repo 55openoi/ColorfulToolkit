@@ -15,6 +15,7 @@
 * **Added Live CPU Core Voltage Readout**: Added a Core Voltage row to the Dashboard CPU telemetry panel (reads Intel `MSR 0x198` `IA32_PERF_STATUS` via `PawnIO` with a `LibreHardwareMonitor` voltage sensor fallback).
 * **Control Center GUI Removal Option in Installer**:
   * Added **DCHU service/driver status detection** to the setup wizard, plus an option to cleanly uninstall the official Control Center UWP GUI packages while **preserving `CCDCHUService` / `DCHUService` and `InsydeDCHU.dll` drivers**. This prevents users from accidentally removing DCHU dependencies when uninstalling Control Center manually (which would break fan RPM readings, GPU MUX switching, and battery charge mode).
+* **Added "Reset to Default" for vBIOS Power / Clock Lock**: Added a **Reset to Default** button in the Power & Frequency GPU vBIOS card to unlock GPU clocks and restore the default NVML power limit and slider defaults in one click.
 
 ---
 
