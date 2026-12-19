@@ -100,6 +100,12 @@
                         <ProgressBar x:Name="BarCpuPower" Grid.Column="1" Style="{StaticResource SensorBarStyle}" />
                         <TextBlock x:Name="ValCpuPower" Grid.Column="2" Text="-" FontSize="12.5" HorizontalAlignment="Right" VerticalAlignment="Center" />
                     </Grid>
+                    <Grid Margin="0,0,0,9">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="90" /><ColumnDefinition Width="*" /><ColumnDefinition Width="82" /></Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="{DynamicResource Dash_Voltage}" FontSize="12.5" Foreground="#CBD5E1" VerticalAlignment="Center" />
+                        <ProgressBar x:Name="BarCpuVoltage" Grid.Column="1" Style="{StaticResource SensorBarStyle}" />
+                        <TextBlock x:Name="ValCpuVoltage" Grid.Column="2" Text="-" FontSize="12.5" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                    </Grid>
                     <Grid>
                         <Grid.ColumnDefinitions><ColumnDefinition Width="90" /><ColumnDefinition Width="*" /><ColumnDefinition Width="82" /></Grid.ColumnDefinitions>
                         <TextBlock Grid.Column="0" Text="{DynamicResource Dash_Fan}" FontSize="12.5" Foreground="#CBD5E1" VerticalAlignment="Center" />

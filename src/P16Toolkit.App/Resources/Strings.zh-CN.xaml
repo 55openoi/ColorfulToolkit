@@ -21,6 +21,7 @@
     <sys:String x:Key="Dash_CoreClock">核心频率</sys:String>
     <sys:String x:Key="Dash_Temp">温度</sys:String>
     <sys:String x:Key="Dash_PkgPower">封装功耗</sys:String>
+    <sys:String x:Key="Dash_Voltage">核心电压</sys:String>
     <sys:String x:Key="Dash_Fan">风扇</sys:String>
     <sys:String x:Key="Dash_MemClock">显存频率</sys:String>
     <sys:String x:Key="Dash_TempPower">温度 / 功耗</sys:String>

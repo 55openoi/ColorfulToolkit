@@ -21,6 +21,7 @@
     <sys:String x:Key="Dash_CoreClock">Частота ядра</sys:String>
     <sys:String x:Key="Dash_Temp">Температура</sys:String>
     <sys:String x:Key="Dash_PkgPower">Потребление</sys:String>
+    <sys:String x:Key="Dash_Voltage">Напряжение</sys:String>
     <sys:String x:Key="Dash_Fan">Вентилятор</sys:String>
     <sys:String x:Key="Dash_MemClock">Частота памяти</sys:String>
     <sys:String x:Key="Dash_TempPower">Темп. / Мощность</sys:String>

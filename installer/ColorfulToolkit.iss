@@ -2,7 +2,7 @@
 ; Bundles ColorfulToolkit (~6 MB) + detects/selects & downloads missing runtimes on demand.
 
 #ifndef AppVersion
-  #define AppVersion "1.2.0"
+  #define AppVersion "1.2.1"
 #endif
 
 #ifndef StageDir
@@ -71,7 +71,7 @@ chinesesimp.StatusInstalledFmt= [已安装 v%s]
 chinesesimp.StatusInstalled= [已安装]
 chinesesimp.StatusMissingDotNet= [未检测到 · 勾选后在线下载 ~57 MB]
 chinesesimp.StatusMissingPawnIo= [未检测到 · 勾选后在线下载 ~3.3 MB]
-chinesesimp.EnvSummaryFmt=本机运行库检测结果：.NET 10.0 (%s)   |   PawnIO (%s)
+chinesesimp.EnvSummaryFmt=本机运行库检测：.NET 10.0 (%s)  |  PawnIO (%s)  |  DCHU (%s)
 chinesesimp.EnvOk=已安装
 chinesesimp.EnvMissing=未安装
 chinesesimp.BtnRecheck=重新检测运行库(&R)
@@ -80,6 +80,9 @@ chinesesimp.DownloadDesc=正在从官方源获取选中的运行库安装包，�
 chinesesimp.DownloadFailPrompt=运行库下载失败：%s%n%n是否跳过下载并仅安装 ColorfulToolkit 主程序？%n（选择“是”跳过运行库继续安装，“否”返回上一步重试）
 chinesesimp.TaskDesktop=创建桌面快捷方式(&D)
 chinesesimp.TaskAutoStart=开机自动后台启动并最小化到托盘(&A)
+chinesesimp.TaskGroupOptimize=兼容性与冲突清理:
+chinesesimp.TaskRemoveCcGui=卸载官方 Control Center 图形界面（保留 DCHU 底层服务与驱动）(&C)
+chinesesimp.RemovingCcGui=正在清理官方 Control Center 图形界面（保留 DCHU 底层服务）...
 chinesesimp.InstallingDotNet=正在安装 .NET 10.0 桌面运行库 (x64)，请稍候...
 chinesesimp.InstallingPawnIo=正在安装 PawnIO 内核驱动...
 chinesesimp.CreatingAutoStart=正在配置开机自启任务...
@@ -97,7 +100,7 @@ english.StatusInstalledFmt= [Installed v%s]
 english.StatusInstalled= [Installed]
 english.StatusMissingDotNet= [Not found - downloads ~57 MB]
 english.StatusMissingPawnIo= [Not found - downloads ~3.3 MB]
-english.EnvSummaryFmt=Runtime Check: .NET 10.0 (%s)   |   PawnIO (%s)
+english.EnvSummaryFmt=Runtime Check: .NET 10.0 (%s)  |  PawnIO (%s)  |  DCHU (%s)
 english.EnvOk=Installed
 english.EnvMissing=Missing
 english.BtnRecheck=&Re-check Runtimes
@@ -106,6 +109,9 @@ english.DownloadDesc=Downloading the selected runtime installers from official s
 english.DownloadFailPrompt=Runtime download failed: %s%n%nSkip downloading runtimes and continue installing ColorfulToolkit?%n(Click Yes to skip runtimes, or No to go back and retry)
 english.TaskDesktop=Create a &desktop shortcut
 english.TaskAutoStart=Launch minimized to system tray at Windows &startup
+english.TaskGroupOptimize=Compatibility & Cleanup:
+english.TaskRemoveCcGui=Uninstall official &Control Center GUI (keep DCHU service & drivers)
+english.RemovingCcGui=Removing official Control Center GUI (preserving DCHU service)...
 english.InstallingDotNet=Installing .NET 10.0 Desktop Runtime (x64), please wait...
 english.InstallingPawnIo=Installing PawnIO Kernel Driver...
 english.CreatingAutoStart=Configuring startup task...
@@ -123,7 +129,7 @@ japanese.StatusInstalledFmt= [導入済み v%s]
 japanese.StatusInstalled= [導入済み]
 japanese.StatusMissingDotNet= [未検出 · オンライン取得 ~57 MB]
 japanese.StatusMissingPawnIo= [未検出 · オンライン取得 ~3.3 MB]
-japanese.EnvSummaryFmt=環境検出結果：.NET 10.0 (%s)   |   PawnIO (%s)
+japanese.EnvSummaryFmt=環境検出：.NET 10.0 (%s)  |  PawnIO (%s)  |  DCHU (%s)
 japanese.EnvOk=導入済み
 japanese.EnvMissing=未検出
 japanese.BtnRecheck=再検出(&R)
@@ -132,6 +138,9 @@ japanese.DownloadDesc=選択されたランタイムを公式配布元から取�
 japanese.DownloadFailPrompt=ダウンロードに失敗しました：%s%n%nランタイムをスキップして本体のみインストールしますか？%n（「はい」でスキップして続行、「いいえ」で戻って再試行）
 japanese.TaskDesktop=デスクトップにアイコンを作成する(&D)
 japanese.TaskAutoStart=Windows 起動時にトレイへ最小化して自動起動する(&A)
+japanese.TaskGroupOptimize=互換性とクリーンアップ:
+japanese.TaskRemoveCcGui=公式 Control Center GUI を削除する（DCHU サービス・ドライバーは保持）(&C)
+japanese.RemovingCcGui=公式 Control Center GUI を削除しています（DCHU サービスは保持）...
 japanese.InstallingDotNet=.NET 10.0 デスクトップ ランタイム (x64) をインストールしています...
 japanese.InstallingPawnIo=PawnIO カーネルドライバーをインストールしています...
 japanese.CreatingAutoStart=スタートアップタスクを設定しています...
@@ -149,7 +158,7 @@ korean.StatusInstalledFmt= [설치됨 v%s]
 korean.StatusInstalled= [설치됨]
 korean.StatusMissingDotNet= [미설치 · 온라인 다운로드 ~57 MB]
 korean.StatusMissingPawnIo= [미설치 · 온라인 다운로드 ~3.3 MB]
-korean.EnvSummaryFmt=런타임 검사 결과: .NET 10.0 (%s)   |   PawnIO (%s)
+korean.EnvSummaryFmt=런타임 검사: .NET 10.0 (%s)  |  PawnIO (%s)  |  DCHU (%s)
 korean.EnvOk=설치됨
 korean.EnvMissing=미설치
 korean.BtnRecheck=다시 검사(&R)
@@ -158,6 +167,9 @@ korean.DownloadDesc=공식 배포처에서 선택한 런타임 설치 파일을 
 korean.DownloadFailPrompt=런타임 다운로드 실패: %s%n%n런타임 설치를 건너뛰고 본체만 설치하시겠습니까?%n('예'를 누르면 건너뛰고 계속, '아니오'를 누르면 돌아가 다시 시도합니다)
 korean.TaskDesktop=바탕 화면에 바로 가기 만들기(&D)
 korean.TaskAutoStart=Windows 시작 시 트레이로 자동 실행(&A)
+korean.TaskGroupOptimize=호환성 및 정리:
+korean.TaskRemoveCcGui=공식 Control Center GUI 제거 (DCHU 서비스 및 드라이버 유지)(&C)
+korean.RemovingCcGui=공식 Control Center GUI를 제거하는 중입니다 (DCHU 서비스 유지)...
 korean.InstallingDotNet=.NET 10.0 데스크톱 런타임 (x64)을 설치하는 중입니다...
 korean.InstallingPawnIo=PawnIO 커널 드라이버를 설치하는 중입니다...
 korean.CreatingAutoStart=시작 프로그램 작업을 구성하는 중입니다...
@@ -175,7 +187,7 @@ russian.StatusInstalledFmt= [Установлено v%s]
 russian.StatusInstalled= [Установлено]
 russian.StatusMissingDotNet= [Не найдено · загрузка ~57 МБ]
 russian.StatusMissingPawnIo= [Не найдено · загрузка ~3.3 МБ]
-russian.EnvSummaryFmt=Проверка среды: .NET 10.0 (%s)   |   PawnIO (%s)
+russian.EnvSummaryFmt=Среда: .NET 10.0 (%s)  |  PawnIO (%s)  |  DCHU (%s)
 russian.EnvOk=Установлено
 russian.EnvMissing=Отсутствует
 russian.BtnRecheck=&Проверить снова
@@ -184,6 +196,9 @@ russian.DownloadDesc=Загрузка установочных пакетов с
 russian.DownloadFailPrompt=Ошибка загрузки: %s%n%nПропустить загрузку библиотек и установить только приложение?%n(«Да» — продолжить без них, «Нет» — вернуться и повторить)
 russian.TaskDesktop=Создать значок на &рабочем столе
 russian.TaskAutoStart=Запускать свёрнутым в трей при входе в &Windows
+russian.TaskGroupOptimize=Совместимость и очистка:
+russian.TaskRemoveCcGui=Удалить интерфейс Control Center (сохранить службу и драйверы &DCHU)
+russian.RemovingCcGui=Удаление интерфейса Control Center (служба DCHU сохраняется)...
 russian.InstallingDotNet=Установка .NET 10.0 Desktop Runtime (x64), подождите...
 russian.InstallingPawnIo=Установка драйвера PawnIO...
 russian.CreatingAutoStart=Настройка автозапуска...
@@ -203,6 +218,7 @@ Name: "pawnio"; Description: "{cm:CompPawnIo}"; Types: full
 [Tasks]
 Name: "desktopicon"; Description: "{cm:TaskDesktop}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
 Name: "autostart"; Description: "{cm:TaskAutoStart}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
+Name: "removeccgui"; Description: "{cm:TaskRemoveCcGui}"; GroupDescription: "{cm:TaskGroupOptimize}"; Check: IsControlCenterPresent
 
 [Files]
 Source: "{#StageDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs; Components: app
@@ -216,6 +232,7 @@ Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExeName}"; Tasks: deskto
 Filename: "{tmp}\{#DotNetInstaller}"; Parameters: "/install /passive /norestart"; StatusMsg: "{cm:InstallingDotNet}"; Components: dotnet10; Check: ShouldRunTempFile('{#DotNetInstaller}'); Flags: waituntilterminated
 Filename: "{tmp}\{#PawnIoInstaller}"; Parameters: "-install -silent"; StatusMsg: "{cm:InstallingPawnIo}"; Components: pawnio; Check: ShouldRunTempFile('{#PawnIoInstaller}'); Flags: waituntilterminated
 Filename: "powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -Command ""$exe='{app}\{#AppExeName}'; $act=New-ScheduledTaskAction -Execute $exe -Argument '--tray'; $trg=New-ScheduledTaskTrigger -AtLogOn; $pri=New-ScheduledTaskPrincipal -UserId ([System.Security.Principal.WindowsIdentity]::GetCurrent().Name) -LogonType Interactive -RunLevel Highest; $set=New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit ([TimeSpan]::Zero); Register-ScheduledTask -TaskName 'ColorfulToolkitAutoStart' -Action $act -Trigger $trg -Principal $pri -Settings $set -Force | Out-Null"""; StatusMsg: "{cm:CreatingAutoStart}"; Tasks: autostart; Flags: runhidden waituntilterminated
+Filename: "powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -Command ""$guiProcs=@('ControlCenter','FanSpeedSetting','BatteryUtility','EnergySave','Flexikey','GPUOverclocking','CPU_OC','Keyboard','FnHotkeysandOSD'); foreach($p in $guiProcs){{ Get-Process -Name $p -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue }; $pat='^CLEVOCO\.(ControlCenter3\.0|FanSpeedSetting|BatteryUtility|EnergySave|Flexikey|GPUOverclocking|CPU_OC|Keyboard|FnhotkeysandOSD)_'; Get-AppxPackage -AllUsers | Where-Object {{ $_.PackageFamilyName -match $pat } | Remove-AppxPackage -AllUsers -ErrorAction SilentlyContinue; Get-AppxProvisionedPackage -Online | Where-Object {{ $_.PackageName -match 'CLEVOCO\.(ControlCenter3\.0|FanSpeedSetting|BatteryUtility|EnergySave|Flexikey|GPUOverclocking|CPU_OC|Keyboard|FnhotkeysandOSD)' } | Remove-AppxProvisionedPackage -Online -ErrorAction SilentlyContinue | Out-Null; foreach($svc in @('CCDCHUService','DCHUService')){{ if(Get-Service $svc -ErrorAction SilentlyContinue){{ Set-Service $svc -StartupType Automatic -ErrorAction SilentlyContinue; Start-Service $svc -ErrorAction SilentlyContinue } }"""; StatusMsg: "{cm:RemovingCcGui}"; Tasks: removeccgui; Flags: runhidden waituntilterminated
 Filename: "{app}\{#AppExeName}"; Description: "{cm:LaunchApp}"; Flags: nowait postinstall skipifsilent shellexec
 
 [UninstallRun]
@@ -228,6 +245,7 @@ var
   DotNet10Version: String;
   PawnIoInstalled: Boolean;
   PawnIoVersion: String;
+  DchuInstalled: Boolean;
   OrigTypesComboChange: TNotifyEvent;
   DownloadPage: TDownloadWizardPage;
   RuntimeStatusLabel: TNewStaticText;
@@ -337,6 +355,20 @@ begin
   end;
 end;
 
+function DetectDchuService(): Boolean;
+begin
+  Result := FileExists(ExpandConstant('{pf32}\ControlCenter\DCHU\InsydeDCHU.dll'))
+    or RegKeyExists(HKLM64, 'SYSTEM\CurrentControlSet\Services\CCDCHUService')
+    or RegKeyExists(HKLM64, 'SYSTEM\CurrentControlSet\Services\DCHUService');
+end;
+
+function IsControlCenterPresent(): Boolean;
+begin
+  Result := DirExists(ExpandConstant('{pf32}\ControlCenter'))
+    or RegKeyExists(HKLM64, 'SYSTEM\CurrentControlSet\Services\CCDCHUService')
+    or RegKeyExists(HKLM64, 'SYSTEM\CurrentControlSet\Services\DCHUService');
+end;
+
 procedure ApplyStandardRuntimeSelection();
 begin
   if WizardForm.ComponentsList.Items.Count >= 3 then
@@ -348,10 +380,11 @@ end;
 
 procedure RefreshRuntimeDetectionUI(const UpdateChecks: Boolean);
 var
-  DotNetBadge, PawnBadge, DotNetStateText, PawnStateText: String;
+  DotNetBadge, PawnBadge, DotNetStateText, PawnStateText, DchuStateText: String;
 begin
   DotNet10Installed := DetectDotNet10(DotNet10Version);
   PawnIoInstalled := DetectPawnIo(PawnIoVersion);
+  DchuInstalled := DetectDchuService();
 
   if DotNet10Installed then
   begin
@@ -387,6 +420,11 @@ begin
     PawnStateText := CustomMessage('EnvMissing');
   end;
 
+  if DchuInstalled then
+    DchuStateText := CustomMessage('EnvOk')
+  else
+    DchuStateText := CustomMessage('EnvMissing');
+
   if WizardForm.ComponentsList.Items.Count >= 3 then
   begin
     WizardForm.ComponentsList.ItemCaption[1] := CustomMessage('CompDotNet') + DotNetBadge;
@@ -394,7 +432,7 @@ begin
   end;
 
   if RuntimeStatusLabel <> nil then
-    RuntimeStatusLabel.Caption := Format(CustomMessage('EnvSummaryFmt'), [DotNetStateText, PawnStateText]);
+    RuntimeStatusLabel.Caption := Format(CustomMessage('EnvSummaryFmt'), [DotNetStateText, PawnStateText, DchuStateText]);
 
   if UpdateChecks and (WizardForm.TypesCombo.ItemIndex = 0) then
     ApplyStandardRuntimeSelection();

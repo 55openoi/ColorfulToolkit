@@ -19,6 +19,7 @@ public sealed class CpuMsrPowerInfo
     public double PackageTempC { get; set; }
     public int TjMaxC { get; set; } = 100;
     public double PackagePowerWatts { get; set; }
+    public double CoreVoltageV { get; set; }
     public int PowerLimit1MsrMaxRatio { get; set; }
     public string StatusText { get; set; } = "";
     public ulong RawMsr610 { get; set; }
@@ -35,6 +36,7 @@ public sealed class PawnIoMsrBridge : IDisposable
     private const uint MsrPkgEnergyStatus = 0x611;
     private const uint MsrIa32ThermStatus = 0x19C;
     private const uint MsrIa32TempTarget = 0x1A2;
+    private const uint MsrIa32PerfStatus = 0x198;
     private const uint MsrPackageThermStatus = 0x1B1;
 
     private const string LibName = "PawnIOLib.dll";
@@ -287,6 +289,17 @@ public sealed class PawnIoMsrBridge : IDisposable
                 _lastEnergyTicks = nowTicks;
             }
             info.PackagePowerWatts = Math.Round(_lastPkgWatts, 1);
+        }
+
+        if (ReadMsr(MsrIa32PerfStatus, out ulong perfStatus))
+        {
+            uint vidRaw = (uint)((perfStatus >> 32) & 0xFFFFUL);
+            if (vidRaw > 0)
+            {
+                double volts = vidRaw / 8192.0;
+                if (volts > 0.2 && volts < 2.5)
+                    info.CoreVoltageV = Math.Round(volts, 3);
+            }
         }
 
         info.StatusText = info.IsLocked

@@ -21,6 +21,7 @@
     <sys:String x:Key="Dash_CoreClock">コアクロック</sys:String>
     <sys:String x:Key="Dash_Temp">温度</sys:String>
     <sys:String x:Key="Dash_PkgPower">パッケージ電力</sys:String>
+    <sys:String x:Key="Dash_Voltage">コア電圧</sys:String>
     <sys:String x:Key="Dash_Fan">ファン</sys:String>
     <sys:String x:Key="Dash_MemClock">メモリクロック</sys:String>
     <sys:String x:Key="Dash_TempPower">温度 / 電力</sys:String>

@@ -12,6 +12,7 @@ public sealed class LiveHardwareTelemetry
     public double CpuMaxCoreClockMhz { get; set; }
     public double CpuPackagePowerW { get; set; }
     public double CpuPackageTempC { get; set; }
+    public double CpuVoltageV { get; set; }
     public double RamUsedGb { get; set; }
     public double RamTotalGb { get; set; }
     public double RamLoadPct { get; set; }
@@ -79,6 +80,7 @@ public sealed class LibreMonitorService : IDisposable
                             else if (s.SensorType == SensorType.Power && s.Name.Contains("Package")) result.CpuPackagePowerW = Math.Round(v, 1);
                             else if (s.SensorType == SensorType.Temperature && (s.Name.Contains("Package") || s.Name.Contains("Tctl"))) result.CpuPackageTempC = Math.Round(v, 1);
                             else if (s.SensorType == SensorType.Clock && s.Name.Contains("Core #")) coreClocks.Add(v);
+                            else if (s.SensorType == SensorType.Voltage && (s.Name.Contains("Core") || s.Name.Contains("CPU")) && v > 0.2f && v < 2.5f && result.CpuVoltageV <= 0) result.CpuVoltageV = Math.Round(v, 3);
                         }
                         if (coreClocks.Count > 0)
                         {

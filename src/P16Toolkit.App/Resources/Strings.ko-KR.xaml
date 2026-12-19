@@ -21,6 +21,7 @@
     <sys:String x:Key="Dash_CoreClock">코어 클럭</sys:String>
     <sys:String x:Key="Dash_Temp">온도</sys:String>
     <sys:String x:Key="Dash_PkgPower">패키지 전력</sys:String>
+    <sys:String x:Key="Dash_Voltage">코어 전압</sys:String>
     <sys:String x:Key="Dash_Fan">팬</sys:String>
     <sys:String x:Key="Dash_MemClock">메모리 클럭</sys:String>
     <sys:String x:Key="Dash_TempPower">온도 / 전력</sys:String>

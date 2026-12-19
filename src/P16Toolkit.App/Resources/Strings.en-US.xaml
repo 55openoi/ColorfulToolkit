@@ -21,6 +21,7 @@
     <sys:String x:Key="Dash_CoreClock">Core Clock</sys:String>
     <sys:String x:Key="Dash_Temp">Temperature</sys:String>
     <sys:String x:Key="Dash_PkgPower">Package Power</sys:String>
+    <sys:String x:Key="Dash_Voltage">Core Voltage</sys:String>
     <sys:String x:Key="Dash_Fan">Fan</sys:String>
     <sys:String x:Key="Dash_MemClock">Memory Clock</sys:String>
     <sys:String x:Key="Dash_TempPower">Temp / Power</sys:String>

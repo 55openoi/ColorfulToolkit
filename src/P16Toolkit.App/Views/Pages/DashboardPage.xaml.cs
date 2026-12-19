@@ -96,6 +96,7 @@ public partial class DashboardPage : Page
             double cpuTemp = snap.CpuMsr.PackageTempC > 0 ? snap.CpuMsr.PackageTempC
                 : (snap.Lhm.CpuPackageTempC > 0 ? snap.Lhm.CpuPackageTempC : snap.ClevoSensors.CpuTemp);
             double cpuWatts = snap.CpuMsr.PackagePowerWatts > 0 ? snap.CpuMsr.PackagePowerWatts : snap.Lhm.CpuPackagePowerW;
+            double cpuVolts = snap.CpuMsr.CoreVoltageV > 0 ? snap.CpuMsr.CoreVoltageV : snap.Lhm.CpuVoltageV;
             double cpuGhz = snap.Lhm.CpuAvgClockMhz > 0 ? snap.Lhm.CpuAvgClockMhz / 1000.0 : 0;
 
             BarCpuLoad.Value = Math.Clamp(snap.Lhm.CpuLoadPct, 0, 100);
@@ -110,6 +111,9 @@ public partial class DashboardPage : Page
 
             BarCpuPower.Value = Math.Clamp(cpuWatts / 115.0 * 100.0, 0, 100);
             ValCpuPower.Text = cpuWatts > 0 ? $"{cpuWatts:F1} W" : "-";
+
+            BarCpuVoltage.Value = cpuVolts > 0 ? Math.Clamp(cpuVolts / 1.6 * 100.0, 0, 100) : 0;
+            ValCpuVoltage.Text = cpuVolts > 0 ? $"{cpuVolts:F3} V" : "-";
 
             BarCpuFan.Value = Math.Clamp(snap.ClevoSensors.Fan1Pct, 0, 100);
             ValCpuFan.Text = $"{snap.ClevoSensors.Fan1Rpm}{L.T("Dash_RpmUnit")}";
