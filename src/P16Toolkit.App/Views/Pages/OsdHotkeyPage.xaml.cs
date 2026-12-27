@@ -129,6 +129,7 @@ public partial class OsdHotkeyPage : Page
             SwCloseToTray.IsChecked = cfg.CloseToTray;
             SwApplyStartup.IsChecked = cfg.ApplyPowerCapsOnStartup;
             SwCoresAwake.IsChecked = cfg.EnforceCoresAwake;
+            SwAutoCheckUpdate.IsChecked = cfg.CheckUpdatesOnStartup;
             SwHags.IsChecked = WindowsPowerBridge.GetHagsConfigured() ?? true;
             SwHypervisor.IsChecked = WindowsPowerBridge.IsHypervisorConfigured();
 
@@ -187,7 +188,7 @@ public partial class OsdHotkeyPage : Page
             int plus = infoVer.IndexOf('+');
             return plus > 0 ? infoVer[..plus] : infoVer;
         }
-        return asm.GetName().Version?.ToString(3) ?? "1.2.1";
+        return asm.GetName().Version?.ToString(3) ?? "1.3.0";
     }
 
     private void SaveOsdFromUi()
@@ -559,6 +560,41 @@ public partial class OsdHotkeyPage : Page
         catch (Exception ex)
         {
             MainWindow.CurrentWindow?.Notify(L.T("App_MsgTitle"), ex.Message, ControlAppearance.Danger);
+        }
+    }
+
+    private void OnAutoCheckUpdateToggle(object sender, RoutedEventArgs e)
+    {
+        if (!IsLoaded || _loading) return;
+        ConfigService.Current.CheckUpdatesOnStartup = SwAutoCheckUpdate.IsChecked == true;
+        ConfigService.Save();
+    }
+
+    private async void OnCheckUpdateClick(object sender, RoutedEventArgs e)
+    {
+        BtnCheckUpdate.IsEnabled = false;
+        BtnCheckUpdate.Content = L.T("Update_Checking");
+        try
+        {
+            var res = await UpdateService.CheckForUpdateAsync();
+            if (!res.Success)
+            {
+                MainWindow.CurrentWindow?.Notify(L.T("Update_Title"), L.F("Update_FailedFmt", res.ErrorMessage), ControlAppearance.Danger);
+                return;
+            }
+            if (res.HasUpdate && res.Info != null)
+            {
+                (Application.Current as App)?.ShowUpdateDialog(res.Info);
+            }
+            else
+            {
+                MainWindow.CurrentWindow?.Notify(L.T("Update_Title"), L.F("Update_UpToDateFmt", UpdateService.GetCurrentVersionString()), ControlAppearance.Success);
+            }
+        }
+        finally
+        {
+            BtnCheckUpdate.Content = L.T("Update_CheckBtn");
+            BtnCheckUpdate.IsEnabled = true;
         }
     }
 }

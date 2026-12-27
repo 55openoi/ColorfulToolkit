@@ -240,6 +240,8 @@
     <sys:String x:Key="Set_HotkeyTip">Click to record a custom combo (or press Fn + Esc); Esc cancels, Delete clears.</sys:String>
     <sys:String x:Key="Set_AboutTitle">Version &amp; Project Info</sys:String>
     <sys:String x:Key="Set_OpenGitHub">GitHub ↗</sys:String>
+    <sys:String x:Key="Update_CheckBtn">Check Updates</sys:String>
+    <sys:String x:Key="Update_AutoCheckStartup">Check for updates on startup</sys:String>
     <sys:String x:Key="Set_RepoPrefix" xml:space="preserve">GitHub Repo: </sys:String>
     <sys:String x:Key="Set_AboutNote">AI-assisted codebase &amp; translations; verified only on COLORFUL P16 23. Test at your own risk on other models (MIT).</sys:String>
 </ResourceDictionary>

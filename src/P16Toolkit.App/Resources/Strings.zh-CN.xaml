@@ -240,6 +240,8 @@
     <sys:String x:Key="Set_HotkeyTip">点击录制自定义组合键（或直接按 Fn + Esc）；Esc 取消，Delete 清空。</sys:String>
     <sys:String x:Key="Set_AboutTitle">版本与项目信息</sys:String>
     <sys:String x:Key="Set_OpenGitHub">GitHub ↗</sys:String>
+    <sys:String x:Key="Update_CheckBtn">检查更新</sys:String>
+    <sys:String x:Key="Update_AutoCheckStartup">启动时自动检查更新</sys:String>
     <sys:String x:Key="Set_RepoPrefix">GitHub 仓库：</sys:String>
     <sys:String x:Key="Set_AboutNote">本工具由 AI 辅助生成并翻译多语言；仅在 COLORFUL P16 23 完成实机验证，其他机型请自行测试（MIT 协议）。</sys:String>
 </ResourceDictionary>

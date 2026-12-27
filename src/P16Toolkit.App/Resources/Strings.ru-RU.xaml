@@ -240,6 +240,8 @@
     <sys:String x:Key="Set_HotkeyTip">Нажмите для записи комбинации (или Fn + Esc); Esc — отмена, Delete — очистить.</sys:String>
     <sys:String x:Key="Set_AboutTitle">Версия и о проекте</sys:String>
     <sys:String x:Key="Set_OpenGitHub">GitHub ↗</sys:String>
+    <sys:String x:Key="Update_CheckBtn">Проверить</sys:String>
+    <sys:String x:Key="Update_AutoCheckStartup">Проверять обновления при запуске</sys:String>
     <sys:String x:Key="Set_RepoPrefix" xml:space="preserve">Репозиторий GitHub: </sys:String>
     <sys:String x:Key="Set_AboutNote">Код и переводы созданы при поддержке ИИ; проверено только на COLORFUL P16 23. На других моделях используйте на свой риск (MIT).</sys:String>
 </ResourceDictionary>

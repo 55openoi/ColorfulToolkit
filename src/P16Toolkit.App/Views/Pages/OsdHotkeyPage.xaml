@@ -196,13 +196,21 @@
                     <StackPanel>
                         <DockPanel Margin="0,0,0,8">
                             <TextBlock Text="{DynamicResource Set_AboutTitle}" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" />
-                            <ui:Button DockPanel.Dock="Right" HorizontalAlignment="Right" Content="{DynamicResource Set_OpenGitHub}" Padding="10,4" Click="OnOpenGitHubClick" />
+                            <StackPanel DockPanel.Dock="Right" HorizontalAlignment="Right" Orientation="Horizontal">
+                                <ui:Button x:Name="BtnCheckUpdate" Content="{DynamicResource Update_CheckBtn}" Padding="10,4" Margin="0,0,8,0" Appearance="Secondary" Click="OnCheckUpdateClick" />
+                                <ui:Button Content="{DynamicResource Set_OpenGitHub}" Padding="10,4" Click="OnOpenGitHubClick" />
+                            </StackPanel>
                         </DockPanel>
                         <TextBlock x:Name="AboutVersionText" FontSize="12.5" FontWeight="SemiBold" Foreground="#E2E8F0" Margin="0,0,0,4" TextWrapping="Wrap" />
                         <TextBlock x:Name="AboutRepoLinkText" FontSize="12" Margin="0,0,0,5" TextWrapping="Wrap" Cursor="Hand"
                                    ToolTip="https://github.com/55openoi/ColorfulToolkit"
                                    MouseLeftButtonUp="OnOpenGitHubClick"><Run x:Name="AboutRepoPrefixRun" Foreground="#94A3B8" /><Run Text="https://github.com/55openoi/ColorfulToolkit" Foreground="#60CDFF" TextDecorations="Underline" /></TextBlock>
-                        <TextBlock Text="{DynamicResource Set_AboutNote}" FontSize="11.5" Foreground="#94A3B8" TextWrapping="Wrap" />
+                        <TextBlock Text="{DynamicResource Set_AboutNote}" FontSize="11.5" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,0,0,10" />
+                        <Grid>
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="{DynamicResource Update_AutoCheckStartup}" FontSize="12.5" Foreground="#CBD5E1" VerticalAlignment="Center" />
+                            <ui:ToggleSwitch x:Name="SwAutoCheckUpdate" Grid.Column="1" Checked="OnAutoCheckUpdateToggle" Unchecked="OnAutoCheckUpdateToggle" />
+                        </Grid>
                     </StackPanel>
                 </Border>
             </StackPanel>

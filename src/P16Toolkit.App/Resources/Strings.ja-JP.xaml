@@ -240,6 +240,8 @@
     <sys:String x:Key="Set_HotkeyTip">クリックしてカスタムキー（または Fn + Esc）を録音。Esc でキャンセル、Delete で解除。</sys:String>
     <sys:String x:Key="Set_AboutTitle">バージョン・プロジェクト情報</sys:String>
     <sys:String x:Key="Set_OpenGitHub">GitHub ↗</sys:String>
+    <sys:String x:Key="Update_CheckBtn">更新を確認</sys:String>
+    <sys:String x:Key="Update_AutoCheckStartup">起動時に自動で更新を確認</sys:String>
     <sys:String x:Key="Set_RepoPrefix">GitHub リポジトリ：</sys:String>
     <sys:String x:Key="Set_AboutNote">コードと翻訳は AI 支援により生成。実機検証は COLORFUL P16 23 のみのため他機種は自己責任でテストしてください（MIT）。</sys:String>
 </ResourceDictionary>

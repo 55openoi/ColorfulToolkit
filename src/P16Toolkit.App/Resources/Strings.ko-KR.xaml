@@ -240,6 +240,8 @@
     <sys:String x:Key="Set_HotkeyTip">클릭하여 조합 키(또는 Fn + Esc)를 녹화합니다. Esc 취소, Delete 해제.</sys:String>
     <sys:String x:Key="Set_AboutTitle">버전 및 프로젝트 정보</sys:String>
     <sys:String x:Key="Set_OpenGitHub">GitHub ↗</sys:String>
+    <sys:String x:Key="Update_CheckBtn">업데이트 확인</sys:String>
+    <sys:String x:Key="Update_AutoCheckStartup">시작 시 자동으로 업데이트 확인</sys:String>
     <sys:String x:Key="Set_RepoPrefix" xml:space="preserve">GitHub 저장소: </sys:String>
     <sys:String x:Key="Set_AboutNote">코드와 번역은 AI 지원으로 작성되었습니다. 실기 검증은 COLORFUL P16 23 모델만 완료되었으니 타 기종은 직접 테스트하세요 (MIT).</sys:String>
 </ResourceDictionary>

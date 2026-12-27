@@ -9,6 +9,16 @@
 
 ---
 
+## v1.3.0 (2026-12-27)
+
+### 🔧 Fixed `Fn + Esc` Hotkey Wakeup & Added Update Checker
+* **Preserve `FnKey` (`CLEVOCO.FnhotkeysandOSD`)**: Removed `FnhotkeysandOSD` from the installer's "Uninstall official Control Center GUI" cleanup list so `OutLog` continues receiving `Fn + Esc` (`Arg001^149`) hardware events reliably.
+* **Added Software Update Checker**:
+  * Checks GitHub Releases once on startup (shows the update dialog with release notes only when a newer version is found; silent otherwise).
+  * Added **Check Updates** button and **Check for updates on startup** toggle in Settings, supporting one-click download and silent installer launch.
+
+---
+
 ## v1.2.1 (2026-12-19)
 
 ### ⚡ CPU Core Voltage Monitoring & Control Center GUI Cleanup

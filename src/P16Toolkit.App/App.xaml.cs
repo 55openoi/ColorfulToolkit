@@ -156,6 +156,11 @@ public partial class App : Application
                     TrimBackgroundMemoryIfNoMainWindow();
                 });
             }
+
+            if (ConfigService.Current.CheckUpdatesOnStartup)
+            {
+                ScheduleStartupUpdateCheck();
+            }
         }
         catch (Exception ex)
         {
@@ -319,6 +324,44 @@ public partial class App : Application
     public void NotifyAutomationRulesChanged() => _automation?.RefreshRulesState();
     public void NotifyLockKeyOsdChanged() => _hotkeys?.RefreshLockKeyMonitor();
     public HotkeyService? HotkeyServiceInstance => _hotkeys;
+
+    private UpdateWindow? _updateWindow;
+
+    public void ShowUpdateDialog(AppUpdateInfo info)
+    {
+        Dispatcher.BeginInvoke(() =>
+        {
+            if (_updateWindow is { IsVisible: true })
+            {
+                _updateWindow.Activate();
+                return;
+            }
+            _updateWindow = new UpdateWindow(info);
+            _updateWindow.Closed += (_, _) => _updateWindow = null;
+            _updateWindow.Show();
+            _updateWindow.Activate();
+        });
+    }
+
+    private void ScheduleStartupUpdateCheck()
+    {
+        _ = Task.Run(async () =>
+        {
+            try
+            {
+                await Task.Delay(2200);
+                var res = await UpdateService.CheckForUpdateAsync();
+                if (res.Success && res.HasUpdate && res.Info != null)
+                {
+                    ShowUpdateDialog(res.Info);
+                }
+            }
+            catch (Exception ex)
+            {
+                ConfigService.Log("Startup update check skipped: " + ex.Message);
+            }
+        });
+    }
 
     public void ShowOrActivateMainWindow()
     {

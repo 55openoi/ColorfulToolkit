@@ -96,6 +96,7 @@ public sealed class ToolkitConfig
     public bool StartMinimized { get; set; } = false;
     public bool EnforceCoresAwake { get; set; } = false;
     public bool SkipCompatibilityWarning { get; set; } = false;
+    public bool CheckUpdatesOnStartup { get; set; } = true;
 
     public bool ApplyPowerCapsOnStartup { get; set; } = false;
     public PowerCapProfile StartupProfile { get; set; } = new() { Name = "开机恢复档" };
