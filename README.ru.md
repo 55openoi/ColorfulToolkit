@@ -113,19 +113,48 @@ ColorfulToolkit/
 ├── P16Toolkit.sln
 ├── build.ps1
 ├── installer/
-│   ├── ColorfulToolkit.iss               # Скрипт лёгкого онлайн-установщика Inno Setup 7
+│   ├── ColorfulToolkit.iss               # Скрипт установщика Inno Setup (проверка среды и FnKey)
 │   ├── build-installer.ps1               # Сборка установщика
 │   └── licenses/                         # Файлы лицензии MIT
-├── CHANGELOG*.md / README*.md
+├── CHANGELOG.md / CHANGELOG.en.md / CHANGELOG.ja.md / CHANGELOG.ko.md / CHANGELOG.ru.md
+├── README.md / README.zh-CN.md / README.ja.md / README.ko.md / README.ru.md
 ├── docs/
 │   └── dashboard-preview.jpg
 └── src/
     └── P16Toolkit.App/
-        ├── App.xaml(.cs)                 # Одноэкземплярный IPC, EcoQoS, CLI
-        ├── Resources/Strings.*.xaml      # Словари локализации
-        ├── Hardware/                     # SMBIOS, InsydeDCHU, CfgMgr32, NVML/NVAPI, PawnIO, powrprof, LHM
-        ├── Services/                     # Runtime, OSD, Hotkey, Automation, Tray, Config, CLI
-        └── Views/                        # MainWindow, CompatibilityWindow, OsdWindow, Pages/
+        ├── App.xaml(.cs)                 # Одноэкземплярный IPC, EcoQoS, автопроверка обновлений, CLI
+        ├── app.manifest
+        ├── P16Toolkit.App.csproj
+        ├── Assets/                       # app.ico / app.png
+        ├── Models/
+        │   └── ToolkitConfig.cs          # Модели конфигурации, правил и горячих клавиш
+        ├── Resources/
+        │   └── Strings.*.xaml            # Словари динамических ресурсов XAML (5 языков)
+        ├── Hardware/
+        │   ├── DeviceModelService.cs     # Определение SMBIOS / CPU / GPU и совместимости
+        │   ├── InsydeDchuBridge.cs       # Обёртка Clevo InsydeDCHU
+        │   ├── DgpuPowerManager.cs       # Опрос dGPU D0/D3 без пробуждения и сон/отключение
+        │   ├── NvidiaNvmlBridge.cs       # Телеметрия NVML + управление FPS/питанием NVAPI DRS
+        │   ├── PawnIoMsrBridge.cs        # PawnIO IntelMSR 0x610 (лимиты) и 0x198 (напряжение)
+        │   ├── WindowsPowerBridge.cs     # Управление powrprof / HAGS / Hypervisor
+        │   ├── DisplayAndSystemBridge.cs # Разрешение/Гц, WMI, тачпад
+        │   └── LibreMonitorService.cs    # Дополнительные датчики LibreHardwareMonitorLib
+        ├── Services/
+        │   ├── LocalizationService.cs    # Движок локализации
+        │   ├── ToolkitRuntime.cs
+        │   ├── OsdService.cs
+        │   ├── HotkeyService.cs          # Глобальные клавиши и OutLog (Fn+Esc / F1 / F10)
+        │   ├── AutomationService.cs
+        │   ├── TrayService.cs
+        │   ├── ConfigService.cs
+        │   ├── UpdateService.cs          # Проверка обновлений GitHub Releases и загрузка
+        │   └── CliHandler.cs
+        └── Views/
+            ├── MainWindow.xaml(.cs)
+            ├── CompatibilityWindow.xaml(.cs) # Диалог совместимости оборудования
+            ├── UpdateWindow.xaml(.cs)    # Диалог списка изменений и установки обновления
+            ├── OsdWindow.xaml(.cs)
+            └── Pages/                    # Главная / Питание / Вентиляторы / Клавиатура / Автоматизация / Настройки & PagePollingGuard
 ```
 
 ---

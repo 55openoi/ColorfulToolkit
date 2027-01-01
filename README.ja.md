@@ -113,19 +113,48 @@ ColorfulToolkit/
 ├── P16Toolkit.sln
 ├── build.ps1
 ├── installer/
-│   ├── ColorfulToolkit.iss               # Inno Setup 7 軽量オンラインインストーラー定義
+│   ├── ColorfulToolkit.iss               # Inno Setup インストーラー定義（ランタイム検出・旧版 FnKey 同梱）
 │   ├── build-installer.ps1               # インストーラー生成スクリプト
 │   └── licenses/                         # 多言語 MIT ライセンスファイル
-├── CHANGELOG*.md / README*.md
+├── CHANGELOG.md / CHANGELOG.en.md / CHANGELOG.ja.md / CHANGELOG.ko.md / CHANGELOG.ru.md
+├── README.md / README.zh-CN.md / README.ja.md / README.ko.md / README.ru.md
 ├── docs/
 │   └── dashboard-preview.jpg
 └── src/
     └── P16Toolkit.App/
-        ├── App.xaml(.cs)                 # 単一インスタンス IPC・EcoQoS 制御・CLI
-        ├── Resources/Strings.*.xaml      # ローカライズ辞書
-        ├── Hardware/                     # SMBIOS / InsydeDCHU / CfgMgr32 / NVML / PawnIO / powrprof / LHM
-        ├── Services/                     # Runtime / OSD / Hotkey / Automation / Tray / Config / CLI
-        └── Views/                        # MainWindow / CompatibilityWindow / OsdWindow / Pages/
+        ├── App.xaml(.cs)                 # 単一インスタンス IPC・EcoQoS・起動時更新確認・CLI
+        ├── app.manifest
+        ├── P16Toolkit.App.csproj
+        ├── Assets/                       # app.ico / app.png
+        ├── Models/
+        │   └── ToolkitConfig.cs          # 設定・自動連携・ホットキーモデル
+        ├── Resources/
+        │   └── Strings.*.xaml            # XAML 動的リソース辞書（5言語）
+        ├── Hardware/
+        │   ├── DeviceModelService.cs     # SMBIOS / CPU / GPU 機種識別
+        │   ├── InsydeDchuBridge.cs       # Clevo InsydeDCHU ラッパー
+        │   ├── DgpuPowerManager.cs       # dGPU D0/D3 ゼロウェイク監視・休止/無効化
+        │   ├── NvidiaNvmlBridge.cs       # NVML 監視 + NVAPI DRS FPS/電力制御
+        │   ├── PawnIoMsrBridge.cs        # PawnIO IntelMSR 0x610 電力制限 & 0x198 電圧
+        │   ├── WindowsPowerBridge.cs     # powrprof / HAGS / Hypervisor 制御
+        │   ├── DisplayAndSystemBridge.cs # 解像度/リフレッシュレート・WMI・タッチパッド
+        │   └── LibreMonitorService.cs    # LibreHardwareMonitorLib 補助センサー
+        ├── Services/
+        │   ├── LocalizationService.cs    # ランタイム多言語エンジン
+        │   ├── ToolkitRuntime.cs
+        │   ├── OsdService.cs
+        │   ├── HotkeyService.cs          # グローバルホットキー & OutLog (Fn+Esc / F1 / F10) 監視
+        │   ├── AutomationService.cs
+        │   ├── TrayService.cs
+        │   ├── ConfigService.cs
+        │   ├── UpdateService.cs          # GitHub Releases 更新確認・ダウンロード
+        │   └── CliHandler.cs
+        └── Views/
+            ├── MainWindow.xaml(.cs)
+            ├── CompatibilityWindow.xaml(.cs) # 非互換機種確認ダイアログ
+            ├── UpdateWindow.xaml(.cs)    # 更新内容・インストールダイアログ
+            ├── OsdWindow.xaml(.cs)
+            └── Pages/                    # ダッシュボード / 電力 / ファン / キーボード / 自動化 / 設定 & PagePollingGuard
 ```
 
 ---

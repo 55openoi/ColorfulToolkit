@@ -113,19 +113,48 @@ ColorfulToolkit/
 ├── P16Toolkit.sln
 ├── build.ps1
 ├── installer/
-│   ├── ColorfulToolkit.iss               # Inno Setup 7 경량 온라인 설치 스크립트
+│   ├── ColorfulToolkit.iss               # Inno Setup 설치 마법사 스크립트(런타임 검사 및 구버전 FnKey 포함)
 │   ├── build-installer.ps1               # 설치 파일 빌드 스크립트
 │   └── licenses/                         # 다국어 MIT 라이선스 파일
-├── CHANGELOG*.md / README*.md
+├── CHANGELOG.md / CHANGELOG.en.md / CHANGELOG.ja.md / CHANGELOG.ko.md / CHANGELOG.ru.md
+├── README.md / README.zh-CN.md / README.ja.md / README.ko.md / README.ru.md
 ├── docs/
 │   └── dashboard-preview.jpg
 └── src/
     └── P16Toolkit.App/
-        ├── App.xaml(.cs)                 # 단일 인스턴스 IPC, EcoQoS 절전, CLI
-        ├── Resources/Strings.*.xaml      # 다국어 사전
-        ├── Hardware/                     # SMBIOS, InsydeDCHU, CfgMgr32, NVML/NVAPI, PawnIO, powrprof, LHM
-        ├── Services/                     # Runtime, OSD, Hotkey, Automation, Tray, Config, CLI
-        └── Views/                        # MainWindow, CompatibilityWindow, OsdWindow, Pages/
+        ├── App.xaml(.cs)                 # 단일 인스턴스 IPC, EcoQoS 절전, 시작 업데이트 확인, CLI
+        ├── app.manifest
+        ├── P16Toolkit.App.csproj
+        ├── Assets/                       # app.ico / app.png
+        ├── Models/
+        │   └── ToolkitConfig.cs          # 설정, 자동화 규칙 및 단축키 모델
+        ├── Resources/
+        │   └── Strings.*.xaml            # XAML 동적 리소스 사전(5개 언어)
+        ├── Hardware/
+        │   ├── DeviceModelService.cs     # SMBIOS / CPU / GPU 모델 감지
+        │   ├── InsydeDchuBridge.cs       # Clevo InsydeDCHU 래퍼
+        │   ├── DgpuPowerManager.cs       # 무각성 dGPU D0/D3 모니터링 및 절전/비활성화
+        │   ├── NvidiaNvmlBridge.cs       # NVML 텔레메트리 + NVAPI DRS FPS/전력 제어
+        │   ├── PawnIoMsrBridge.cs        # PawnIO IntelMSR 0x610 전력 제한 및 0x198 전압
+        │   ├── WindowsPowerBridge.cs     # powrprof / HAGS / Hypervisor 제어
+        │   ├── DisplayAndSystemBridge.cs # 해상도/주사율 전환, WMI, 터치패드
+        │   └── LibreMonitorService.cs    # LibreHardwareMonitorLib 보조 센서
+        ├── Services/
+        │   ├── LocalizationService.cs    # 런타임 다국어 엔진
+        │   ├── ToolkitRuntime.cs
+        │   ├── OsdService.cs
+        │   ├── HotkeyService.cs          # 전역 단축키 및 OutLog (Fn+Esc / F1 / F10) 감지
+        │   ├── AutomationService.cs
+        │   ├── TrayService.cs
+        │   ├── ConfigService.cs
+        │   ├── UpdateService.cs          # GitHub Releases 업데이트 확인 및 다운로드
+        │   └── CliHandler.cs
+        └── Views/
+            ├── MainWindow.xaml(.cs)
+            ├── CompatibilityWindow.xaml(.cs) # 호환성 안내 대화상자
+            ├── UpdateWindow.xaml(.cs)    # 업데이트 내역 및 설치 대화상자
+            ├── OsdWindow.xaml(.cs)
+            └── Pages/                    # 대시보드 / 전력 / 팬 / 키보드 / 자동화 / 설정 & PagePollingGuard
 ```
 
 ---

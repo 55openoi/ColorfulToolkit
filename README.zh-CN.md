@@ -134,7 +134,7 @@ ColorfulToolkit/
 ├── P16Toolkit.sln
 ├── build.ps1
 ├── installer/
-│   ├── ColorfulToolkit.iss               # Inno Setup 7 轻量在线安装向导脚本
+│   ├── ColorfulToolkit.iss               # Inno Setup 安装向导脚本（含运行库检测与旧版 FnKey）
 │   ├── build-installer.ps1               # 安装包发布脚本
 │   └── licenses/                         # 多语言 MIT 许可协议
 ├── CHANGELOG.md / CHANGELOG.en.md / CHANGELOG.ja.md / CHANGELOG.ko.md / CHANGELOG.ru.md
@@ -143,30 +143,37 @@ ColorfulToolkit/
 │   └── dashboard-preview.jpg
 └── src/
     └── P16Toolkit.App/
-        ├── App.xaml(.cs)                 # 命名管道单实例唤醒、效能模式节流、异常兜底、CLI
+        ├── App.xaml(.cs)                 # 命名管道单实例唤醒、效能模式节流、启动更新检查、CLI
+        ├── app.manifest
+        ├── P16Toolkit.App.csproj
+        ├── Assets/                       # app.ico / app.png
+        ├── Models/
+        │   └── ToolkitConfig.cs          # 应用配置、自动化规则与快捷键模型
         ├── Resources/
-        │   └── Strings.*.xaml            # 简中 / English / 日本語 / 한국어 / Русский 五语字典
+        │   └── Strings.*.xaml            # XAML 动态资源字典（5 种语言）
         ├── Hardware/
         │   ├── DeviceModelService.cs     # SMBIOS / CPU / GPU 机型识别与兼容探测
         │   ├── InsydeDchuBridge.cs       # 蓝天 InsydeDCHU 接口封装
         │   ├── DgpuPowerManager.cs       # 独显 D0/D3 无唤醒检测与休眠/停用管理
         │   ├── NvidiaNvmlBridge.cs       # NVML 遥测 + NVAPI DRS 帧率/电源策略控制
-        │   ├── PawnIoMsrBridge.cs        # PawnIO IntelMSR 0x610 功耗墙桥接
+        │   ├── PawnIoMsrBridge.cs        # PawnIO IntelMSR 0x610 功耗墙与 0x198 电压桥接
         │   ├── WindowsPowerBridge.cs     # powrprof / HAGS / Hypervisor 调度
         │   ├── DisplayAndSystemBridge.cs # 分辨率/刷新率枚举切换 / WMI / 触控板
         │   └── LibreMonitorService.cs    # LibreHardwareMonitorLib 补充传感器
         ├── Services/
-        │   ├── LocalizationService.cs    # 运行时五语切换引擎
+        │   ├── LocalizationService.cs    # 运行时本地化引擎
         │   ├── ToolkitRuntime.cs
         │   ├── OsdService.cs
-        │   ├── HotkeyService.cs
+        │   ├── HotkeyService.cs          # 全局热键与 OutLog (Fn+Esc / F1 / F10) 监听
         │   ├── AutomationService.cs
         │   ├── TrayService.cs
         │   ├── ConfigService.cs
+        │   ├── UpdateService.cs          # GitHub Releases 版本检查与安装程序下载
         │   └── CliHandler.cs
         └── Views/
             ├── MainWindow.xaml(.cs)
             ├── CompatibilityWindow.xaml(.cs) # 非兼容设备启动提示对话框
+            ├── UpdateWindow.xaml(.cs)    # 新版本更新日志与下载安装对话框
             ├── OsdWindow.xaml(.cs)
             └── Pages/                    # 仪表盘 / 功耗 / 风扇 / 键盘设备 / 自动化 / 设置 & PagePollingGuard
 ```

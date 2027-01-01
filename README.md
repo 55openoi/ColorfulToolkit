@@ -115,19 +115,48 @@ ColorfulToolkit/
 ├── P16Toolkit.sln
 ├── build.ps1
 ├── installer/
-│   ├── ColorfulToolkit.iss               # Inno Setup 7 lightweight online installer script
+│   ├── ColorfulToolkit.iss               # Inno Setup installer script (runtime check & legacy FnKey)
 │   ├── build-installer.ps1               # Installer build script
 │   └── licenses/                         # Translated MIT license files
-├── CHANGELOG*.md / README*.md
+├── CHANGELOG.md / CHANGELOG.en.md / CHANGELOG.ja.md / CHANGELOG.ko.md / CHANGELOG.ru.md
+├── README.md / README.zh-CN.md / README.ja.md / README.ko.md / README.ru.md
 ├── docs/
 │   └── dashboard-preview.jpg
 └── src/
     └── P16Toolkit.App/
-        ├── App.xaml(.cs)                 # Single-instance IPC, EcoQoS throttling, CLI
-        ├── Resources/Strings.*.xaml      # Localization dictionaries
-        ├── Hardware/                     # SMBIOS, InsydeDCHU, CfgMgr32, NVML/NVAPI, PawnIO, powrprof, LHM
-        ├── Services/                     # Runtime, OSD, Hotkey, Automation, Tray, Config, CLI
-        └── Views/                        # MainWindow, CompatibilityWindow, OsdWindow, Pages/
+        ├── App.xaml(.cs)                 # Single-instance IPC, EcoQoS throttling, startup update check, CLI
+        ├── app.manifest
+        ├── P16Toolkit.App.csproj
+        ├── Assets/                       # app.ico / app.png
+        ├── Models/
+        │   └── ToolkitConfig.cs          # App config, automation rules & hotkey models
+        ├── Resources/
+        │   └── Strings.*.xaml            # XAML dynamic resource dictionaries (5 languages)
+        ├── Hardware/
+        │   ├── DeviceModelService.cs     # SMBIOS / CPU / GPU detection & compatibility check
+        │   ├── InsydeDchuBridge.cs       # Clevo InsydeDCHU wrapper
+        │   ├── DgpuPowerManager.cs       # Zero-wake dGPU D0/D3 polling & sleep/disable
+        │   ├── NvidiaNvmlBridge.cs       # NVML telemetry + NVAPI DRS FPS/power control
+        │   ├── PawnIoMsrBridge.cs        # PawnIO IntelMSR 0x610 power limits & 0x198 voltage
+        │   ├── WindowsPowerBridge.cs     # powrprof / HAGS / Hypervisor controls
+        │   ├── DisplayAndSystemBridge.cs # Resolution/refresh switching, WMI, touchpad
+        │   └── LibreMonitorService.cs    # LibreHardwareMonitorLib supplemental sensors
+        ├── Services/
+        │   ├── LocalizationService.cs    # Runtime localization engine
+        │   ├── ToolkitRuntime.cs
+        │   ├── OsdService.cs
+        │   ├── HotkeyService.cs          # Global hotkeys & OutLog (Fn+Esc / F1 / F10) listener
+        │   ├── AutomationService.cs
+        │   ├── TrayService.cs
+        │   ├── ConfigService.cs
+        │   ├── UpdateService.cs          # GitHub Releases update checker & installer downloader
+        │   └── CliHandler.cs
+        └── Views/
+            ├── MainWindow.xaml(.cs)
+            ├── CompatibilityWindow.xaml(.cs) # Unsupported hardware prompt dialog
+            ├── UpdateWindow.xaml(.cs)    # Release notes & update installer dialog
+            ├── OsdWindow.xaml(.cs)
+            └── Pages/                    # Dashboard / Power / Fan / Keyboard / Automation / Settings & PagePollingGuard
 ```
 
 ---
