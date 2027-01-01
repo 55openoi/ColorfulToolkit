@@ -24,8 +24,8 @@ A lightweight, native-DPI, open-source laptop control utility inspired by [Lenov
 ## ✨ Key Features
 
 * **One-Click Installer & Smart Runtime/Driver Check (v1.2.0+)**
-  * Lightweight ~`6.9 MB` setup wizard (`ColorfulToolkit-v*-Setup.exe`) with optional desktop shortcut and `--tray` startup task.
-  * Automatically detects **`.NET 10.0 Desktop Runtime (x64)`**, **`PawnIO` kernel driver**, and **`DCHU` service** (with live re-check), downloading and silently installing only selected missing runtimes.
+  * Setup wizard (`ColorfulToolkit-v*-Setup.exe`) with optional desktop shortcut, `--tray` startup task, and bundled legacy **`FnKey` (`v6.25.2.0`)** package (no Control Center GUI needed).
+  * Automatically detects **`.NET 10.0 Desktop Runtime (x64)`**, **`PawnIO` kernel driver**, **`FnKey`**, and **`DCHU` service** (with live re-check), installing missing components on demand.
   * Includes **"Uninstall official Control Center GUI (keep DCHU service & drivers)"** to remove duplicate OEM UWP apps while preserving `CCDCHUService` / `InsydeDCHU.dll` so fan RPM, GPU MUX, and battery charge mode keep working.
 * **Automatic Device Identification**
   * Detects laptop vendor, series, motherboard, BIOS, CPU platform (Intel / AMD), and GPUs via SMBIOS/WMI (`COLORFUL P16`, `P15 / X15 / X17`, `G15 / G16 / EVOL`, `MEOW`, and compatible Clevo ODMs).
@@ -46,7 +46,8 @@ A lightweight, native-DPI, open-source laptop control utility inspired by [Lenov
 * **Custom Global Hotkeys & Per-Control OSD Filters**
   * Click-through, non-activating Win11-style overlay (`WS_EX_TRANSPARENT | WS_EX_NOACTIVATE`) that never interrupts fullscreen games.
   * **Per-button OSD toggles**: individually enable/disable OSD popups for 14 categories (Performance Mode, Power/Clock Limit, GPU Controls, Fan Mode, Refresh Rate, Resolution, Keyboard Backlight, Charge Mode, Blue Light, Camera, Touchpad, AC/DC, Lock Keys, Automation), plus Select All / None.
-  * **Interactive Hotkey Recorder & `Fn + Esc` Quick Show**: Press `Fn + Esc` by default to wake/show the `ColorfulToolkit` window (customizable like any other hotkey). Click any shortcut button in Settings to record custom modifier combinations (Ctrl / Alt / Shift / Win + key, or `Fn + Esc`) with conflict checks, clear (`×` / `Backspace`), `Esc` cancel, and one-click Reset Defaults; Settings also shows the current version and GitHub link.
+  * **Interactive Hotkey Recorder & `Fn` Hotkeys**: Supports **`Fn + Esc`** (wake window), **`Fn + F1`** (toggle Touchpad), and **`Fn + F10`** (toggle Camera) out of the box with `FnKey v6.25.2.0`. Click any shortcut button in Settings to record custom modifier combinations (Ctrl / Alt / Shift / Win + key) with conflict checks, clear (`×` / `Backspace`), `Esc` cancel, and one-click Reset Defaults.
+  * **Built-in Update Checker (v1.3.0+)**: Checks GitHub Releases once on startup (shows release notes only when a newer version is available), with manual check and one-click download & install in Settings.
 * **Automation, Low-Overhead Tray Idle & CLI**
   * AC/DC power rules and per-game process automation (via native `CreateToolhelp32Snapshot`, idle-stopped when no rules are active) with automatic restore on exit.
   * Hiding to tray suspends page timers (`PagePollingGuard`), releases background sensor handles, enters Windows Efficiency Mode (`EcoQoS`), and trims working set (~`0%` idle CPU with steady memory).
@@ -78,17 +79,18 @@ A lightweight, native-DPI, open-source laptop control utility inspired by [Lenov
 * Auto-switches profiles on AC/DC power changes or when configured game/app processes start and exit.
 
 ### 6. Settings & OSD
-* Replaces OEM `Fn hotkeys and OSD` with customizable per-action OSD filters, interactive global hotkey recording (`Fn + Esc` default, auto-reconnecting after sleep/unlock), and HAGS / Hypervisor switches (reboot required).
+* Replaces OEM `Fn hotkeys and OSD` with customizable per-action OSD filters, interactive global hotkey recording (`Fn + Esc` / `Fn + F1` / `Fn + F10` defaults, auto-reconnecting after sleep/unlock), startup update check, and HAGS / Hypervisor switches (reboot required).
 * **Do Not Coexist with OEM Control Center GUI**: Use the installer's **"Uninstall official Control Center GUI (keep DCHU service & drivers)"** option or close OEM Control Center foreground apps—**never uninstall the full Control Center package from Windows Settings**, or `CCDCHUService` / `InsydeDCHU.dll` will be removed and fan RPM / GPU MUX / charge mode will stop working.
+* **⚠️ Important — Do NOT Update `FnKey` via Microsoft Store**: Newer Store versions of `CLEVOCO.FnhotkeysandOSD` (e.g. `7.103.2.0`) bundle the `CC40.exe` Control Center GUI and tray icon back in. Keep the bundled legacy `FnKey v6.25.2.0` and disable automatic app updates in Microsoft Store.
 
 ---
 
 ## 📥 Installation & Build
 
 ### Option 1: One-Click Installer (Recommended)
-1. Download the latest **`ColorfulToolkit-v*-Setup.exe`** (~`6.9 MB`) from [Releases](https://github.com/55openoi/ColorfulToolkit/releases).
-2. The wizard checks **`.NET 10.0 Desktop Runtime (x64)`**, **`PawnIO`**, and **`DCHU`** status automatically and downloads missing runtimes on demand.
-3. Keep **"Uninstall official Control Center GUI (keep DCHU service & drivers)"** checked if you want to remove the OEM Control Center UI without breaking `CCDCHUService` / `InsydeDCHU.dll`.
+1. Download the latest **`ColorfulToolkit-v*-Setup.exe`** (~`61 MB`, includes legacy `FnKey v6.25.2.0`) from [Releases](https://github.com/55openoi/ColorfulToolkit/releases).
+2. The wizard checks **`.NET 10.0 Desktop Runtime (x64)`**, **`PawnIO`**, **`FnKey`**, and **`DCHU`** status automatically and installs missing components on demand.
+3. Keep **"Uninstall official Control Center GUI (keep DCHU service & drivers)"** checked if you want to remove the OEM Control Center UI without breaking `CCDCHUService` / `InsydeDCHU.dll`, and **avoid updating `FnKey` via Microsoft Store**.
 
 ### Option 2: Portable / Build from Source
 1. **OS**: Windows 10 / Windows 11 (x64), Administrator privileges required.

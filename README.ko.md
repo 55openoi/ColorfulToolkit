@@ -24,9 +24,9 @@
 ## ✨ 주요 기능
 
 * **원클릭 설치 마법사 및 런타임/DCHU 자동 감지 (v1.2.0+)**
-  * 약 `6.9 MB` 경량 설치 프로그램(`ColorfulToolkit-v*-Setup.exe`)을 제공하며, 바로 가기 및 `--tray` 시작 프로그램 등록을 지원합니다.
-  * **`.NET 10.0 Desktop Runtime (x64)`**, **`PawnIO` 드라이버**, **`DCHU` 서비스** 상태를 자동 감지(다시 검사 지원)하고, 누락된 런타임만 온라인으로 다운로드해 자동 설치합니다.
-  * **「공식 Control Center GUI 제거 (DCHU 서비스 및 드라이버 유지)」** 옵션을 통해 중복 UI만 정리하고 `CCDCHUService` / `InsydeDCHU.dll`은 그대로 보존하여 팬 속도·GPU 모드·충전 모드가 비활성화되는 문제를 예방합니다.
+  * 설치 마법사(`ColorfulToolkit-v*-Setup.exe`, 구버전 `FnKey v6.25.2.0` 내장)를 제공하며 바로 가기 및 `--tray` 시작 프로그램 등록을 지원합니다.
+  * **`.NET 10.0 Desktop Runtime (x64)`**, **`PawnIO`**, **`FnKey`**, **`DCHU` 서비스** 상태를 자동 감지(다시 검사 지원)하고 누락된 구성 요소만 선택 설치합니다.
+  * **「공식 Control Center GUI 제거 (DCHU 서비스 및 드라이버 유지)」** 옵션을 통해 중복 UI만 정리하고 `CCDCHUService` / `InsydeDCHU.dll`은 그대로 보존합니다.
 * **자동 기종 감지**
   * SMBIOS / WMI를 통해 제조사, 모델명, 메인보드, BIOS, CPU(Intel / AMD), GPU 자동 인식(`COLORFUL P16`, `P15 / X15 / X17`, `G15 / G16 / EVOL`, `MEOW` 및 Clevo ODM).
 * **대시보드 실시간 모니터링(CPU 코어 전압 포함) 및 해상도 / 주사율 전환**
@@ -45,7 +45,8 @@
   * Windows 기본 `powrprof` 터보 부스트 정책, 최대 CPU 상태 %, 최대 주파수 MHz, EPP, 코어 파킹 해제, HAGS 및 Hypervisor 제어.
 * **맞춤형 전역 단축키(`Fn + Esc` 빠른 실행 포함) 및 항목별 OSD**
   * 전체 화면 게임을 방해하지 않는 클릭 통과형 Win11 스타일 오버레이(`WS_EX_TRANSPARENT | WS_EX_NOACTIVATE`).
-  * **기본 `Fn + Esc` 빠른 창 열기**: Clevo DCHU `OutLog`(`Arg001^149`) 이벤트를 통해 노트북 순정 Control Center 키(`Fn + Esc`)로 즉시 창을 호출하며, 설정 화면에서 다른 조합 키로 자유롭게 변경 가능.
+  * **기본 `Fn` 단축키 및 녹음**: 기본 **`Fn + Esc`**(창 호출), **`Fn + F1`**(터치패드 전환), **`Fn + F10`**(카메라 전환)을 지원하며 설정에서 원하는 조합 키로 변경할 수 있습니다.
+  * **업데이트 확인 및 원클릭 설치 (v1.3.0+)**: 시작 시 1회 자동 확인(새 버전 발견 시에만 알림) 및 설정 화면 수동 확인·자동 설치를 지원합니다.
   * **항목별 OSD 표시 필터**: 14가지 작업별 OSD 표시 여부 개별 설정 지원.
 * **자동화, 트레이 절전 최적화 및 CLI**
   * 전원(AC/배터리) 전환 및 게임/프로세스 실행 감지에 따른 자동 프로필 전환·복원.
@@ -78,15 +79,16 @@
 ### 6. 설정 및 OSD
 * 순정 `Fn hotkeys and OSD`를 대체하는 항목별 OSD 필터, 전역 단축키 녹음(기본 `Fn + Esc`, 절전 복귀·잠금 해제 후 자동 재연결), HAGS / Hypervisor 전환(재부팅 필요)을 지원합니다.
 * **순정 Control Center GUI 충돌 방지**: 설치 마법사의 **「공식 Control Center GUI 제거 (DCHU 서비스 및 드라이버 유지)」** 옵션을 사용하거나 순정 앱을 완전히 종료하세요. **Windows 설정에서 Control Center를 통째로 제거하면 `CCDCHUService` / `InsydeDCHU.dll`도 함께 삭제되어 팬 속도, GPU 모드, 충전 모드가 비활성화됩니다.**
+* **⚠️ 중요 — Microsoft Store에서 `FnKey`를 업데이트하지 마세요**: 최신 버전(`7.103.2.0` 등)에는 `CC40.exe` GUI와 트레이 아이콘이 다시 포함됩니다. 내장된 구버전 `FnKey v6.25.2.0`을 유지하려면 Microsoft Store 자동 업데이트를 끄는 것을 권장합니다.
 
 ---
 
 ## 📥 설치 및 빌드
 
 ### 방법 1: 원클릭 설치 마법사 (권장)
-1. [Releases](https://github.com/55openoi/ColorfulToolkit/releases)에서 최신 **`ColorfulToolkit-v*-Setup.exe`**(약 `6.9 MB`)를 다운로드합니다.
-2. 설치 마법사가 **`.NET 10.0 Desktop Runtime (x64)`**, **`PawnIO`**, **`DCHU`** 상태를 자동 검사하며 누락된 항목만 선택해 설치합니다.
-3. 공식 Control Center가 설치되어 있다면 **「공식 Control Center GUI 제거 (DCHU 서비스 및 드라이버 유지)」** 체크를 유지하여 기반 드라이버 손실 없이 UI만 안전하게 정리할 수 있습니다.
+1. [Releases](https://github.com/55openoi/ColorfulToolkit/releases)에서 최신 **`ColorfulToolkit-v*-Setup.exe`**(약 `61 MB`, 구버전 `FnKey v6.25.2.0` 내장)를 다운로드합니다.
+2. 설치 마법사가 **`.NET 10.0 Desktop Runtime (x64)`**, **`PawnIO`**, **`FnKey`**, **`DCHU`** 상태를 자동 검사하며 누락된 항목만 선택해 설치합니다.
+3. **「공식 Control Center GUI 제거 (DCHU 서비스 및 드라이버 유지)」** 체크를 유지하여 기반 드라이버 손실 없이 UI만 안전하게 정리할 수 있습니다(Store `FnKey` 자동 업데이트 해제 권장).
 
 ### 방법 2: 무설치 포터블 / 소스 빌드
 1. **OS**: Windows 10 / Windows 11 (x64), 관리자 권한 필요.

@@ -24,9 +24,9 @@
 ## ✨ 主な機能
 
 * **ワンクリックインストーラー & ランタイム/DCHU 自動検出 (v1.2.0+)**
-  * 約 `6.9 MB` の軽量セットアップウィザード（`ColorfulToolkit-v*-Setup.exe`）を提供。ショートカット作成および `--tray` 自動起動設定に対応しています。
-  * **`.NET 10.0 Desktop Runtime (x64)`**、**`PawnIO`**、**`DCHU` サービス**の導入状況を自動検出し（再検出対応）、不足している必須ランタイムのみオンデマンドで取得・インストールします。
-  * **「公式 Control Center GUI を削除する（DCHU サービス・ドライバーは保持）」** オプションを搭載し、純正の重複画面を除去しつつ `CCDCHUService` / `InsydeDCHU.dll` を安全に温存します（手動アンインストールによるファン回転数ゼロ・GPU/充電モード無効化を防止）。
+  * セットアップウィザード（`ColorfulToolkit-v*-Setup.exe`、旧版 `FnKey v6.25.2.0` 同梱）を提供。ショートカット作成、`--tray` 自動起動設定に対応しています。
+  * **`.NET 10.0 Desktop Runtime (x64)`**、**`PawnIO`**、**`FnKey`**、**`DCHU` サービス**の導入状況を自動検出し（再検出対応）、不足コンポーネントを選択導入できます。
+  * **「公式 Control Center GUI を削除する（DCHU サービス・ドライバーは保持）」** オプションを搭載し、純正の重複画面を除去しつつ `CCDCHUService` / `InsydeDCHU.dll` を安全に温存します。
 * **自動機種判別**
   * SMBIOS / WMI からメーカー・機種・マザーボード・BIOS・CPU（Intel / AMD）・GPU を自動検出（`COLORFUL P16`、将星 `P15 / X15 / X17`、隠星 `G15 / G16 / EVOL`、`MEOW`、Clevo 互換プラットフォーム）。
 * **ホーム画面ライブモニタリング（CPU コア電圧含む）＆ 解像度 / リフレッシュレート切替**
@@ -46,7 +46,8 @@
 * **カスタムグローバルホットキー & 項目別 OSD フィルタ**
   * フルスクリーンゲームを邪魔しない非アクティブ・クリック透過の Win11 風 OSD オーバーレイ（`WS_EX_TRANSPARENT | WS_EX_NOACTIVATE`）。
   * **項目別 OSD 設定**：14種類の操作ごとに OSD 表示の ON / OFF を個別に選択可能（全選択 / 全解除ボタン付き）。
-  * **ホットキー録音 & `Fn + Esc` クイック表示**：既定で **`Fn + Esc`** により `ColorfulToolkit` を素早く前面表示でき、他のホットキーと同様に任意キーへ変更可能です。設定画面のボタンをクリックして修飾キー（Ctrl / Alt / Shift / Win）＋キーや `Fn + Esc` を録音でき、重複検出・クリア（`×` / `Backspace`）・`Esc` キャンセル・既定値リセット、さらに設定画面でのバージョン・GitHub 情報表示に対応。
+  * **ホットキー録音 & `Fn` ショートカット**：既定で **`Fn + Esc`**（画面表示）、**`Fn + F1`**（タッチパッド切替）、**`Fn + F10`**（カメラ切替）に対応。設定画面から任意キーへ録音変更できます。
+  * **アップデート確認機能（v1.3.0+）**：起動時に 1 回自動確認し、新バージョンがある場合のみ更新内容ダイアログを表示。設定画面からワンクリック更新も可能です。
 * **自動連携・省電力トレイ待機・CLI**
   * AC / バッテリー切替時の自動プロファイル適用、ゲーム/アプリ起動中の自動適用＆終了時復元（未設定時はスキャン停止、有効時はネイティブ `CreateToolhelp32Snapshot` を使用）。
   * トレイ格納時はページタイマー停止・センサーハンドル解放・Windows 効率モード（EcoQoS）移行とメモリ整理を行い、待機 CPU 約 `0%` を維持します。
@@ -78,15 +79,16 @@
 ### 6. 設定と OSD
 * 純正 `Fn hotkeys and OSD` に代わる項目別 OSD フィルタ、グローバルホットキー録音（既定 `Fn + Esc`、スリープ復帰・ロック解除後も自動再接続）、HAGS / Hypervisor 切替（再起動で反映）を搭載しています。
 * **純正 Control Center GUI との競合回避**：インストーラーの **「公式 Control Center GUI を削除する（DCHU サービス・ドライバーは保持）」** を使うか、純正アプリの常駐を終了してください。**Windows 設定から Control Center を丸ごとアンインストールすると `CCDCHUService` / `InsydeDCHU.dll` も消え、ファン回転数表示や GPU / 充電モードが利用できなくなるためご注意ください。**
+* **⚠️ 重要：Microsoft Store で `FnKey` を更新しないでください**：新版（`7.103.2.0` 等）では `CC40.exe` 画面とトレイアイコンが再同梱されます。同梱の旧版 `FnKey v6.25.2.0` を維持するため、Microsoft Store のアプリ自動更新をオフにすることを推奨します。
 
 ---
 
 ## 📥 インストールとビルド方法
 
 ### 方法 1：ワンクリックインストーラー（推奨）
-1. [Releases](https://github.com/55openoi/ColorfulToolkit/releases) から最新の **`ColorfulToolkit-v*-Setup.exe`**（約 `6.9 MB`）をダウンロードします。
-2. **`.NET 10.0 Desktop Runtime (x64)`**・**`PawnIO`**・**`DCHU`** が自動検出され、不足ランタイムのみ選択してオンライン導入できます。
-3. 公式 Control Center 導入済みの場合は、**「公式 Control Center GUI を削除する（DCHU サービス・ドライバーは保持）」** にチェックを入れたまま進めることで、下層サービスを壊さず競合画面のみを除去できます。
+1. [Releases](https://github.com/55openoi/ColorfulToolkit/releases) から最新の **`ColorfulToolkit-v*-Setup.exe`**（約 `61 MB`、旧版 `FnKey v6.25.2.0` 同梱）をダウンロードします。
+2. **`.NET 10.0 Desktop Runtime (x64)`**・**`PawnIO`**・**`FnKey`**・**`DCHU`** が自動検出され、不足項目のみ選択導入できます。
+3. **「公式 Control Center GUI を削除する（DCHU サービス・ドライバーは保持）」** にチェックを入れたまま進めることで下層サービスを壊さず競合画面のみを除去できます（Microsoft Store での `FnKey` 自動更新はオフ推奨）。
 
 ### 方法 2：ポータブル版 / ソースからビルド
 1. **OS**：Windows 10 / Windows 11 (x64)、管理者権限が必要。
