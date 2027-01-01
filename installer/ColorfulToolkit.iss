@@ -2,7 +2,7 @@
 ; Bundles ColorfulToolkit (~6 MB) + detects/selects & downloads missing runtimes on demand.
 
 #ifndef AppVersion
-  #define AppVersion "1.3.0"
+  #define AppVersion "1.3.1"
 #endif
 
 #ifndef StageDir
@@ -67,10 +67,12 @@ chinesesimp.TypeCustom=自定义选择运行库
 chinesesimp.CompMain=ColorfulToolkit 主程序 (v{#AppVersion})
 chinesesimp.CompDotNet=.NET 10.0 桌面运行库 (x64)
 chinesesimp.CompPawnIo=PawnIO 内核驱动 (CPU PL1/PL2 功耗限制支持)
+chinesesimp.CompFnKey=旧版 FnKey 热键组件 (v6.25.2.0 · Fn+Esc/F1/F10 支持)
 chinesesimp.StatusInstalledFmt= [已安装 v%s]
 chinesesimp.StatusInstalled= [已安装]
 chinesesimp.StatusMissingDotNet= [未检测到 · 勾选后在线下载 ~57 MB]
 chinesesimp.StatusMissingPawnIo= [未检测到 · 勾选后在线下载 ~3.3 MB]
+chinesesimp.StatusMissingFnKey= [未检测到 · 内置安装]
 chinesesimp.EnvSummaryFmt=本机运行库检测：.NET 10.0 (%s)  |  PawnIO (%s)  |  DCHU (%s)
 chinesesimp.EnvOk=已安装
 chinesesimp.EnvMissing=未安装
@@ -85,6 +87,7 @@ chinesesimp.TaskRemoveCcGui=卸载官方 Control Center 图形界面（保留 DC
 chinesesimp.RemovingCcGui=正在清理官方 Control Center 图形界面（保留 DCHU 底层服务）...
 chinesesimp.InstallingDotNet=正在安装 .NET 10.0 桌面运行库 (x64)，请稍候...
 chinesesimp.InstallingPawnIo=正在安装 PawnIO 内核驱动...
+chinesesimp.InstallingFnKey=正在安装旧版 FnKey 热键组件 (v6.25.2.0)...
 chinesesimp.CreatingAutoStart=正在配置开机自启任务...
 chinesesimp.LaunchApp=运行 {#AppName}
 
@@ -96,10 +99,12 @@ english.TypeCustom=Custom runtime selection
 english.CompMain=ColorfulToolkit Application (v{#AppVersion})
 english.CompDotNet=.NET 10.0 Desktop Runtime (x64)
 english.CompPawnIo=PawnIO Kernel Driver (CPU PL1/PL2 MSR support)
+english.CompFnKey=Legacy FnKey Hotkey Component (v6.25.2.0 · Fn+Esc/F1/F10)
 english.StatusInstalledFmt= [Installed v%s]
 english.StatusInstalled= [Installed]
 english.StatusMissingDotNet= [Not found - downloads ~57 MB]
 english.StatusMissingPawnIo= [Not found - downloads ~3.3 MB]
+english.StatusMissingFnKey= [Not found - bundled]
 english.EnvSummaryFmt=Runtime Check: .NET 10.0 (%s)  |  PawnIO (%s)  |  DCHU (%s)
 english.EnvOk=Installed
 english.EnvMissing=Missing
@@ -114,6 +119,7 @@ english.TaskRemoveCcGui=Uninstall official &Control Center GUI (keep DCHU servic
 english.RemovingCcGui=Removing official Control Center GUI (preserving DCHU service)...
 english.InstallingDotNet=Installing .NET 10.0 Desktop Runtime (x64), please wait...
 english.InstallingPawnIo=Installing PawnIO Kernel Driver...
+english.InstallingFnKey=Installing Legacy FnKey Component (v6.25.2.0)...
 english.CreatingAutoStart=Configuring startup task...
 english.LaunchApp=Launch {#AppName}
 
@@ -125,10 +131,12 @@ japanese.TypeCustom=カスタム選択
 japanese.CompMain=ColorfulToolkit 本体 (v{#AppVersion})
 japanese.CompDotNet=.NET 10.0 デスクトップ ランタイム (x64)
 japanese.CompPawnIo=PawnIO カーネルドライバー (CPU PL1/PL2 制御用)
+japanese.CompFnKey=旧版 FnKey ホットキーコンポーネント (v6.25.2.0 · Fn+Esc/F1/F10)
 japanese.StatusInstalledFmt= [導入済み v%s]
 japanese.StatusInstalled= [導入済み]
 japanese.StatusMissingDotNet= [未検出 · オンライン取得 ~57 MB]
 japanese.StatusMissingPawnIo= [未検出 · オンライン取得 ~3.3 MB]
+japanese.StatusMissingFnKey= [未検出 · 同梱インストール]
 japanese.EnvSummaryFmt=環境検出：.NET 10.0 (%s)  |  PawnIO (%s)  |  DCHU (%s)
 japanese.EnvOk=導入済み
 japanese.EnvMissing=未検出
@@ -143,6 +151,7 @@ japanese.TaskRemoveCcGui=公式 Control Center GUI を削除する（DCHU サー
 japanese.RemovingCcGui=公式 Control Center GUI を削除しています（DCHU サービスは保持）...
 japanese.InstallingDotNet=.NET 10.0 デスクトップ ランタイム (x64) をインストールしています...
 japanese.InstallingPawnIo=PawnIO カーネルドライバーをインストールしています...
+japanese.InstallingFnKey=旧版 FnKey (v6.25.2.0) をインストールしています...
 japanese.CreatingAutoStart=スタートアップタスクを設定しています...
 japanese.LaunchApp={#AppName} を実行する
 
@@ -154,10 +163,12 @@ korean.TypeCustom=사용자 지정 런타임 선택
 korean.CompMain=ColorfulToolkit 본체 (v{#AppVersion})
 korean.CompDotNet=.NET 10.0 데스크톱 런타임 (x64)
 korean.CompPawnIo=PawnIO 커널 드라이버 (CPU PL1/PL2 제어용)
+korean.CompFnKey=구버전 FnKey 단축키 구성 요소 (v6.25.2.0 · Fn+Esc/F1/F10)
 korean.StatusInstalledFmt= [설치됨 v%s]
 korean.StatusInstalled= [설치됨]
 korean.StatusMissingDotNet= [미설치 · 온라인 다운로드 ~57 MB]
 korean.StatusMissingPawnIo= [미설치 · 온라인 다운로드 ~3.3 MB]
+korean.StatusMissingFnKey= [미설치 · 내장 설치]
 korean.EnvSummaryFmt=런타임 검사: .NET 10.0 (%s)  |  PawnIO (%s)  |  DCHU (%s)
 korean.EnvOk=설치됨
 korean.EnvMissing=미설치
@@ -172,6 +183,7 @@ korean.TaskRemoveCcGui=공식 Control Center GUI 제거 (DCHU 서비스 및 드�
 korean.RemovingCcGui=공식 Control Center GUI를 제거하는 중입니다 (DCHU 서비스 유지)...
 korean.InstallingDotNet=.NET 10.0 데스크톱 런타임 (x64)을 설치하는 중입니다...
 korean.InstallingPawnIo=PawnIO 커널 드라이버를 설치하는 중입니다...
+korean.InstallingFnKey=구버전 FnKey (v6.25.2.0)를 설치하는 중입니다...
 korean.CreatingAutoStart=시작 프로그램 작업을 구성하는 중입니다...
 korean.LaunchApp={#AppName} 실행
 
@@ -183,10 +195,12 @@ russian.TypeCustom=Выборочная установка библиотек
 russian.CompMain=Приложение ColorfulToolkit (v{#AppVersion})
 russian.CompDotNet=Среда выполнения .NET 10.0 Desktop Runtime (x64)
 russian.CompPawnIo=Драйвер ядра PawnIO (для лимитов CPU PL1/PL2)
+russian.CompFnKey=Компонент горячих клавиш FnKey (v6.25.2.0 · Fn+Esc/F1/F10)
 russian.StatusInstalledFmt= [Установлено v%s]
 russian.StatusInstalled= [Установлено]
 russian.StatusMissingDotNet= [Не найдено · загрузка ~57 МБ]
 russian.StatusMissingPawnIo= [Не найдено · загрузка ~3.3 МБ]
+russian.StatusMissingFnKey= [Не найдено · встроенная установка]
 russian.EnvSummaryFmt=Среда: .NET 10.0 (%s)  |  PawnIO (%s)  |  DCHU (%s)
 russian.EnvOk=Установлено
 russian.EnvMissing=Отсутствует
@@ -201,6 +215,7 @@ russian.TaskRemoveCcGui=Удалить интерфейс Control Center (сох
 russian.RemovingCcGui=Удаление интерфейса Control Center (служба DCHU сохраняется)...
 russian.InstallingDotNet=Установка .NET 10.0 Desktop Runtime (x64), подождите...
 russian.InstallingPawnIo=Установка драйвера PawnIO...
+russian.InstallingFnKey=Установка компонента FnKey (v6.25.2.0)...
 russian.CreatingAutoStart=Настройка автозапуска...
 russian.LaunchApp=Запустить {#AppName}
 
@@ -214,6 +229,9 @@ Name: "custom"; Description: "{cm:TypeCustom}"; Flags: iscustom
 Name: "app"; Description: "{cm:CompMain}"; Types: standard minimal full custom; Flags: fixed
 Name: "dotnet10"; Description: "{cm:CompDotNet}"; Types: full
 Name: "pawnio"; Description: "{cm:CompPawnIo}"; Types: full
+#ifexist "fnkey\FnKey.appxbundle"
+Name: "fnkey"; Description: "{cm:CompFnKey}"; Types: full
+#endif
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:TaskDesktop}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
@@ -222,6 +240,12 @@ Name: "removeccgui"; Description: "{cm:TaskRemoveCcGui}"; GroupDescription: "{cm
 
 [Files]
 Source: "{#StageDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs; Components: app
+#ifexist "fnkey\FnKey.appxbundle"
+Source: "fnkey\FnKey.appxbundle"; DestDir: "{tmp}\fnkey"; Flags: ignoreversion; Components: fnkey
+#endif
+#ifexist "fnkey\FnKey_License1.xml"
+Source: "fnkey\FnKey_License1.xml"; DestDir: "{tmp}\fnkey"; Flags: ignoreversion; Components: fnkey
+#endif
 
 [Icons]
 Name: "{group}\{#AppName}"; Filename: "{app}\{#AppExeName}"
@@ -231,6 +255,9 @@ Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExeName}"; Tasks: deskto
 [Run]
 Filename: "{tmp}\{#DotNetInstaller}"; Parameters: "/install /passive /norestart"; StatusMsg: "{cm:InstallingDotNet}"; Components: dotnet10; Check: ShouldRunTempFile('{#DotNetInstaller}'); Flags: waituntilterminated
 Filename: "{tmp}\{#PawnIoInstaller}"; Parameters: "-install -silent"; StatusMsg: "{cm:InstallingPawnIo}"; Components: pawnio; Check: ShouldRunTempFile('{#PawnIoInstaller}'); Flags: waituntilterminated
+#ifexist "fnkey\FnKey.appxbundle"
+Filename: "powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -Command ""Stop-Process -Name FnKey,CC40,LoadUI -Force -ErrorAction SilentlyContinue; Get-AppxPackage -AllUsers *CLEVOCO.FnhotkeysandOSD* | Remove-AppxPackage -AllUsers -ErrorAction SilentlyContinue; Get-AppxProvisionedPackage -Online | Where-Object {{ $_.PackageName -match 'CLEVOCO\.FnhotkeysandOSD' } | Remove-AppxProvisionedPackage -Online -ErrorAction SilentlyContinue | Out-Null; dism.exe /Online /Add-ProvisionedAppxPackage /PackagePath:'{tmp}\fnkey\FnKey.appxbundle' /LicensePath:'{tmp}\fnkey\FnKey_License1.xml' /Region:'all' | Out-Null; Add-AppxPackage -Path '{tmp}\fnkey\FnKey.appxbundle' -ErrorAction SilentlyContinue"""; StatusMsg: "{cm:InstallingFnKey}"; Components: fnkey; Flags: runhidden waituntilterminated
+#endif
 Filename: "powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -Command ""$exe='{app}\{#AppExeName}'; $act=New-ScheduledTaskAction -Execute $exe -Argument '--tray'; $trg=New-ScheduledTaskTrigger -AtLogOn; $pri=New-ScheduledTaskPrincipal -UserId ([System.Security.Principal.WindowsIdentity]::GetCurrent().Name) -LogonType Interactive -RunLevel Highest; $set=New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit ([TimeSpan]::Zero); Register-ScheduledTask -TaskName 'ColorfulToolkitAutoStart' -Action $act -Trigger $trg -Principal $pri -Settings $set -Force | Out-Null"""; StatusMsg: "{cm:CreatingAutoStart}"; Tasks: autostart; Flags: runhidden waituntilterminated
 Filename: "powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -Command ""$guiProcs=@('ControlCenter','FanSpeedSetting','BatteryUtility','EnergySave','Flexikey','GPUOverclocking','CPU_OC','Keyboard'); foreach($p in $guiProcs){{ Get-Process -Name $p -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue }; $pat='^CLEVOCO\.(ControlCenter3\.0|FanSpeedSetting|BatteryUtility|EnergySave|Flexikey|GPUOverclocking|CPU_OC|Keyboard)_'; Get-AppxPackage -AllUsers | Where-Object {{ $_.PackageFamilyName -match $pat } | Remove-AppxPackage -AllUsers -ErrorAction SilentlyContinue; Get-AppxProvisionedPackage -Online | Where-Object {{ $_.PackageName -match 'CLEVOCO\.(ControlCenter3\.0|FanSpeedSetting|BatteryUtility|EnergySave|Flexikey|GPUOverclocking|CPU_OC|Keyboard)' } | Remove-AppxProvisionedPackage -Online -ErrorAction SilentlyContinue | Out-Null; foreach($svc in @('CCDCHUService','DCHUService')){{ if(Get-Service $svc -ErrorAction SilentlyContinue){{ Set-Service $svc -StartupType Automatic -ErrorAction SilentlyContinue; Start-Service $svc -ErrorAction SilentlyContinue } }"""; StatusMsg: "{cm:RemovingCcGui}"; Tasks: removeccgui; Flags: runhidden waituntilterminated
 Filename: "{app}\{#AppExeName}"; Description: "{cm:LaunchApp}"; Flags: nowait postinstall skipifsilent shellexec
@@ -245,6 +272,8 @@ var
   DotNet10Version: String;
   PawnIoInstalled: Boolean;
   PawnIoVersion: String;
+  FnKeyInstalled: Boolean;
+  FnKeyVersion: String;
   DchuInstalled: Boolean;
   OrigTypesComboChange: TNotifyEvent;
   DownloadPage: TDownloadWizardPage;
@@ -362,6 +391,40 @@ begin
     or RegKeyExists(HKLM64, 'SYSTEM\CurrentControlSet\Services\DCHUService');
 end;
 
+function DetectFnKey(var Ver: String): Boolean;
+var
+  FindRec: TFindRec;
+  AppsDir, Name, Rest: String;
+  P: Integer;
+begin
+  Result := False;
+  Ver := '';
+  AppsDir := ExpandConstant('{pf64}\WindowsApps');
+  if FindFirst(AppsDir + '\CLEVOCO.FnhotkeysandOSD_*', FindRec) then
+  begin
+    try
+      repeat
+        if (FindRec.Attributes and FILE_ATTRIBUTE_DIRECTORY) <> 0 then
+        begin
+          Name := FindRec.Name;
+          P := Pos('_', Name);
+          if P > 0 then
+          begin
+            Rest := Copy(Name, P + 1, Length(Name));
+            P := Pos('_', Rest);
+            if P > 0 then
+              Ver := Copy(Rest, 1, P - 1);
+          end;
+          Result := True;
+          Break;
+        end;
+      until not FindNext(FindRec);
+    finally
+      FindClose(FindRec);
+    end;
+  end;
+end;
+
 function IsControlCenterPresent(): Boolean;
 begin
   Result := DirExists(ExpandConstant('{pf32}\ControlCenter'))
@@ -376,14 +439,19 @@ begin
     WizardForm.ComponentsList.Checked[1] := not DotNet10Installed;
     WizardForm.ComponentsList.Checked[2] := not PawnIoInstalled;
   end;
+  if WizardForm.ComponentsList.Items.Count >= 4 then
+  begin
+    WizardForm.ComponentsList.Checked[3] := not FnKeyInstalled;
+  end;
 end;
 
 procedure RefreshRuntimeDetectionUI(const UpdateChecks: Boolean);
 var
-  DotNetBadge, PawnBadge, DotNetStateText, PawnStateText, DchuStateText: String;
+  DotNetBadge, PawnBadge, FnKeyBadge, DotNetStateText, PawnStateText, DchuStateText: String;
 begin
   DotNet10Installed := DetectDotNet10(DotNet10Version);
   PawnIoInstalled := DetectPawnIo(PawnIoVersion);
+  FnKeyInstalled := DetectFnKey(FnKeyVersion);
   DchuInstalled := DetectDchuService();
 
   if DotNet10Installed then
@@ -420,6 +488,16 @@ begin
     PawnStateText := CustomMessage('EnvMissing');
   end;
 
+  if FnKeyInstalled then
+  begin
+    if FnKeyVersion <> '' then
+      FnKeyBadge := Format(CustomMessage('StatusInstalledFmt'), [FnKeyVersion])
+    else
+      FnKeyBadge := CustomMessage('StatusInstalled');
+  end
+  else
+    FnKeyBadge := CustomMessage('StatusMissingFnKey');
+
   if DchuInstalled then
     DchuStateText := CustomMessage('EnvOk')
   else
@@ -429,6 +507,10 @@ begin
   begin
     WizardForm.ComponentsList.ItemCaption[1] := CustomMessage('CompDotNet') + DotNetBadge;
     WizardForm.ComponentsList.ItemCaption[2] := CustomMessage('CompPawnIo') + PawnBadge;
+  end;
+  if WizardForm.ComponentsList.Items.Count >= 4 then
+  begin
+    WizardForm.ComponentsList.ItemCaption[3] := CustomMessage('CompFnKey') + FnKeyBadge;
   end;
 
   if RuntimeStatusLabel <> nil then

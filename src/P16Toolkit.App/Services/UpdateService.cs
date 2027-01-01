@@ -56,7 +56,7 @@ public static class UpdateService
             int plusIdx = infoVer.IndexOf('+');
             return plusIdx > 0 ? infoVer[..plusIdx] : infoVer;
         }
-        return asm.GetName().Version?.ToString(3) ?? "1.3.0";
+        return asm.GetName().Version?.ToString(3) ?? "1.3.1";
     }
 
     public static async Task<UpdateCheckResult> CheckForUpdateAsync(CancellationToken ct = default)

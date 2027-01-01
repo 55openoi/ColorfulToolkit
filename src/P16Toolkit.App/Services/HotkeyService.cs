@@ -27,6 +27,9 @@ public sealed class HotkeyService : IDisposable
     private const int VkCapital = 0x14;
     private const int VkNumLock = 0x90;
     private const int ClevoLaunchAppArg001Event = 149; // 0x95 emitted on Fn + Esc via Clevo DCHU OutLog
+    private const int ClevoTouchpadArg001Event = 93;   // 0x5D emitted on Fn + F1 via Clevo DCHU OutLog
+    private const int ClevoCameraOffArg001Event = 246; // 0xF6 emitted on Fn + F10 (Off)
+    private const int ClevoCameraOnArg001Event = 247;  // 0xF7 emitted on Fn + F10 (On)
 
     private delegate IntPtr LowLevelKeyboardProc(int nCode, IntPtr wParam, IntPtr lParam);
 
@@ -47,8 +50,8 @@ public sealed class HotkeyService : IDisposable
     private int _lockCheckQueued;
     private EventLogWatcher? _outLogWatcher;
     private EventLog? _fallbackOutLog;
-    private long _lastFnEscTickMs;
-    private long _lastFnEscRecordId = -1;
+    private readonly Dictionary<int, long> _lastFnTicksByCode = new();
+    private long _lastFnRecordId = -1;
     private int _watcherInitScheduled;
     private bool _systemEventsHooked;
     private bool _lastCaps;
@@ -67,7 +70,7 @@ public sealed class HotkeyService : IDisposable
         }
     }
     public static event Action? HotkeysChanged;
-    public static event Action? HardwareFnEscPressed;
+    public static event Action<int>? HardwareFnKeyPressed;
 
     private int _gpuPresetIdx;
     private int _cpuPresetIdx;
@@ -385,21 +388,42 @@ public sealed class HotkeyService : IDisposable
         if (!int.TryParse(span.Slice(7).Trim(), out int rawCode))
             return;
 
-        if ((rawCode & 0xFF) != ClevoLaunchAppArg001Event)
-            return;
-
-        if (recordId.HasValue)
+        int code = rawCode & 0xFF;
+        int normCode;
+        bool? hardwareToggleState = null;
+        switch (code)
         {
-            long prevRec = Interlocked.Read(ref _lastFnEscRecordId);
-            if (prevRec == recordId.Value) return;
-            Interlocked.Exchange(ref _lastFnEscRecordId, recordId.Value);
+            case ClevoLaunchAppArg001Event:
+                normCode = ClevoLaunchAppArg001Event;
+                break;
+            case ClevoTouchpadArg001Event:
+                normCode = ClevoTouchpadArg001Event;
+                break;
+            case ClevoCameraOffArg001Event:
+                normCode = ClevoCameraOffArg001Event;
+                hardwareToggleState = false;
+                break;
+            case ClevoCameraOnArg001Event:
+                normCode = ClevoCameraOffArg001Event;
+                hardwareToggleState = true;
+                break;
+            default:
+                return;
         }
 
-        long now = Environment.TickCount64;
-        long prev = Interlocked.Read(ref _lastFnEscTickMs);
-        if (now - prev < 350)
-            return;
-        Interlocked.Exchange(ref _lastFnEscTickMs, now);
+        lock (_watcherGate)
+        {
+            if (recordId.HasValue)
+            {
+                if (_lastFnRecordId == recordId.Value) return;
+                _lastFnRecordId = recordId.Value;
+            }
+
+            long now = Environment.TickCount64;
+            if (_lastFnTicksByCode.TryGetValue(code, out long prev) && now - prev < 350)
+                return;
+            _lastFnTicksByCode[code] = now;
+        }
 
         var app = Application.Current;
         if (app == null) return;
@@ -408,14 +432,14 @@ public sealed class HotkeyService : IDisposable
             if (_disposed) return;
             if (_paused)
             {
-                HardwareFnEscPressed?.Invoke();
+                HardwareFnKeyPressed?.Invoke(normCode);
                 return;
             }
 
-            var binding = ConfigService.Current.Hotkeys.Find(h => h.Enabled && h.UseFnEsc);
+            var binding = ConfigService.Current.Hotkeys.Find(h => h.Enabled && h.EffectiveHardwareFnCode == normCode);
             if (binding != null)
             {
-                ExecuteAction(binding.ActionId, source);
+                ExecuteAction(binding.ActionId, source, hardwareToggleState, fromHardwareOutLog: true);
             }
         }, DispatcherPriority.Send);
     }
@@ -436,7 +460,7 @@ public sealed class HotkeyService : IDisposable
         foreach (var hk in ConfigService.Current.Hotkeys)
         {
             if (!hk.Enabled) continue;
-            if (hk.UseFnEsc)
+            if (hk.EffectiveHardwareFnCode > 0)
             {
                 bool listenerReady;
                 lock (_watcherGate)
@@ -490,7 +514,7 @@ public sealed class HotkeyService : IDisposable
     public static string GetShortcutDisplay(string actionId)
     {
         var hk = ConfigService.Current.Hotkeys.Find(x => string.Equals(x.ActionId, actionId, StringComparison.OrdinalIgnoreCase));
-        if (hk == null || !hk.Enabled || (!hk.UseFnEsc && hk.VirtualKey == 0)) return L.T("Set_Unbound");
+        if (hk == null || !hk.Enabled || (hk.EffectiveHardwareFnCode == 0 && hk.VirtualKey == 0)) return L.T("Set_Unbound");
         return FormatBinding(hk);
     }
 
@@ -508,7 +532,7 @@ public sealed class HotkeyService : IDisposable
         return IntPtr.Zero;
     }
 
-    private void ExecuteAction(string actionId, string source = "Hotkey")
+    private void ExecuteAction(string actionId, string source = "Hotkey", bool? hardwareToggleState = null, bool fromHardwareOutLog = false)
     {
         var rt = ToolkitRuntime.Instance;
         switch (actionId)
@@ -579,6 +603,44 @@ public sealed class HotkeyService : IDisposable
                     rt.SetFanMode(next, showOsd: true);
                     break;
                 }
+            case "ToggleTouchpad":
+                {
+                    if (fromHardwareOutLog)
+                    {
+                        // FnKey/EC already toggled the touchpad before writing Arg001^93; read state and show OSD only.
+                        _ = Task.Run(async () =>
+                        {
+                            await Task.Delay(80);
+                            bool actual = DisplayAndSystemBridge.GetTouchpadEnabled() ?? true;
+                            rt.Osd.Show(OsdCategory.Touchpad, L.T("Dash_Osd_Touchpad"), actual ? L.T("Dash_On") : L.T("Dash_Off"), "\uEFA5");
+                        });
+                    }
+                    else
+                    {
+                        bool? cur = DisplayAndSystemBridge.GetTouchpadEnabled();
+                        bool want = !(cur ?? true);
+                        bool ok = DisplayAndSystemBridge.SetTouchpadEnabled(want, out string msg);
+                        bool actual = DisplayAndSystemBridge.GetTouchpadEnabled() ?? want;
+                        rt.Osd.Show(OsdCategory.Touchpad, L.T("Dash_Osd_Touchpad"), actual ? L.T("Dash_On") : L.T("Dash_Off"), "\uEFA5");
+                        if (!ok) ConfigService.Log($"ToggleTouchpad via {source}: {msg}");
+                    }
+                    break;
+                }
+            case "ToggleCamera":
+                {
+                    if (fromHardwareOutLog && hardwareToggleState.HasValue)
+                    {
+                        bool actual = hardwareToggleState.Value;
+                        rt.Osd.Show(OsdCategory.Camera, L.T("Dash_Osd_Camera"), actual ? L.T("Dash_On") : L.T("Dash_Off"), "\uE722");
+                    }
+                    else
+                    {
+                        bool want = hardwareToggleState ?? !InsydeDchuBridge.GetCamera();
+                        InsydeDchuBridge.SetCamera(want);
+                        rt.Osd.Show(OsdCategory.Camera, L.T("Dash_Osd_Camera"), want ? L.T("Dash_On") : L.T("Dash_Off"), "\uE722");
+                    }
+                    break;
+                }
         }
     }
 
@@ -602,12 +664,14 @@ public sealed class HotkeyService : IDisposable
     public static string FormatBinding(HotkeyBinding? hk)
     {
         if (hk == null) return L.T("Set_Unbound");
-        return FormatBinding(hk.Modifiers, hk.VirtualKey, hk.UseFnEsc);
+        return FormatBinding(hk.Modifiers, hk.VirtualKey, hk.EffectiveHardwareFnCode);
     }
 
-    public static string FormatBinding(uint modifiers, uint vk, bool useFnEsc = false)
+    public static string FormatBinding(uint modifiers, uint vk, int hardwareFnCode = 0)
     {
-        if (useFnEsc) return "Fn + Esc";
+        if (hardwareFnCode == ClevoLaunchAppArg001Event) return "Fn + Esc";
+        if (hardwareFnCode == ClevoTouchpadArg001Event) return "Fn + F1";
+        if (hardwareFnCode == ClevoCameraOffArg001Event || hardwareFnCode == ClevoCameraOnArg001Event) return "Fn + F10";
         if (vk == 0) return L.T("Set_Unbound");
         var parts = new List<string>();
         if ((modifiers & 2) != 0) parts.Add("Ctrl");

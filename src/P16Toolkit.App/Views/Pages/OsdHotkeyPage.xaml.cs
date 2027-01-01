@@ -188,7 +188,7 @@ public partial class OsdHotkeyPage : Page
             int plus = infoVer.IndexOf('+');
             return plus > 0 ? infoVer[..plus] : infoVer;
         }
-        return asm.GetName().Version?.ToString(3) ?? "1.3.0";
+        return asm.GetName().Version?.ToString(3) ?? "1.3.1";
     }
 
     private void SaveOsdFromUi()
@@ -279,7 +279,7 @@ public partial class OsdHotkeyPage : Page
         _recordingActionId = actionId;
         foreach (var vm in _hotkeyVms) vm.IsRecording = vm.Source.ActionId == actionId;
         (Application.Current as App)?.PauseHotkeys(true);
-        HotkeyService.HardwareFnEscPressed += OnHardwareFnEscPressed;
+        HotkeyService.HardwareFnKeyPressed += OnHardwareFnKeyPressed;
         _recordingWindow = Window.GetWindow(this);
         if (_recordingWindow != null) _recordingWindow.PreviewKeyDown += OnWindowPreviewKeyDown;
         Focusable = true;
@@ -295,6 +295,7 @@ public partial class OsdHotkeyPage : Page
         if (vm == null) return;
 
         vm.Source.UseFnEsc = false;
+        vm.Source.HardwareFnCode = 0;
         vm.Source.Modifiers = 0;
         vm.Source.VirtualKey = 0;
         vm.Enabled = false;
@@ -361,6 +362,7 @@ public partial class OsdHotkeyPage : Page
         if (mods == 0 && (key == Key.Back || key == Key.Delete))
         {
             targetVm.Source.UseFnEsc = false;
+            targetVm.Source.HardwareFnCode = 0;
             targetVm.Source.Modifiers = 0;
             targetVm.Source.VirtualKey = 0;
             targetVm.Enabled = false;
@@ -383,7 +385,7 @@ public partial class OsdHotkeyPage : Page
 
         var conflict = _hotkeyVms.FirstOrDefault(x =>
             x.Source.ActionId != _recordingActionId &&
-            !x.Source.UseFnEsc &&
+            x.Source.EffectiveHardwareFnCode == 0 &&
             x.Source.VirtualKey == vk &&
             x.Source.Modifiers == mods);
         if (conflict != null)
@@ -393,6 +395,7 @@ public partial class OsdHotkeyPage : Page
         }
 
         targetVm.Source.UseFnEsc = false;
+        targetVm.Source.HardwareFnCode = 0;
         targetVm.Source.Modifiers = mods;
         targetVm.Source.VirtualKey = vk;
         targetVm.Enabled = true;
@@ -400,7 +403,7 @@ public partial class OsdHotkeyPage : Page
         FinishRecordingAndSave(targetVm);
     }
 
-    private void OnHardwareFnEscPressed()
+    private void OnHardwareFnKeyPressed(int fnCode)
     {
         Dispatcher.BeginInvoke(() =>
         {
@@ -412,14 +415,15 @@ public partial class OsdHotkeyPage : Page
                 return;
             }
 
-            var conflict = _hotkeyVms.FirstOrDefault(x => x.Source.ActionId != _recordingActionId && x.Source.UseFnEsc);
+            var conflict = _hotkeyVms.FirstOrDefault(x => x.Source.ActionId != _recordingActionId && x.Source.EffectiveHardwareFnCode == fnCode);
             if (conflict != null)
             {
                 MainWindow.CurrentWindow?.Notify(L.T("Set_NotifyHotkeyTitle"), L.F("Set_HotkeyConflict", conflict.DisplayName), ControlAppearance.Caution);
                 return;
             }
 
-            targetVm.Source.UseFnEsc = true;
+            targetVm.Source.UseFnEsc = fnCode == 149;
+            targetVm.Source.HardwareFnCode = fnCode;
             targetVm.Source.Modifiers = 0;
             targetVm.Source.VirtualKey = 0;
             targetVm.Enabled = true;
@@ -463,7 +467,7 @@ public partial class OsdHotkeyPage : Page
 
     private void DetachRecordingHooks()
     {
-        HotkeyService.HardwareFnEscPressed -= OnHardwareFnEscPressed;
+        HotkeyService.HardwareFnKeyPressed -= OnHardwareFnKeyPressed;
         if (_recordingWindow != null)
         {
             _recordingWindow.PreviewKeyDown -= OnWindowPreviewKeyDown;

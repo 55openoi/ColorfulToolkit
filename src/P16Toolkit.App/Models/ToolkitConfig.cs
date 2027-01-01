@@ -60,9 +60,13 @@ public sealed class HotkeyBinding
     public string ActionId { get; set; } = "";
     public string DisplayName { get; set; } = "";
     public bool UseFnEsc { get; set; }
+    public int HardwareFnCode { get; set; } // 149=Fn+Esc, 93=Fn+F1, 246=Fn+F10
     public uint Modifiers { get; set; } // MOD_ALT=1, MOD_CONTROL=2, MOD_SHIFT=4, MOD_WIN=8
     public uint VirtualKey { get; set; } // VK_F1 = 0x70, etc.
     public bool Enabled { get; set; } = true;
+
+    [System.Text.Json.Serialization.JsonIgnore]
+    public int EffectiveHardwareFnCode => HardwareFnCode > 0 ? HardwareFnCode : (UseFnEsc ? 149 : 0);
 }
 
 public sealed class OsdSettings
@@ -156,11 +160,13 @@ public sealed class ToolkitConfig
 
     public static List<HotkeyBinding> CreateDefaultHotkeys() => new()
     {
-        new() { ActionId = "ShowMainWindow", DisplayName = "快速呼出 ColorfulToolkit", UseFnEsc = true, Modifiers = 0, VirtualKey = 0, Enabled = true },
+        new() { ActionId = "ShowMainWindow", DisplayName = "快速呼出 ColorfulToolkit", UseFnEsc = true, HardwareFnCode = 149, Modifiers = 0, VirtualKey = 0, Enabled = true },
         new() { ActionId = "CyclePowerMode", DisplayName = "循环切换性能模式（安静/省电/性能/娱乐）", Modifiers = 2 | 1, VirtualKey = 0x70, Enabled = true },
         new() { ActionId = "ToggleRefreshRate", DisplayName = "切换屏幕刷新率（165Hz / 60Hz）", Modifiers = 2 | 1, VirtualKey = 0x71, Enabled = true },
         new() { ActionId = "CycleGpuCap", DisplayName = "循环切换显卡功耗封顶（45W / 85W / 115W）", Modifiers = 2 | 1, VirtualKey = 0x72, Enabled = true },
         new() { ActionId = "CycleCpuCap", DisplayName = "循环切换处理器功耗档（25W / 45W / 65W）", Modifiers = 2 | 1, VirtualKey = 0x73, Enabled = true },
-        new() { ActionId = "ToggleMaxFan", DisplayName = "切换风扇（自动 / 最大风速）", Modifiers = 2 | 1, VirtualKey = 0x74, Enabled = true }
+        new() { ActionId = "ToggleMaxFan", DisplayName = "切换风扇（自动 / 最大风速）", Modifiers = 2 | 1, VirtualKey = 0x74, Enabled = true },
+        new() { ActionId = "ToggleTouchpad", DisplayName = "切换触控板开关", HardwareFnCode = 93, Modifiers = 0, VirtualKey = 0, Enabled = true },
+        new() { ActionId = "ToggleCamera", DisplayName = "切换摄像头开关", HardwareFnCode = 246, Modifiers = 0, VirtualKey = 0, Enabled = true }
     };
 }

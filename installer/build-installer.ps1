@@ -1,5 +1,5 @@
 param(
-    [string]$Version = '1.3.0'
+    [string]$Version = '1.3.1'
 )
 
 $ErrorActionPreference = 'Stop'
@@ -34,6 +34,19 @@ $pawnTarget = Join-Path $nativeDir 'PawnIOLib.dll'
 if (-not (Test-Path $pawnTarget)) {
     $pawnSrc = "$env:ProgramFiles\PawnIO\PawnIOLib.dll"
     if (Test-Path $pawnSrc) { Copy-Item $pawnSrc $pawnTarget -Force }
+}
+
+$fnKeyDir = Join-Path $installerDir 'fnkey'
+$fnKeyBundle = Join-Path $fnKeyDir 'FnKey.appxbundle'
+if (-not (Test-Path $fnKeyBundle)) {
+    $srcFnDir = "${env:ProgramFiles(x86)}\ControlCenter\AppInstall\FnKey"
+    if (Test-Path (Join-Path $srcFnDir 'FnKey.appxbundle')) {
+        New-Item -ItemType Directory -Force -Path $fnKeyDir | Out-Null
+        Copy-Item (Join-Path $srcFnDir 'FnKey.appxbundle') $fnKeyDir -Force
+        if (Test-Path (Join-Path $srcFnDir 'FnKey_License1.xml')) {
+            Copy-Item (Join-Path $srcFnDir 'FnKey_License1.xml') $fnKeyDir -Force
+        }
+    }
 }
 
 Write-Host "=== Publishing ColorfulToolkit v$Version to staging folder ===" -ForegroundColor Cyan

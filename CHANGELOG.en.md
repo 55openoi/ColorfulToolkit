@@ -9,6 +9,15 @@
 
 ---
 
+## v1.3.1 (2027-01-01)
+
+### ⌨️ Touchpad / Camera Hotkeys & Bundled Legacy `FnKey`
+* **Added Touchpad & Camera Hotkeys**: Default **`Fn + F1`** to toggle Touchpad and **`Fn + F10`** to toggle Camera (with OSD popups and custom keybind support).
+* **Bundled Legacy `FnKey` (`v6.25.2.0`) in Installer**: Automatically detects `CLEVOCO.FnhotkeysandOSD` and installs the bundled legacy `FnKey` package on demand without installing the Control Center GUI, enabling `Fn + Esc` / `Fn + F1` / `Fn + F10` out of the box.
+  * **⚠️ Note: Do NOT update `FnKey` (`CLEVOCO.FnhotkeysandOSD`) via Microsoft Store** (newer versions such as `7.103.2.0` bundle the `CC40.exe` Control Center GUI and tray icon back in; disabling Store auto-updates is recommended).
+
+---
+
 ## v1.3.0 (2026-12-27)
 
 ### 🔧 Fixed `Fn + Esc` Hotkey Wakeup & Added Update Checker
